@@ -1,0 +1,29 @@
+DEFINITION MODULE DTMonitor;
+(*
+System:     PASS
+Last Edit:  October 31, 1990 7:12 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  On-screen monitoring of digitized data.
+
+Revision History:
+  May 9, 1988 - from DTF.MOD
+  November 23, 1989 - CheckMonitor no longer returns BOOL;
+  October 31, 1990 - add InitMonitor.
+*)
+
+PROCEDURE InitMonitor;
+  (* One-time initialization of on-screen signal monitoring.  *)
+  (* Does not actually do any display; just sets up for future displays. *)
+
+PROCEDURE CheckMonitor;
+  (* Do on-screen monitoring if requested. *)
+
+PROCEDURE EndMonitor;
+  (* Ensure that monitor is not in progress for the moment. *)
+  (* Monitor may still be resumed after this by calling CheckMonitor. *)
+
+END DTMonitor. (* definition module *)
+(* CRC = 48253; 90 10 31 07 12 30 *)

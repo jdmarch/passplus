@@ -1,0 +1,25 @@
+DEFINITION MODULE DigScop1;
+(*
+System:     Pass +
+Last Edit:  November 21, 1990 10:43 AM 
+Author:     Mike Carter
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Overlayed module for initialization (and allocation) of montage data.
+  Part of suboverlay PDIINIOV, which is used to set up variables and structures
+  in DigScop0 (PASSDIGI overlay).
+
+Revision History:
+  Created from DigScope, November 20, 1990.
+*)
+IMPORT ScopMontage;
+
+PROCEDURE OscAllocInitMont( whichMont : ScopMontage.MontageRange ) : BOOLEAN;
+  (* Allocate the storage required by the montage specified *)
+  (* Returns FALSE if insufficient memory to allocate the montage. *)
+  (* MUST be called before other Osc procs. *)
+
+END DigScop1. (* definition module *)
+
+(* CRC = 50896; 90 11 21 10 43 08 *)

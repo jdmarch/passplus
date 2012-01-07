@@ -1,0 +1,80 @@
+DEFINITION MODULE SmooFor0;
+(*
+Copyright (c) Delta Software, 1995-1996. All rights reserved.
+System:     Smooth - time series smoother
+Last Edit:  April 16, 1996 8:18 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 2
+
+Description:	
+  Overlay support for SmooFormulas.
+
+Revision History:
+  February 4, 1995 - new
+  February 5, 1995 - New TransientFormula to calculate formulas on the fly.
+    Make NewFormula string a VAR param. Add newCopy param to CalcFormula.
+  February 7-10, 1996 - add vari param to TransientFormulaProcType,
+    so that a variable can be assigned a computed value on the fly.
+    Remove redundant newCopy param from CalcFormula.
+  April 16, 1996 - make form param to CalcFormula be VAR (so can be
+    zapped if desired).
+*)
+IMPORT SmooArrays, SmooFileDefs, SmooVariables, SmooTransforms;
+
+TYPE
+  NewFormulaProcType = 
+    PROCEDURE (     SmooVariables.Variable,
+                VAR ARRAY OF CHAR,
+                VAR SmooVariables.Formula       
+              )                  : BOOLEAN;       
+
+  
+  DisposeFormulaProcType =
+    PROCEDURE ( VAR SmooVariables.Formula
+              );
+
+
+  FormulaDependsOnVariableProcType = 
+    PROCEDURE ( SmooVariables.Formula,
+                SmooVariables.Variable
+              )       : BOOLEAN;
+
+
+  FormulaDependsOnTransformProcType = 
+    PROCEDURE ( SmooVariables.Formula,
+                SmooTransforms.Transform
+              )       : BOOLEAN;
+
+
+  FormulaDependsOnFileProcType =
+    PROCEDURE ( SmooVariables.Formula,
+                SmooFileDefs.FileDef
+              )       : BOOLEAN;
+
+
+  CalcFormulaProcType =
+    PROCEDURE (     SmooFileDefs.FileDef,
+                VAR SmooVariables.Formula,
+                    SmooVariables.Variable,
+                VAR SmooArrays.DataArray
+              )                  : BOOLEAN;
+
+
+  TransientFormulaProcType =
+    PROCEDURE (     SmooFileDefs.FileDef,
+                    SmooVariables.Variable,
+                VAR ARRAY OF CHAR,
+                VAR SmooArrays.DataArray
+              )                  : BOOLEAN;
+
+
+VAR
+  NewFormula                : NewFormulaProcType;
+  DisposeFormula            : DisposeFormulaProcType;
+  FormulaDependsOnVariable  : FormulaDependsOnVariableProcType;
+  FormulaDependsOnTransform : FormulaDependsOnTransformProcType;
+  FormulaDependsOnFile      : FormulaDependsOnFileProcType;
+  CalcFormula               : CalcFormulaProcType;
+  TransientFormula          : TransientFormulaProcType;
+END  SmooFor0. (* definition module *)
+(* CRC = 34780; 96 04 16 08 18 32 *)

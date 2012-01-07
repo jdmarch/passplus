@@ -1,0 +1,102 @@
+DEFINITION MODULE MailBox;
+(*
+System:     Repertoire extension
+Last Edit:  September 18, 1990 7:57 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Provides a method for named messages to be passed within a program,
+  or, depending on the implementation, between programs.
+
+  In particular, can be used by a module which is not always present
+  in memory to keep data for itself available between invocations.
+  The data may be stored on the program heap, EMS, or disk, depending
+  on the implementation.
+
+  A message has a name (a character string of any length), which is
+  used to identify it uniquely. Typically, this would be the name of the
+  calling module, possibly with a qualifying suffix. The name must be
+  known to both the sender and receiver of the message.
+
+  The contents of a message is a GenList. Each element of the GenList
+  can be a string, a record (block of data) or another GenList.
+
+  The element generally should not include a pointer to other data.
+  If it does, the pointer will just be treated as a constant, and the
+  other data will not be saved or retrieved by this module.
+
+  There are also simple named boolean messages called Switches; a
+  Switch is either on or off, and can be set or tested. A switch and
+  a message may not have the same name.
+
+Revision History:
+  August 26, 1990 - Initial version for fixed DOS memory only.
+  August 26-7, 1990 - Upgrade to use GenList instead, for greater flexibility.
+  August 29, 1990 - add Switch routines.
+  September 18, 1990 - to conserve mem, change how Put and Get handle lists.
+
+*)
+IMPORT GenLists;
+
+
+PROCEDURE Open( filename : ARRAY OF CHAR);
+  (* Open the Mailbox file, or create it if it does not exist. *)
+
+
+PROCEDURE Close;
+  (* Close the Mailbox file if it is open *)
+
+
+PROCEDURE IsOpen() : BOOLEAN;
+  (* Say whether Mailbox file is now open *)
+
+
+PROCEDURE Lookup( name : ARRAY OF CHAR) : BOOLEAN;
+  (* See if there is a message with this name (even an empty msg.) *)
+  (* All the other procedures which follow will assume the same name as *)
+  (* in the last lookup. Procedure Release must be called before Lookup *)
+  (* can be called again. *)
+
+
+PROCEDURE Put( msg : GenLists.GenList);
+  (* Put (send/save) the message under the name of the last Lookup. *)
+  (* If there is already such a message, it will be replaced. *)
+  (* NOTE: The sender's copy of the message list will be absorbed, and *)
+  (* must not be referenced again by the calling module (not even Dispose.) *)
+  (* If you will need this list again, you must CopyList before Put. *)
+
+
+PROCEDURE Get( VAR msg : GenLists.GenList);
+  (* Get the message whose name was last looked up. Should be done following *)
+  (* a call to lookup. Program fails if there is no message of that name. *)
+  (* The message will still be available for later Gets. *)
+  (* The output message list may be read or copied by the calling module *)
+  (* until Release is called, after which the data may not be valid. *)
+  (* NOTE: this output list may not be modified or Disposed. Disposal will *)
+  (* be handled by Mailbox. If you want to modify the list or keep it *)
+  (* for longer, you must CopyList after Get. *)
+
+
+PROCEDURE Delete;
+  (* Dispose of the message that was last looked up. *)
+  (* (Next time you look up that message, it will not be there.) *)
+
+
+PROCEDURE Release;
+  (* Indicate that all desired actions have now been performed with *)
+  (* the message whose name was last looked up. Release must be called *)
+  (* before another name can be looked up. This protects the module *)
+  (* against concurrent programming in which two clients are both  *)
+  (* using the MailBox at once, and getting their messages confused. *)
+
+
+PROCEDURE TurnSwitch( name : ARRAY OF CHAR; turnOn : BOOLEAN);
+  (* Turn on (TRUE) or off (FALSE) the named switch. *)
+  (* Note: a switch which has never been set is off by definition. *)
+
+PROCEDURE SwitchIsOn( name : ARRAY OF CHAR) : BOOLEAN;
+  (* Test the switch to see if it is on (TRUE) or off (FALSE). *)
+  
+END MailBox. (* definition module *)
+(* CRC = 60624; 90 09 18 07 57 26 *)

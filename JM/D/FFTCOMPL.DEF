@@ -1,0 +1,41 @@
+DEFINITION MODULE FFTComplex;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  March 12, 1995 12:39 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  FFT
+
+Revision History:
+  March 10, 1995 - new FFT1.
+  March 12, 1995 - rename module to FFTComplex.
+*)
+PROCEDURE FFT
+          ( VAR data         : ARRAY OF REAL;    (* in/out; complex pairs *)
+                nn           : CARDINAL;         (* number complex points *)
+                inversion    : BOOLEAN           (* TRUE -> IFFT * nn *)
+          );
+  (* Complex FFT. nn MUST be a power of 2. 
+    Complex points are in pairs: real0, imag0, real1, imag1, ...
+    The nn frequency bands of output are centered at f=
+      0                      (= fsamp = -fsamp)
+      fsamp/nn
+      fsamp/nn * 2
+      fsamp/nn * 3
+      ...
+      famp/nn  * (nn/2-2)
+      famp/nn  * (nn/2-1)
+      fsamp/2
+      -fsamp/nn  * (nn/2-1)   (or nn/2+1)
+      -fsamp/nn  * (nn/2-2)   (or nn/2+2)
+      ...
+      -fsamp/nn * 3           (or nn-3)
+      -fsamp/nn * 2           (or nn-2)
+      -fsamp/nn               (or nn-1)
+  *)
+
+END FFTComplex.
+(* CRC = 37568; 95 03 12 12 39 08 *)

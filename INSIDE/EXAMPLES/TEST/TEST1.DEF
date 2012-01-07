@@ -1,0 +1,23 @@
+DEFINITION MODULE Test1;
+(*
+System:     
+Last Edit:  October 20, 1990 11:21 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Testing overhead for exported procs.
+
+Revision History:
+
+*)
+PROCEDURE P0;
+  
+PROCEDURE P1( aa : CARDINAL);
+  
+PROCEDURE P2( aa, bb : CARDINAL);
+
+PROCEDURE P3( aa, bb, cc : CARDINAL);
+
+END Test1. (* definition module *)
+

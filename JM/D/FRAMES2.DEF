@@ -1,0 +1,191 @@
+DEFINITION MODULE Frames2;
+(*
+System:     Repertoire extensions
+Last Edit:  December 3, 1992 12:44 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Procedures for handling Repertoire Display Frames
+
+Revision History:
+  April 27, 1988 - first draft (Get/SetCardinalField).
+  May 12, 1988 - add FrameSequence2, FrameDataValue, Get/SetLongIntField,
+    FindAndOpenDisplayFile
+  June 8, 1988 - add AddPromptToLastField.
+  June 21, 1988 - GetImagePtrForField
+  June 29, 1988 - ChangeFieldNum.
+  January 14, 1990 - mbc.  Add parameter to AddPromptToLastField, change
+    name to AddPromptToField.
+  January 15, 1990 - mbc.  Add MoveFieldsInFrame.
+  January 18, 1990 - mbc.  Add AdjFrameFields.
+  January 23, 1990 - mbc.  AddFrameToScreen, FrameFieldReplace, InsertNewField.
+  March 17, 1990 FrameSeqStartsHere, ExcludeMenuKeys, MenuWithExclusions.
+  March 29, 1991 - remove displayFrame param from AddFrameToScreen.
+  December 1, 1992 - Remove proc GetImagePtrForField;
+    identical to ScrnUtl1.GetFieldImagePtr.
+    Remove proc RemoveFieldFromFrame (never implemented).
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+*)
+
+FROM ScrnTypes IMPORT DisplayFrame, AFrameName, DisplayFile;
+
+TYPE
+  DirectionType = ( MoveRowsUp, MoveRowsDown );
+
+(***
+PROCEDURE FindAndOpenDisplayFile
+          ( VAR dispFile     : DisplayFile;
+                fName        : ARRAY OF CHAR;
+                environVar   : ARRAY OF CHAR
+          )                  : BOOLEAN;
+  (* Looks for this file in current directory & program load directory, *)
+  (* then in the directories listed in the DOS environment variable. *)
+  (* Opens file as a display file. *)
+***)
+
+(***
+PROCEDURE FrameDataValue
+          (    frame         : DisplayFrame;     (* frame to search *)
+               key           : ARRAY OF CHAR;    (* key to look for *)
+           VAR result        : CARDINAL          (* out - data value *)
+          )                  : BOOLEAN;          (* out - key found? *)
+  (* In data area of the specified frame, look for a string of the form: *)
+  (*  key = 9999.    If found, return the unsigned number. *)
+  (* Key case is not significant; neither are leading, trailing, or *)
+  (* multiple spaces. *)
+***)
+                
+
+PROCEDURE FrameSequence2( StartFrame : AFrameName);
+  (* Just like Repertoire's FrameSequence, except permits constant *)
+  (* argument, does not return a result, and assumes MainFrame. *)
+
+
+PROCEDURE GetCardinalField
+  (* retrieve as a cardinal number, the contents of a field in a frame *)
+          (   frame : DisplayFrame;
+              field : ARRAY OF CHAR
+          )         : CARDINAL;
+
+
+PROCEDURE SetCardinalField
+  (* set the contents of a field in a frame, from an intput cardinal. *)
+          (   frame : DisplayFrame;
+              field : ARRAY OF CHAR;
+              num   : CARDINAL);
+
+
+PROCEDURE GetLongIntField
+  (* retrieve as a long integer, the contents of a field in a frame *)
+          (   frame : DisplayFrame;
+              field : ARRAY OF CHAR
+          )         : LONGINT;
+
+PROCEDURE SetLongIntField
+  (* set the contents of a field in a frame, from an intput long integer. *)
+          (   frame : DisplayFrame;
+              field : ARRAY OF CHAR;
+              num   : LONGINT);
+
+
+PROCEDURE AddPromptToField
+          (   frame : DisplayFrame;
+              fieldSeq : CARDINAL;               (* in - which field to use *)
+              prompt: ARRAY OF CHAR);
+  (* set a field-specific prompt for the specified field of this frame. *)
+	        
+
+PROCEDURE AdjFrameFields
+          (    frame         : DisplayFrame;     (* in - frame to adjust *)
+               firstFieldNum : CARDINAL;         (* in - first seq deleted *)
+               howMany       : CARDINAL;         (* in - # fields deleted *)
+               direction     : DirectionType     (* in - move up or down *)
+          );
+  (* Adjusts frame fields after they have been relocated within the frame. *)
+  (* MUST be called immediately after procs that delete or add rows of data *)
+  (* to the frame directly. *)
+  (* MoveRowsUp after a deletion, MoveRowsDown after addition of rows. *)
+
+PROCEDURE MoveFieldsInFrame
+          (    frame         : DisplayFrame;     (* in^out - frame to use *)
+               firstFieldNum : CARDINAL;         (* in - start with this *)
+               nRows         : CARDINAL;         (* in - # rows to shift *)
+               direction     : DirectionType     (* in - move up or down *)
+          );
+  (* shift the bottom part of the frame by nRows *)
+
+
+
+PROCEDURE ChangeFieldNum
+          (     TheFrame     : DisplayFrame;
+                fieldNum     : CARDINAL;
+                TheStr       : ARRAY OF CHAR; 
+                PreserveLength: BOOLEAN);
+  (* Change the contents of the specified field. like ScrnUtl1.ChangeField. *)
+
+
+PROCEDURE AddFrameToScreen
+          (   dispFile     : DisplayFile;      (* in - .dsp file w/frame *)
+              frameName    : AFrameName );     (* in - frame to read *)
+(* This procedure adds (overlays) a frame onto the current screen *)
+(* A call to ReconstructFrame afterwards will clear the overlaid message *)
+(* Not a general frame display routine - use for overlaid message frames *)
+
+PROCEDURE FrameFieldReplace
+          (    frame         : DisplayFrame;     (* in/out - frame to change *)
+               frameFieldNum : CARDINAL;         (* in - spot to make change *)
+               string        : ARRAY OF CHAR     (* in - string to insert *)
+          );
+  (* replaces the contents of a field in the frame at the given FIELD spot *)
+
+
+PROCEDURE InsertNewField
+          (    frame          : DisplayFrame;     (* in/out - frame to use *)
+               col            : CARDINAL;         (* in - col. to insert in *)
+               row            : CARDINAL;         (* in - row to insert in *)
+               startFieldSpot : CARDINAL;         (* in - location of field *)
+               startImageSpot : CARDINAL;         (* in - field in ImageList *)
+               offset         : CARDINAL;         (* in - distance from start spots *)
+               string         : ARRAY OF CHAR     (* in - value for field *)
+          );
+  (* puts a blank field into a given position of the frame.  To use, must *)
+  (* be followed by a call to a routine such as AddFieldToFrame to fill in *)
+  (* the rest of the field attributes and a call to AdjFrameFields to restore *)
+  (* the integrity of the frame field and image lists, which are corrupted *)
+  (* by this proc. *)
+
+
+
+PROCEDURE FrameSeqStartsHere
+          ( VAR frame        : DisplayFrame;     (* in/out - frame to use *)
+            VAR finalFrame   : AFrameName        (* out - returned value *)
+          );
+  (* Assuming that a frame has already been loaded into the frame, *)
+  (* control it, including following it to other frames as in *)
+  (* FrameSeqReturn. Note if the sequence of frames returns to this *)
+  (* frame, it will be loaded fresh from the file. *)
+
+
+PROCEDURE ExcludeMenuKeys
+          ( VAR frame        : DisplayFrame;     (* in/out - frame to use *)
+                excludeChars : ARRAY OF CHAR     (* in - keys to exclude *)
+          );
+  (* Assuming that a menu has already been loaded into the frame, *)
+  (* disable any options whose selection keys are in excludeKeys. *)
+  (* These are case sensitive. *)
+
+
+PROCEDURE MenuWithExclusions
+          ( VAR frame        : DisplayFrame;     (* in/out - frame to use *)
+            VAR frameName    : AFrameName;       (* in/out - start/end *)
+                excludeChars : ARRAY OF CHAR     (* in - keys to exclude *)
+          );
+  (* Load the frame whose name is in frameName. Then exclude those *)
+  (* options whose selection characters are in excludeChars. Then *)
+  (* sequence the menu and the frames which it leads to. Return the *)
+  (* name of the final frame name which was returned by the screen *)
+  (* which is still loaded in the frame. *)
+
+END Frames2. (* definition module *)
+(* CRC = 46495; 92 12 03 12 44 44 *)

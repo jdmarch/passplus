@@ -1,0 +1,150 @@
+DEFINITION MODULE EGADRAW;
+(*************************************************************************)
+(*  Copyright 1987, Dr. Joseph Patlak                                    *)
+(*                  Department of Physiology and Biophysics              *)
+(*                  University of Vermont                                *)
+(*                  Burlington, VT 05405                                 *)
+(*                  (802) 656-2552                                       *)
+(*                                                                       *)
+(*    Permission is granted for the use of this material, in whole or in *)
+(*  part, for any educational or non-profit purpose.  Those wishing to   *)
+(*  use these programs for commercial purposes should contact the author *)
+(*  for permission.                                                      *)
+(*                                                                       *)
+(*    This work was supported, in part, by grants from the American      *)
+(*  Heart Association, and from the National Institutes of Health.       *)
+(*  Dr. Patlak is an Established Investigator of the AHA.                *)
+(*************************************************************************)
+ 
+(*-----------------------------------------------------------------------*)
+(* This module is designed to provide a low level graphic interface      *)
+(* for the IBM PC/XT/AT with an IBM Enhanced Graphics Adapter or         *)
+(* compatibles.  It assumes the full memory configuration for the EGA    *)
+(* (4 full memory planes), and has not been tested with the 64K minimal  *)
+(* configuration of the EGA.  It is written for the Logitech Modula-2    *)
+(* compiler.                                                             *)
+(*                                                                       *)
+(* This DEFINITION module is adapted from the module LineDrawing         *)
+(* suggested by N. Wirth on page 115 of Programming in Modula-2, third   *)
+(* edition, 1985, Springer-Verlag, N.Y.  It differs from the original    *)
+(* definition primarily in its enhanced handling of colors, BUFFERS of   *)
+(* integers, and character writing. The procedure CopyArea has been      *)
+(* omitted.                                                              *)
+(*-----------------------------------------------------------------------*)
+ 
+ 
+EXPORT QUALIFIED Px,Py,PaintMode,mode,width,height,CharWidth,CharHeight,
+                 dot, gap, line, circle, area, clear, BUFFER,
+                 Write, WriteString, AnyLine, DispBuf, DisplayPage,
+                 PaintColor, color, page, HiRes, Alpha, backgroundColor,
+                 Sideways,Up;
+ 
+TYPE
+  PaintMode = (replace, add, invert, erase);
+ 
+  PaintColor = (black,blue,green,cyan,red,magenta,brown,white,
+                     gray,ltblue,ltgreen,ltcyan,ltred,ltmagenta,yellow,
+                     whitewhite);
+ 
+  BUFFER = ARRAY[1..256] OF INTEGER;
+ 
+VAR
+ 
+   Px,Py: INTEGER; (*current coordinates of drawing pen *)
+   mode: PaintMode;   (*current mode for paint and copy*)
+   color: PaintColor; (*current color for drawing *)
+   backgroundColor: PaintColor;   (* Color used for clear and backgrounds *)
+   width: INTEGER;  (* width of picture area, read-only*)
+   height: INTEGER; (* height of picture area, read-only*)
+   CharWidth: INTEGER; (*magnification for width of a character *)
+   CharHeight: INTEGER; (*magnification for height of a character*)
+   Sideways: BOOLEAN;  (*Write Characters sideways*)
+   Up: BOOLEAN;    (*Write direction when sideways is TRUE*)
+   page: INTEGER;  (*Current page for drawing  *)
+ 
+ 
+ 
+  PROCEDURE dot(X,Y: CARDINAL);
+ 
+    (*place dot at coordinate x,y*)
+ 
+ 
+  PROCEDURE gap(X,Y: CARDINAL);
+ 
+    (*place background pixel at x,y*)
+ 
+ 
+  PROCEDURE line(n,d: INTEGER);
+ 
+    (*draw a line of lenght n in direction d (angle = 45*d degrees from
+      the current pen position, then update the pen position to the end
+      of the line. *)
+ 
+ 
+  PROCEDURE circle(X0,Y0,R: INTEGER);
+ 
+    (* draw circle of radius r (y axis) with center at x0,y0*)
+ 
+ 
+  PROCEDURE area(c: CARDINAL; x,y,w,h: INTEGER);
+ 
+    (*paint the rectangular area at x,y (lower left corner) of width, w,
+      and height, h.  Bit pattern of (c MOD 256) is copied onto area. *)
+ 
+ 
+  PROCEDURE clear;   (*Fills the screen with the current background color*)
+ 
+  PROCEDURE Write(ch: CHAR);
+ 
+     (*Write ch at pen's position using the current PaintMode.
+     Characters are 8x14 pixels, and use the standard EGA font.  If
+     CharWidth=1 and CharHeight=1 and Sideways=FALSE then the
+     characters will be written by a fast CODE routine, otherwise they
+     will be painted on, pixel by pixel.  If mode=replace, then the
+     8x14 background will be reset to backgroundColor. The current pen
+     position is updated appropriately for the Write direction.   *)
+ 
+ 
+  PROCEDURE WriteString(s: ARRAY OF CHAR);
+ 
+      (*Same as Write but for a string of characters*)
+ 
+ 
+  PROCEDURE AnyLine(X1,Y1,X2,Y2: INTEGER);
+ 
+      (*Draw a straight line between (X1,Y1) and (X2,Y2)  *)
+ 
+ 
+  PROCEDURE DispBuf(VAR Buf: BUFFER; GainFact: CARDINAL);
+ 
+      (*This is a specialized routine designed to fascilitate the rapid
+      display of digitized data.  256 sequential X-axis points are
+      drawn to the screen, with vertical lines connecting each point.
+      The position of Px and Py determine the first point, but their
+      values are not updated by the routine. NOTE: This routine has
+      been designed to display our 12 bit, offset-zero data.  The
+      position of zero is thus defined here as 2048. GainFactor is the
+      number of bits rotation applied to the data (after subtraction
+      of the zero offset). Each increment of gain is a 2x
+      magnification of the display.  Y axis range is +/- 128
+      pixels from zero.  At high gain the trace wraps back into the
+      display area rather than saturating.  Overall, this is a fairly
+      dirty routine, but it has proven very useful over 6 years of
+      quickly displaying digital data.  Most useful when mode=invert  *)
+ 
+ 
+  PROCEDURE DisplayPage(PageNo: CARDINAL);
+      (*Changes the active page for both display and writing.  Writing
+      may also take place to the hidden screen by directly changing
+      the variable "page".  Valid pages are 0 and 1.    *)
+ 
+  PROCEDURE HiRes;
+      (*Sets the EGA into High Resolution mode (EGA mode 10H) without
+      clearing the screen *)
+ 
+  PROCEDURE Alpha;
+      (*Returns the EGA to its standard AlphaNumeric mode (EGA mode 3).*)
+ 
+END EGADRAW.
+ 
+

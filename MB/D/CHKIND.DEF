@@ -1,0 +1,25 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ModBase*)
+  End of JPI directives*)
+
+DEFINITION MODULE ChkInd;
+(*
+ *  ModBase
+ *  Release 2.1
+ *  By Don Fletcher & John McMonagle
+ *  (c) Copyright 1986, 1987, 1988 PMI
+ *  4536 SE 50th
+ *  Portland, Oregon  97206
+ *  All Rights Reserved
+ *
+ *)
+
+  FROM DBIndxes IMPORT
+    FindPositionCh, OpenIndex, BuildIndex, DBIndex,
+    NextRecord, PrevRecord;
+
+  PROCEDURE NDXChk(VAR ndx:DBIndex);
+
+END ChkInd.
+(* CRC = 03925; 89 06 30 21 02 58 *)

@@ -1,0 +1,70 @@
+DEFINITION MODULE SmartScreen;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+    January 22, 1991 - mbc.  Remove ANSI-specific routines
+    November 21, 1992 - jm - remove MirrorHandle and related.
+      Remove NominalCol, NominalRow: small, but never used.
+      Remove types VideoMemChar, VidMethodType, var VideoMethod, proc
+      SetVideoMethod: never used.
+    December 14, 1994 - eliminate text attributes.
+ *)
+  FROM LowLevel IMPORT Address8086;
+  FROM SYSTEM IMPORT ADDRESS;
+  FROM VStorage IMPORT MemHandle;
+
+  TYPE
+    Colors = (black, blue, green, cyan, red, magenta,
+      brown, lightgrey, darkgrey, lightblue,
+      lightgreen, lightcyan, lightred, lightmagenta,
+      yellow, brightwhite);
+
+    ScreenModeType = (BW40x25, color40x25, BW80x25,
+      color80x25, color320, BW320, BW640, Mono,
+      PCjr160, PCjr320, PCjr640, EGA11, EGA12, EGA320,
+      EGA640, EGAMono, EGA64color);
+
+  VAR
+    ForeGround, BackGround : Colors;
+    ScreenModeNow : ScreenModeType;
+    MaxCol, MaxRow : CARDINAL;
+    VidPtr: Address8086;
+    MoveDMA : PROCEDURE( ADDRESS, ADDRESS, CARDINAL);
+
+  PROCEDURE AdrWriteAt(ColNum, RowNum : CARDINAL;
+      TheAdr: ADDRESS; TheSize: CARDINAL );
+
+  PROCEDURE ClearPart( col1, row1, col2, row2 :
+      CARDINAL);
+
+  PROCEDURE ClearScreen();
+
+  PROCEDURE EndCol(): CARDINAL;
+
+  PROCEDURE EndRow(): CARDINAL;
+
+  PROCEDURE GotoXY(column, row : CARDINAL);
+
+  PROCEDURE RealVideoMode() : ScreenModeType;
+
+  PROCEDURE ReverseColors();
+
+  PROCEDURE ScreenMode(TheMode : ScreenModeType);
+
+  PROCEDURE SetAttribOrColor(forec, backc: Colors);
+
+  PROCEDURE SetCursorHeight(lines : CARDINAL);
+
+  PROCEDURE TextColor(foreground, background : Colors);
+
+  PROCEDURE WriteAt(ColNum, RowNum : CARDINAL; TheStr :
+      ARRAY OF CHAR);
+
+END SmartScreen.
+(* CRC = 35144; 94 12 14 11 56 08 *)

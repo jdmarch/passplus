@@ -1,0 +1,24 @@
+DEFINITION MODULE DBCreate;
+(*
+ *  ModBase
+ *  Release 2.1
+ *  By Don Fletcher & John McMonagle
+ *  (c) Copyright 1986, 1987, 1988 PMI
+ *  4536 SE 50th
+ *  Portland, Oregon  97206
+ *  All Rights Reserved
+ *
+ November 9, 1993 - jdm - VAR params instead of value, to save stack space,
+  in proc BuildDBF.
+ *)
+
+FROM ModBase3 IMPORT DBFile, DBFieldDescriptor;
+
+PROCEDURE BuildDBF
+          ( VAR filename     : ARRAY OF CHAR;              (* JDM VAR *)
+            VAR fields       : ARRAY OF DBFieldDescriptor; (* JDM VAR *)
+                NumFields    : CARDINAL; 
+            VAR alias        : DBFile);
+
+END DBCreate.
+(* CRC = 33012; 93 11 09 14 36 32 *)

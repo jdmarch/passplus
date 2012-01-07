@@ -1,0 +1,20 @@
+DEFINITION MODULE FileCount;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  April 22, 1995 6:42 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Calculate system file table information.
+
+Revision History:
+  April 22, 1995 - new.
+*)
+PROCEDURE FilesEquals() : CARDINAL;
+  (* Return the value of the system parameter FILES=xxx *)
+
+END FileCount.
+(* CRC = 42347; 95 04 22 06 42 10 *)
+

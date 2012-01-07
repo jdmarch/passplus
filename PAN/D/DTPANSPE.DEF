@@ -1,0 +1,151 @@
+DEFINITION MODULE DTPanSpecs;
+(*
+Copyright (c) Delta Software, 1990-2008. All rights reserved.
+System:     PASS
+Last Edit:  June 10, 2008
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Contains specifications for signal analysis.
+  Used for inter-task communication (between setup and digitization.)
+
+Revision History:
+  March 16, 1990 - extracted from DTChannels.
+  August 30, 1990 - add Save and Restore for MailBox data storage.
+  September 11, 1990 - define APanBand type.
+  October 18, 1990 - turn alignment off for data structure storage.
+  March 14, 1991 - mbc.  Change names and add fields for filterHigh,
+    filterLow, and smoothCons.
+  April 10, 1991 - new type BandLimRange.
+  May 21, 1991 - new field DCsignal in PanSpecsType.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+  July 14-15, 1994 - use VirtualArrays instead of one huge array of specs.
+    Also qualify PanSpecsType record with shorthand PSP.
+    New proc GetSpecPtr.
+  March 2-3, 1995 - change smoothConsZC and smoothConsDZ from CARDINAL to REAL.
+    Increase MaxBands from 15 to 80.
+    Replace zcBands and dzBands with allBands. Eliminate outFormat.
+    Consolidate filterLow, filterHigh, smoothCons, nBands into ZC and DZ.
+    Don't export virtual array; instead, new procs Get and Put.
+  March 15-31, 1995 - add FFTSpecType. VarsPerZCBand etc..
+    Increase MaxBands to 90.
+  April 2, 1995 - Add BandTypeEnum, and procs BandOffset, BandValue, BandCount,
+    to replace BandOffset constants.
+  May 8, 1996 - change PSP.epochLength to REAL;
+  June 10, 2008 - Increase MaxBands from 90 to 99 (e.g. allowing 99 FFT bands)
+
+*)
+IMPORT PassTypes;
+CONST
+  (**** MaxBands should be higher to allow more combined FFT and PAN,
+   ***  but need to be careful of effect on PASSMOSetup arrays.
+  *)
+  MaxBands    = 99; (* maximum number of freq bands per chan (ZC+DZ+FFT). *)
+  NKindsOfBands = 3;
+  NBandLimits = MaxBands + NKindsOfBands; (* allows for upper & lower limits *)
+
+  VarsPerZCBand   = 4;
+  VarsPerDZBand   = 3;
+  VarsPerFFTBand  = 1;
+  VarsInPanHeader = 2;
+
+(*$A-*)     (* alignment off, so stored data will match *)
+TYPE
+  BandTypeEnum = (Baseline, Deriv, FFT);
+  BandsRange    = [1..MaxBands];     (* note some clients depend on the 1! *)
+  BandLimRange  = [1..NBandLimits];
+  APanBand      = REAL;
+  PanBandsType  = ARRAY BandLimRange OF APanBand;
+  PartialSpecType =
+    RECORD
+      filterLow   : REAL;                   (* Low Filter limit - Hz *)
+      filterHigh  : REAL;                   (* High Filter limit - Hz *)
+      smoothCons  : REAL;                   (* Smoothing Constatn - uV *)
+      nBands      : CARDINAL;               (* How many bands? - may be 0. *)
+    END;
+  FFTBandEnum = (ExactBands, ApproxBands, SplitBands);
+  FFTSpecType =
+    RECORD
+      shape       : REAL;        (* interpreted idiosyncratically *)
+      percentZero : REAL;        (* % of window which is 0 gain *)
+      percentTaper: REAL;        (* % of window which is tapered. *)
+      windowSecs  : REAL;        (* Duration (sec) of FFT window. *)
+      overlapSecs : REAL;        (* # secs that 2 windows overlap  *)
+      pointsPerWin  : CARDINAL;  (* always a power of 2. *)
+      winsPerEpoch  : CARDINAL;        (* # FFT windows per epoch *)
+      nBands        : CARDINAL;        (* how many bands? may be 0. *)
+      bandSplitting : FFTBandEnum;
+      normalizePower: BOOLEAN;   (* whether to compensate for taper *)
+    END;
+  PanSpecType  =
+      RECORD PSP : RECORD                        (* shorthand *)
+        DCsignal    : BOOLEAN;            (* if true, only simple anal *)
+        epochLength : REAL;               (* Epoch length in seconds *)
+        ZC          : PartialSpecType;
+        DZ          : PartialSpecType;
+        FFT         : FFTSpecType;
+        allBands    : PanBandsType; (* ZC bands followed by DZ & FFT bands *)
+      END; END;  (* record *)
+
+  PanSpecPtrType = POINTER TO PanSpecType;
+
+
+
+PROCEDURE InitPanSpecs;
+  (* Initialize PanSpecsVirtArray, which will initially have no elements. *)
+
+PROCEDURE Put
+          (     chan : PassTypes.ChannelRange;
+            VAR spec : PanSpecType
+          );
+
+PROCEDURE Get
+          (     chan : PassTypes.ChannelRange;
+            VAR spec : PanSpecType
+          )          : BOOLEAN;
+
+PROCEDURE GetSpecPtr
+          (     chan : PassTypes.ChannelRange;
+            VAR psp  : PanSpecPtrType
+          )          : BOOLEAN;
+  (* Get a volatile pointer to the pan specs for the specified channel. *)
+  (* Returns false if no spec exists for this channel. *)
+
+PROCEDURE DisposePanSpecs;
+  (* Dispose of all storage associated with the pan specifications array. *)
+
+
+PROCEDURE Save;
+  (* Save the Pan specs information in the Mailbox. *)
+
+
+PROCEDURE Restore() : BOOLEAN;
+  (* Restore the Pan specs information from the Mailbox, if possible. *)
+
+
+PROCEDURE BandOffset
+          ( VAR panSpec      : PanSpecType;      (* in *)
+                which        : BandTypeEnum      (* in *)
+          )                  : CARDINAL;         (* out *)
+  (* what is the index, in panSpec.PSP.allBands, of the first band of
+    the specified type?
+  *)
+
+PROCEDURE BandCount
+          ( VAR panSpec      : PanSpecType;      (* in *)
+                which        : BandTypeEnum      (* in *)
+          )                  : CARDINAL;         (* out *)
+  (* what is the count, in panSpec.PSP.allBands, of bands of
+    the specified type? (This will be one less than the number of
+    band limits, because each band is delimited above and below.)
+  *)
+
+PROCEDURE BandValue
+          ( VAR panSpec      : PanSpecType;      (* in *)
+                which        : BandTypeEnum;     (* in *)
+                index        : CARDINAL          (* in - 1+ *)
+          )                  : APanBand;         (* out *)
+
+END DTPanSpecs. (* definition module *)
+(* CRC = 34013;108 06 10 12 47 04 *)

@@ -1,0 +1,69 @@
+DEFINITION MODULE Frames3;
+(*
+System:     Repertoire extension
+Last Edit:  March 30, 1991 10:43 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Repertoire display screen utility procs.
+  Used to save and restore screens when nesting other frames over them.
+
+  The use of these procs is not consistent with the wannabe Windows
+  philosophy that Repertoire has been tending to, where each window
+  is supposed to know how to redraw itself, but that can get very
+  slow with a complex display frame; this is a lot quicker.
+
+Revision History:
+  March 30, 1991 - new
+*)
+IMPORT ScrnTypes, VStorage;
+
+TYPE
+  (* Unlike VWindows.ScreenType, which is used for matched pairs *)
+  (* of save and restore (with restore deallocating the save buffer) *)
+  (* the following type is used for a screen save that can be restored *)
+  (* repeatedly. *)
+  KeepScreenType = VStorage.MemHandle;
+
+PROCEDURE InitKeepScreen( VAR keepScreen : KeepScreenType) : BOOLEAN;
+  (* Must be called once for this screen var before Save or Restore. *)
+  (* Allocates a buffer in which the screen will be saved. *)
+  (* If no storage available, returns false. Then keepScreen can't be used. *)
+
+PROCEDURE DisposeKeepScreen( VAR keepScreen : KeepScreenType);
+   (* Free the storage associated with this screen var. *)
+
+PROCEDURE SaveKeepScreen( keepScreen : KeepScreenType);
+  (* save the image of the screen. *)
+
+PROCEDURE RestoreKeepScreen( keepScreen : KeepScreenType);
+  (* restore the last saved image. Undefined if no SaveKeepScreen happened. *)
+
+PROCEDURE InitFrameAndSaveScreen
+          ( VAR tempFrame    : ScrnTypes.DisplayFrame;     (* out *)
+            VAR saveScreen   : KeepScreenType              (* out *)
+          );
+  (* Use when you want to overlay (and possibly control) a new frame *)
+  (* temporarily on top of the current one, saving the prior image for *)
+  (* later restoration. Must be followed, ere long, by call to *)
+  (* CloseFrameAndRestoreScreen. *)
+
+PROCEDURE CloseFrameAndRestoreScreen
+          ( VAR tempFrame    : ScrnTypes.DisplayFrame;     (* in/out *)
+            VAR saveScreen   : KeepScreenType              (* in/out *)
+          );
+  (* Cleanup after InitFrameAndSaveScreen. *)
+  
+PROCEDURE SimpleMenu
+          (     sourceFile   : ScrnTypes.DisplayFile; (* in - frame from here *)
+                frameName    : ScrnTypes.AFrameName;  (* in *)
+            VAR result       : ScrnTypes.AFrameName   (* out *)
+           );
+  (* For use with a simple menu that has no submenus, e.g. yes/no etc. *)
+  (* sourceFrame is used only to determine the display file; the *)
+  (* frame is read into a temporary frame and displayed, the frame *)
+  (* closed, and the starting screen image restored. *)
+
+END Frames3. (* definition module *)
+(* CRC = 61040; 91 03 30 22 43 58 *)

@@ -1,0 +1,49 @@
+DEFINITION MODULE PickList;
+(*
+Copyright (c) Delta Software, 1995-1996. All rights reserved.
+System:     Repertoire extension
+Last Edit:  April 22, 1996 8:23 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Graphic mode pick lists
+
+Revision History:
+  April 18, 1996 - new.
+  April 22, 1996 - add default param to ReadFilename.
+*)
+IMPORT ScrnTypes, GenLists;
+
+PROCEDURE ChooseFromPickList
+          (     frame        : ScrnTypes.DisplayFrame; (* in^out *)
+                frameName    : ScrnTypes.AFrameName;   (* in *)
+                margin       : CARDINAL;               (* in - not incl box *)
+                headStr1     : ARRAY OF CHAR;          (* in *)
+                headStr2     : ARRAY OF CHAR;          (* in *)
+                list         : GenLists.GenList;       (* in *)
+            VAR result       : CARDINAL          (* out - position chosen *)
+          )                  : BOOLEAN;          (* out - any selected? *)
+  (* Frame must have been init'd, and list must be a list of strings. 
+    The user gets to pick one, whose position in list is returned, 
+    or false if none selected.
+  *)
+
+PROCEDURE ReadFilename
+          (     prompt       : ARRAY OF CHAR;   (* in *)
+                default      : ARRAY OF CHAR;   (* in - when filename blank *)
+            VAR filename     : ARRAY OF CHAR    (* in/out *)
+          )                  : BOOLEAN;         (* out - user entered *)
+  (* Display the prompt and the current value of filename.
+   Allows user to edit the string and press Enter.
+   Then if contains wildcard character, displays list of matching files,
+   for user to select one (in which case, puts it back in the edit line
+   for user to select or modify).
+   Default should be a wildcard, though this is not checked. When the
+   user presses enter on a blank filename, this default is substituted.
+   Returns TRUE (and filename) if user entered (or selected) a filename.
+  *)
+
+END PickList.
+(* CRC = 13048; 96 04 22 08 23 52 *)
+

@@ -1,0 +1,25 @@
+DEFINITION MODULE PSUMode;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     PASS PLUS
+Last Edit:  April 24, 1994 8:21 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Saves, holds (in mailbox), and retrives the Summary Mode.
+
+Revision History:
+  April 24, 1994 - hold
+*)
+TYPE
+  SummaryModeEnum = (None, VisualScore, CycleTotal, AutoSmooth);
+VAR
+  mode : SummaryModeEnum;
+
+PROCEDURE Save;
+
+PROCEDURE Restore;
+
+END PSUMode.
+(* CRC = 55720; 94 04 24 08 21 06 *)

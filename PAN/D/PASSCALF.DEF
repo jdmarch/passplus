@@ -1,0 +1,23 @@
+DEFINITION MODULE PassCalFiles;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  February 25, 1995 7:50 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Manage the Calibration report files, which were created
+  by PASSDBU CAL.
+
+Revision History:
+  February 25, 1995 - new
+*)
+PROCEDURE Read;
+  (* Assumes that a group has been used. Lets user read its files. *)
+  
+PROCEDURE Print;
+  (* Assumes that a group has been used. Lets user print its files. *)
+
+END PassCalFiles.
+(* CRC = 52054; 95 02 25 07 50 34 *)

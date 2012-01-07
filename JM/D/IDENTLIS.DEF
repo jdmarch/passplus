@@ -1,0 +1,77 @@
+DEFINITION MODULE IdentLists;
+(*
+System:     REPERTOIRE extension
+Last Edit:  May 22, 1987 10:00 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 2
+
+Description:	
+  Set up and maintain a list of identifiers, each of which has a name,
+  a typecode, flags, and a data area. Duplication of identifier value
+  is not permitted. Null identifier or zero typecode are not permitted.
+  Data areas for all identifiers of the same type should be the same size.
+
+Revision History:
+   March 4, 1987 - first draft
+   March 9, 1987 - redoing for use.
+   May 8, 1987 - IdentTypeCode, IdentFlags, IdentNewData, IdentNewFlags.
+   May 9, 1987 - change specs of IdentFindNext;
+   May 22, 1987 - restrict IdentTypeCode and IdentFlags to 1 byte ranges.
+*)
+FROM SYSTEM IMPORT BYTE, ADDRESS;
+
+TYPE
+  IdentList;              (* opaque type *)
+  IdentTypeCode = [0..255];
+  IdentFlags    = SET OF [0..7];
+
+PROCEDURE IdentNew( VAR list : IdentList);                  (* out *)
+  (* Must be called to set up a list before any other operations done. *)
+  
+PROCEDURE  IdentDispose( VAR list : IdentList);             (* in/out *)
+  (* disposes of all storage associated with list. *)
+  
+PROCEDURE IdentInsert( list     : IdentList;                (* in *)
+                       name     : ARRAY OF CHAR;            (* in *)
+                       typecode : IdentTypeCode;            (* in *)
+                       flags    : IdentFlags;               (* in *)
+                       data     : ARRAY OF BYTE);           (* in *)
+  (* moves the data into the list. *)
+
+PROCEDURE IdentFind( list     : IdentList;                  (* in *)
+                    name      : ARRAY OF CHAR;              (* in *)
+                    VAR type  : IdentTypeCode;              (* out *)
+                    VAR flags : IdentFlags);                (* out *)
+  (* returns type code and flags; 0 type if not found *)
+
+PROCEDURE IdentFindNext( list         : IdentList;          (* in *)
+                         type         : IdentTypeCode;      (* in *)
+                         fromStart    : BOOLEAN;            (* in *)
+                         VAR flags    : IdentFlags;         (* out *)
+                         VAR name     : ARRAY OF CHAR)      (* out *)
+                       : BOOLEAN;                 (* out - found/not found *)
+  (* If "fromStart", then search will start at beginning of list. *)
+  (* Otherwise, will start where the last search left off. *)
+  (* Looks for element of specified type, returns FALSE if no more found. *)
+
+PROCEDURE IdentGet( list      : IdentList;                  (* in *)
+                    size      : CARDINAL;                   (* in *)
+                    VAR point : ADDRESS);                   (* out *)
+  (* returns element that IdentFind or IdentFindNext just found.  *)
+  (* Size must match size of element in list. *)
+
+PROCEDURE IdentNewData( list  : IdentList;                  (* in *)
+                        flags : IdentFlags;                 (* in *)
+                        data  : ARRAY OF BYTE);             (* in *)
+  (* set the flags and data for the element just found. *)  
+
+PROCEDURE IdentNewFlags( list  : IdentList;                 (* in *)
+                         flags : IdentFlags);               (* in *)
+  (* set the flags for the element just found. *)
+
+PROCEDURE IdentDelete( list : IdentList);                   (* in *)
+  (* Deletes element that IdentFind or IdentFindNext just found, *)
+  (* or that IdentGet just got. *)
+
+END  IdentLists. (* definition module *)
+(* CRC = 18337; 88 12 20 22 34 52 *)

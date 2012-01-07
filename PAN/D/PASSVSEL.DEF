@@ -1,0 +1,47 @@
+DEFINITION MODULE PassVSelect;
+(*
+System:     PASS
+Last Edit:  November 11, 1992 2:54 PM 
+Author:     Mike Carter
+Language:   Logitech Modula-2/86 Version 3
+
+Description:
+  Contains procedures and structures used to process Pass output variable
+  specifications.
+
+Revision History:
+  March 15, 1991 - mbc.  Created.
+  March 23, 1991 - mbc.  Add LoadBandArrays, DisposeTempArray.
+  March 27, 1991 - mbc.  Add AllocTempArray.
+  March 28, 1991 - mbc.  Add InitVarMemory.
+  April 5, 1991 - mbc.  Add errMsg to ValidatePassOutputSpecs.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+*)
+IMPORT DbaseDictionary, PassTypes;
+
+PROCEDURE DisposeTempArray;
+  (* call after all table channels have been processed *)
+  (* get rid of storage allocated by AllocTempArray *)
+
+PROCEDURE InitVarMemory
+          (    maxChars : CARDINAL            (* in - max chars for specs *)
+          );
+  (* Called once before repeated calls to ValidatePassOutputSpecs *)
+  (* Makes sure that there is enough memory for temporary storage *)
+  (* Causes final output structures to be initialized. *)
+
+PROCEDURE LoadBandArrays( chan : PassTypes.ChannelRange );
+  (* Copy the ranges and variables accumulated in tempBandPtr into their *)
+  (* final storage locations. *)
+
+PROCEDURE ValidatePassOutputSpecs
+          (    chan    : PassTypes.ChannelRange;        (* in - channel *)
+               bandLine : DbaseDictionary.AnyFieldType;  (* in - freq *)
+               varLine : DbaseDictionary.AnyFieldType;   (* in - var list *)
+               errMsg  : ARRAY OF CHAR                   (* in *)
+          ) : BOOLEAN;
+  (* called to initiate the checking process *)
+  (* returns FALSE if there is a validation error *)
+
+END PassVSelect. (* definition module *)
+(* CRC = 04482; 92 11 11 14 54 02 *)

@@ -1,0 +1,22 @@
+DEFINITION MODULE Editor;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+
+  December 13, 1994 - JDM eliminate all global vars (not used).
+ *
+ *)
+
+IMPORT GenLists;
+IMPORT VEditor;
+
+PROCEDURE DefaultEditor( VAR TheList : GenLists.GenList; 
+                         VAR Rec     : VEditor.AnEdControlRec);
+
+END Editor.
+(* CRC = 44426; 94 12 13 07 51 50 *)

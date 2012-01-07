@@ -1,0 +1,26 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ListSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE ListWrite;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM GenLists IMPORT GenList;
+
+  PROCEDURE PrintList( fhandle: CARDINAL; TheList :
+      GenList; LeftMargin: CARDINAL; Separator: ARRAY
+      OF CHAR );
+
+  PROCEDURE ShowList(TheList : GenList);
+
+END ListWrite.

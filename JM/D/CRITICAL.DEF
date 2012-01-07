@@ -1,0 +1,48 @@
+DEFINITION MODULE Critical;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     JDM Repertoire extesions
+Last Edit:  November 16, 1994 10:58 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Critical error handler. Intercepts and fails all critical errors,
+  and saves the error information for later retrieval.
+
+Revision History:
+  November 12-15, 1994 - new
+  November 16, 1994 - don't export procs Clear and ErrorHappened.
+    Include from FileIO, and export, proc CallDos.
+    Add retryQueryProc, NoQueryProc, and ChangeQueryUntilTerm.
+    
+*)
+IMPORT LowLevel;
+
+TYPE
+  RetryQueryProc = PROCEDURE( VAR ARRAY OF CHAR) : BOOLEAN;
+
+(* Initially, there is no query proc, so critical errors will fail without
+  any query. During normal initialization, the program will set a query
+  proc. After that, as a convenience, the query proc can be changed
+  termporarily, and will automatically be restored when the changing
+  overlay terminates.
+*)
+VAR
+  retryQueryProcVar : RetryQueryProc; (* by default, fails without query. *)
+
+PROCEDURE NoQuery( VAR str : ARRAY OF CHAR) : BOOLEAN;
+  (* Just returns FALSE. *)
+  (* Normally, only used as a parm to ChangeQueryQueryUntilTerm *)
+
+PROCEDURE ChangeQueryUntilTerm( pv : RetryQueryProc);
+  (* set retryQueryProcVar; it will be reset when current overlay terminates. *)
+
+PROCEDURE CallDos( VAR regs : LowLevel.regpack);
+  (* This is used to replace calls to PMI's LowLevel.msdos, when they
+    might result in a critical error. If FailAllCriticalErrors is set
+    to false, then will ask user whether to retry some critical errors.
+  *)
+
+END Critical.
+(* CRC = 47167; 94 11 16 10 58 04 *)

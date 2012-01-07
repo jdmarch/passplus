@@ -1,0 +1,98 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE BigSets;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *
+ *  Written and contributed by Wilbur C. Andrews.
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+ *
+ *)
+
+  CONST
+    BitSetSize = 16;
+    LastChSetNo = 255;
+    MaxChArray = 15;
+
+  TYPE
+    ChSetArray = ARRAY [0..MaxChArray] OF BITSET;
+
+  VAR
+    DigitSet, ChSet : ChSetArray;
+
+  PROCEDURE InitSet(VAR BSet : ARRAY OF BITSET);
+
+(***
+  PROCEDURE AssignSet(Set1 : ARRAY OF BITSET; VAR Set2
+      : ARRAY OF BITSET);
+***)
+
+  PROCEDURE InclSet(VAR BSet : ARRAY OF BITSET; n :
+      CARDINAL);
+
+(***
+  PROCEDURE ExclSet(VAR BSet : ARRAY OF BITSET; n :
+      CARDINAL);
+***)
+
+  PROCEDURE InSet(VAR BSet : ARRAY OF BITSET; n :
+      CARDINAL) : BOOLEAN;
+
+(***
+  PROCEDURE EqualSet(VAR SetOne, SetTwo : ARRAY OF
+      BITSET) : BOOLEAN;
+***)
+
+  PROCEDURE AppendSet(VAR BSet : ARRAY OF BITSET; st :
+      ARRAY OF CHAR);
+
+(***
+  PROCEDURE InclCh(VAR ChSet : ARRAY OF BITSET; ch :
+      CHAR);
+***)
+
+(***
+  PROCEDURE ExclCh(VAR ChSet : ARRAY OF BITSET; ch :
+      CHAR);
+***)
+
+(***
+  PROCEDURE InChSet(VAR ChSet : ARRAY OF BITSET; ch :
+      CHAR) : BOOLEAN;
+***)
+
+(***
+  PROCEDURE InTest(SetSt : ARRAY OF CHAR; TestCh :
+      CHAR) : BOOLEAN;
+***)
+
+  PROCEDURE SetUnion( SetOne, SetTwo: ARRAY OF BITSET;
+      VAR result: ARRAY OF BITSET );
+
+(***
+  PROCEDURE SetDifference( SetOne, SetTwo: ARRAY OF
+      BITSET; VAR result: ARRAY OF BITSET );
+***)
+
+(***
+  PROCEDURE SetIntersection( SetOne, SetTwo: ARRAY OF
+      BITSET; VAR result: ARRAY OF BITSET );
+***)
+
+(***
+  PROCEDURE SetSymmetricDiff( SetOne, SetTwo: ARRAY OF
+      BITSET; VAR result: ARRAY OF BITSET );
+***)
+
+END BigSets.
+(* CRC = 44682; 92 12 03 11 09 50 *)

@@ -1,0 +1,496 @@
+*Z			     << ALL LOGIC TESTS >>
+
+	This selection will perform the all of the logic tests unless
+	a failure occurs.  The order in which the tests are performed: 
+
+	- Board Response Test		- A/D Done Bit Test
+	- ADCSR Register Test		- A/D Error Bit Test
+	- CHLCSR Register Test		- D/A Ready Bit Test
+	- DA/DIOCSR Register Test	- D/A Error Bit Test
+	- TMRCTR Register Test		- Interrupt on A/D Done
+	- SUPCSR Register Test		- Interrupt on A/D Error 
+	- DIO Low to High Test		- Interrupt on D/A Ready
+	- DIO High to Low Test		- Interrupt on D/A Error
+
+	The user can loop on this test if it passes.
+%
+       ###################################################################
+       #####################    REGISTER TEST MENU    ####################
+       ###################################################################
+
+*A           	          << Board Response Test >>
+
+	This test initializes the board by setting Bit 0 of the SUPCSR
+	register.  It then reads the ADCSR, CHLCSR, DA_DIOCSR, SUPCSR,
+	and the TMRCTR Register and compares their readings to the expected
+	value.
+%
+
+*B			      << ADCSR Register Test >>
+
+	This test will check the Gain and Channel bits of the ADCSR register.
+	Values of 0 thru 3F (hex) are loaded into the register via the channel
+	-gain list. After each value is loaded into the channel-gain list
+	the pre_load mux is set. Once the MUX_BUSY bit clears the data is
+	read from the ADCSR and compared to the expected value.  If the test
+	fails the user can loop on it.
+%
+
+*C			      << CHLCSR Register Test >>
+
+	This test will test the CHLCSR register bits 0 - 3 (Channel-Gain 
+        Entries). Bit 15 must be set to access these entries. Values of 8000 
+	thru 800F (hex) are loaded into the register. After each value is 
+	written it is read and compared to the expected value. If the test 
+	fails the user can loop on it.
+
+%
+
+*D			      <<DA_DIOSR Register Test >>
+
+	This test will test the DA_DIOCSR register bits 0,1,5,8, and 9. 
+        The values of 0 thru 3FF (hex) are written to the register, (Bit 6, 
+	Interrupt on D/A ready is masked out of the value written). After
+	each value is written to the register it is read back and 
+	compared to the expected value.  The user can loop on the test if
+	it fails.
+%
+
+*E			      <<TMRCTR Register Test >>
+
+	This test will test the TMRCTR register bits 0 thru 11. The values
+	of 0 thru FFF (hex) are written to the register.  After
+	each value is written to the register it is read back and 
+	compared to the expected value.  The user can loop on the test if
+	it fails.
+%
+
+*F			      <<SUPCSR Register Test >>
+
+	This tests checks the bits of the SUPCSR register by writing codes
+	of 0 thru 1FFF to the register; bits 0,3 and 7 are never set during 
+	this test.  After each value is written it is read back and compared
+	to the expected value.  The user can loop on the test if it fails.
+%
+
+*G			    << DIO Low To High Test >>
+  
+	This tests checks the DIO Data register by enabling the Low Byte of
+	the register for output and the High Byte for input.  The test then
+	writes the values 0 through FF (hex) to the Low Byte and reads them
+	back in the high byte.
+
+	NOTE: In order for the DIO Low To High Test to pass, the DIO bits of 
+	      the Low Byte must be jumpered to the High Byte (one to one 
+	      connection):
+	
+		       High Byte      Low Byte
+			Bit 15  ------  Bit 7
+			Bit 14  ------  Bit 6
+			Bit 13  ------  Bit 5
+			Bit 12  ------  Bit 4
+			Bit 11  ------  Bit 3
+			Bit 10  ------  Bit 2
+			Bit 9   ------  Bit 1
+			Bit 8   ------  Bit 0
+%
+
+*H			    << DIO High To Low Test >>
+  
+	This tests checks the DIO Data register by enabling the High Byte of
+	the register for output and the Low Byte for input.  The test then
+	writes the values 0 through FF (hex) to the High Byte and reads them
+	back in the low byte.
+
+	NOTE: In order for the DIO High To Low Test to pass, the DIO bits of 
+	      the Low Byte must be jumpered to the High Byte (one to one 
+	      connection):
+	
+		       High Byte      Low Byte
+			Bit 15  ------  Bit 7
+			Bit 14  ------  Bit 6
+			Bit 13  ------  Bit 5
+			Bit 12  ------  Bit 4
+			Bit 11  ------  Bit 3
+			Bit 10  ------  Bit 2
+			Bit 9   ------  Bit 1
+			Bit 8   ------  Bit 0
+%
+
+       ###################################################################
+       ##################   D/A FUNCTION TEST MENU    ####################
+       ###################################################################
+
+*I			    << DAC Ready Bit Test >>
+
+	This test checks the D/A Ready Bit.  The D/A is set up for both
+	DACs.  First the DADAT register is written two twice; the D/A
+	ready bit is checked and should be clear.  Next a DAC Single
+	conversion is executed by writing Bit 7 of the SUPCSR.  The DAC
+	Ready bit should now set.  If the test fails the user can loop
+	on it.
+
+%
+
+*J			    << DAC Error Bit Test >>
+
+	This test checks the D/A Error Bit.  The D/A is set up for both
+	DACs.  An attempt to set the error bit is done by doing a DAC Single
+	Conversion without first writing to the DADAT register.  If the test
+	fails the user can loop on it.
+
+%
+
+*K			   << DAC Calibration Test >>
+
+	This test outputs the following values to both of the DAC's for
+	calibration by doing a single D/A conversion for each value.
+
+	     12 Bit DAC's		16 bit DAC's ( DT2829 and DT2823)
+	   -----------------           ---------------------------------	
+		0000  -FS			 0000  zero
+		0FFF  +FS			 7FFF  +FS
+		0800  zero			 0000  -FS
+		0400				 C000
+		0C00				 4000
+%
+
+*L			   << DMA Ramp Output >>
+
+	This test outputs a ramp wave of all codes to either DAC. 
+	For 12 bit DACs the ramp starts at 0000 and ramps up to 0FFF, then 
+	from 0FFF down to 0000.  For 16 bit DACs the values are shifted left
+	by four bits, thus ignoring the 4 LSBs (DT2829 and DT2823). 
+	This test uses Dual DMA continuous mode (2 DMA Channels).
+
+%
+*M			   << DMA Square Wave Output >>
+
+	This test outputs a square wave to both DACs.  The values of +FS and
+	-FS are alternately outputted to the DACs using Dual DMA continuous
+	 mode (2 DMA Channels).
+
+%
+
+*N			   << DMA Circle Output >>
+
+	This test will output a circle wave using both DACs.  A sine
+	wave is outputted on DAC 0 and a cosine wave is outputted on DAC 1.
+	The oscilloscope should be in the X/Y position to view the circle.
+	This test uses Dual DMA continuous mode (2 DMA Channels).
+%
+
+       ###################################################################
+       ##################   A/D FUNCTION TEST MENU    ####################
+       ###################################################################
+	
+*O			     << A/D Done Bit Test >>
+
+	This test checks the A/D Done Bit.  First the board is initialized
+	and the done bit is checked to make sure it is clear.  Next the
+	Channel-Gain list is loaded with a single channel.  A software trigger
+	is then executed and then the A/D done bit should be set. After the
+	done bit sets, the ADDAT register is read to clear it.  If the test 
+        fails the user can loop on it.
+
+%
+
+*P			     << A/D Error Bit Test >>
+
+	This test checks the A/D Error Bit.  First the board is initialized.
+	The Channel-Gain list is loaded with a single channel.  A software 
+	trigger	is then executed and then the A/D done bit should be set.  
+	Then without reading the ADDAT register and executing another 
+	software trigger should set the error.  The user can loop if the test 
+        fails.
+
+%
+
+*Q			     << A/D Calibration >>
+
+  	This test is used to calibrate the DT2829 board.  This test does blocks
+	of 4000 conversions (500 for each channel), using DMA.  After each
+	block of 4000 conversions are read the following calculated data is
+	displayed: the minimum value of each channel, the maximum value for
+	each channel, the difference between the minimum and maximum values for
+	each channel, and the average value for each channel.  Also the AVERAGE
+        of the 8 channels is displayed at the bottom; and if +5V is the input
+	a high and low limit are displayed along with a PASS or FAIL after 
+        the third pass at +5V.
+%
+*R			     << A/D Calibration >>
+
+	This test is used to calibrate the A/D converter for every DT2821
+	series board except the DT2829.  Single conversions are performed
+	using a software trigger.  The user can switch between 
+        channels and gains, if applicable, on the "fly" using the arrow keys.
+%
+
+*S			     << DMA Single Channel >>
+
+	This test checks the A/D DMA Block mode on a single channel.  This
+	test uses one DMA channel and does blocks of 800 conversions.  The
+	channel and gain (if applicable) can be changed using the arrow
+	keys.  This test uses the internal clock and internal trigger.
+	The board is set up to interrupt on A/D errors.
+	
+	  Note: If the arrow keys are used to change the channel or gain,
+		all 800 conversions must be displayed before the channel
+	        or gain will change.  
+
+		The DT2829 board can not use this test.
+
+%
+
+*T			    << DMA Channel Scan >>
+
+	This test does a block of 256 conversions scanning all channels and 
+	displaying the data after each block .  All channels are at the same 
+	gain which can be changed using the arrow keys (if applicable). This
+	test uses single DMA channel mode. 
+	There are 3 parts to this test to check the different clock and trigger
+	selections.  The first part uses the internal clock and the internal
+	trigger, the second part uses the external clock and internal trigger,
+	and the last part uses the internal clock with the external trigger.
+	The board is set up to interrupt on A/D errors.
+%
+
+*U			    << DMA Gain Channel Scan >>
+
+	This test does a block of 256 conversions scanning all channels and 
+	displaying the data after each block .  The gain is incremented with
+	the channels (thus after every four channels the gain repeats). This
+	test uses single DMA channel mode. This test uses the internal clock 
+	and internal trigger.  The board is set up to interrupt on A/D errors.
+
+	     Note: Only boards with programmable gains can run this test.
+%
+
+*V			 << DMA Continuous Channel Scan >>
+         
+ 	This test checks the A/D section using continuous Dual DMA mode 
+	( two DMA Channels).  The board is set up to do 1024 conversions
+	before "ping-ponging" to the other DMA channel.  Two data buffers
+	are used for the two DMA channels.  The continuous conversions
+	will continue until the <SPACEBAR> or the <ENTER> key is selected.
+	Every time the <SPACEBAR> key is hit the conversions are stopped
+	and the average of each channel	is displayed alternating between 
+	buffers each display.  The conversions will then start again.  The
+	<ENTER> key will terminate the test. 
+
+%
+*W  		     << Dynamic Performance (DT2829 only) >>
+
+	This test is only used if you are testing a DT2829 board.  The
+	purpose of this test is to check the response time of the sample &
+	hold op-amps across the 8 channels.  A 1 Khz sine wave must be input-
+	ted into each A/D channel. Blocks of 400 conversions are
+	collected using DMA (50 scans of the 8 channels).   Each scan is then
+	checked to see if any of the 8 values are between 7F00 (hex) and
+	8100 (hex). If we did find a sample in the range then the 8 channels
+	are displayed along with the spread (difference of counts) from the 
+	highest	value to the lowest of the 8 channels.  If the spread is 
+	greater than 8, it is flagged by printing in reverse video.  The number
+	of scans in range along with the number of flagged spreads greater
+        than 8 counts are displayed.  The "# of scans in range" should always
+	be significantly higher than the " # spreads > 8".
+%
+
+       ###################################################################
+       ###################    INTERRUPT TEST MENU     ####################
+       ###################################################################
+	
+*X			 << A/D Done Bit Interrupt Test >>
+
+	This test checks the A/D Done Bit Interrupt function.  First the board 
+        is initialized and the done bit is checked to make sure it is clear.  
+        The Channel-Gain list is loaded with a single channel.  A software 
+	trigger is then executed and then the A/D done bit should be set thus 
+	causing the interrupt to happen. After the done bit sets, the ADDAT
+        register is read to clear it and the interrupt is disabled.  If the 
+	test  fails the user can loop on it.
+
+%
+
+*Y		         << A/D Error Bit Interrupt Test >>
+
+	This test checks the A/D Error Bit Interrupt function.  First the board
+        is initialized.	The Channel-Gain list is loaded with a single channel.
+        A software trigger is then executed and then the A/D done bit should be
+        set.  Then without reading the ADDAT register and executing another 
+	software trigger should set the error causing the interrupt to happen.
+	The user can loop if the test fails.
+
+%
+
+*a   		         << DAC Ready Bit Interrupt Test >>
+
+	This test checks the D/A Ready Bit Interrupt function.  The D/A is set
+        up for both DACs.  First the DADAT register is written two twice; the 
+        D/A ready bit is checked and should be clear.  Next a DAC Single
+	conversion is executed by writing Bit 7 of the SUPCSR.  The DAC
+	Ready bit should now set, generating a interrupt.  If this test fails 
+	the user can loop on it.
+%
+
+*b			 << DAC Error Bit Interrupt Test >>
+
+	This test checks the D/A Error Bit Interrupt function.  The D/A is set 
+	up for both DACs.  An attempt to set the error bit is done by doing a 
+        DAC Single Conversion without first writing to the DADAT register. 
+	This should cause the interrupt on D/A error to happen. If the test
+	fails the user can loop on it.
+
+%
+
+*a   		         << DAC Ready Bit Interrupt Test >>
+
+	This test checks the D/A Ready Bit Interrupt function.  The D/A is set
+        up for both DACs.  First the DADAT register is written two twice; the 
+        D/A ready bit is checked and should be clear.  Next a DAC Single
+	conversion is executed by writing Bit 7 of the SUPCSR.  The DAC
+	Ready bit should now set, generating a interrupt.  If this test fails 
+	the user can loop on it.
+%
+
+*b			 << DAC Error Bit Interrupt Test >>
+
+	This test checks the D/A Error Bit Interrupt function.  The D/A is set 
+	up for both DACs.  A attempt to set the error bit is done by doing a 
+        DAC Single Conversion without first writing to the DADAT register. 
+	This should cause the interrupt on D/A error to happen. If the test
+	fails the user can loop on it.
+
+%
+
+       ###################################################################
+       ######################    DEBUGGER MENU     #######################
+       ###################################################################
+
+*c			   << Read Registers >>
+
+	This debug test will let the user read a 16 bit value from any of  
+	the DT2821 series registers.  The register selected is read and 
+	displayed and then the user is asked to loop.  If they wish
+	to loop the register will continuously be read updating the display
+	if it changes.
+
+	    	Note: The DADAT register is write only and reads of this
+		      register are not appropriate.
+		       
+%
+
+*d			   << Write Registers >>
+
+	This debug test will let the user write any 16 bit value to any of  
+	the DT2821 series registers.  The value entered by the user is 
+	outputted once and then the user is asked to loop.  If they wish
+	to loop the same value will be continuously outputted to the register.
+
+	    	Note: The ADDAT register is read only and writes to this
+		      register are not appropriate.
+		       
+%
+
+*e			<< Read Any I/O Location >>
+
+	This debug test will let the user read a 16 bit value from any I/O
+	location.  The user must enter the I/O location to read; this
+	location is read one time and displayed.  
+
+%
+
+*f			<< Write Any I/O Location >>
+
+	This debug test will let the user write a 16 bit value to any I/O
+	location.  The user must enter the I/O location to write and the
+	value to write; this value is written one time to the location.  
+
+%
+
+*g			<< D/A Selected SawTooth >>
+
+	This debug test will let the user enter a start and end value and
+	then ramp through this range of codes on the DAC selected using
+	continuous Dual Channel DMA mode.  The ramp is displayed on one
+	DAC channel at a time. The user can use the <SPACEBAR> to switch
+	between DAC 0 and 1. 
+
+		Note: The maximum spread of counts is 2000 (hex); so 
+		      for 16-Bit DACs do not enter a range greater than
+		      this.
+%
+
+*h			<< D/A Selected Square Wave >>
+
+	This debug test will let the user enter any two values and then 
+	continuously output these two values to the DAC selected using
+	continuous Dual Channel DMA mode.  The square wave is displayed on 
+	one DAC channel at a time. The user can use the <SPACEBAR> to switch
+	between DAC 0 and 1. 
+
+%
+
+*i			<< D/A Selected Output >>
+	
+	This debug test will prompt the user for a value and the DAC to
+	output to, and then output this value to the DAC using the
+	DAC Single Conversion mode.
+
+%
+
+*j			<< Change A/D Clock Frequency  >>
+
+	This selection will let the user change the default A/D frequency of 
+	the internal clock.  The default frequencys are:
+
+	 DT2821      -->   50  KHz    |    DT2824-PGL --> 2.5 Khz
+	 DT2821-F-SE -->  150  KHz    |    DT2827     --> 100 Khz
+	 DT2821-F-DI -->  150  KHz    |    DT2828     --> 100 Khz
+	 DT2821-G-SE -->  150  KHz    |    DT2823     --> 100 Khz
+	 DT2821-G-DI -->  150  KHz    |    DT2829     -->  30 Khz
+	 DT2824-PGH  -->   50  KHz    |    DT2825     --> 2.5 Khz
+%
+
+*k			<< Change D/A Clock Frequency  >>
+
+	This selection will let the user change the default D/A frequency of 
+	the internal clock.  The default frequencys are:
+
+	 DT2821      -->  130  KHz    |    DT2824-PGL --> no DACs
+	 DT2821-F-SE -->  130  KHz    |    DT2827     --> 130 Khz
+	 DT2821-F-DI -->  130  KHz    |    DT2828     --> 130 Khz
+	 DT2821-G-SE -->  130  KHz    |    DT2823     --> 100 Khz
+	 DT2821-G-DI -->  130  KHz    |    DT2829     --> 100 Khz
+	 DT2824-PGH  -->  no DACs     |    DT2825     --> 130 Khz
+
+	Note:	If both DACs are operating, as in the DMA Square Wave Test,
+        	the frequency is divided by 2.
+%
+*l			<< DMA Pedestil Output >>
+
+	This test alternatingly outputs the two codes where the polarity 
+        switches.  This means that for all the boards with 12-bit DACs the 
+        two values continuously being switched between are 7FF (hex) and 800 
+	(hex).  For boards with 16-Bit DACs (DT2823 and DT2829), the two values
+	are 0000 and FFFF (hex).  This test continuously outputs these two 
+	values to the DAC selected using continuous Dual Channel DMA mode.  
+	The output is displayed on one DAC channel at a time. The user can use 
+	the <SPACEBAR> to switch between DAC 0 and 1. 
+
+%
+*m	  	          << DMA Linearity Test >>
+
+        This tests checks for linearity faults for the DT2823 and DT2827
+        boards (DT5726 A/D module). The user needs to input a triangle wave
+	ramping through + and - 10 volts.  This test uses one DMA channel and 
+        does a block of 4096 conversions on the selected channel (0 - 3).  
+	After a block is collected the data is validated by comparing three
+	consecutive values.  The difference between value 1 and value 2 is
+	compared to the difference between value 2 and value 3.  If there
+	is more than a 18 count discrepancy a failure occurs.  10 passes
+	(buffers) are collected and validated. If the test passes the user
+	can loop on it.
+%
+
+

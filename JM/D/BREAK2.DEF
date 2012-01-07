@@ -1,0 +1,26 @@
+DEFINITION MODULE Break2;
+(*
+   Handling of the Ctrl-Break interrupt
+
+Last Edit:  December 26, 1992 10:27 PM 
+
+  Adapted from Logitech's Break module
+  April 21, 1988 2:52 PM 
+  jonathan march, Delta Software.
+
+This module provides an interrupt handler for the
+Ctrl-Break interrupt 1BH of MS-DOS and PC-DOS on the
+IBM-PC. This module depends on the ROM BIOS of the
+IBM-PC and will not run on any machine which is not
+compatible to an IBM-PC at this level.
+
+  December 26, 1992 - jdm - rewritten to be simpler, less powerful.
+    Just keeps flag whether break happened or not. User can
+    reset this flag.
+*)
+
+VAR
+  BreakHasHappened : BOOLEAN;          (* read/write *)
+
+END Break2.
+(* CRC = 36618; 92 12 26 22 27 56 *)

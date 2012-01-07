@@ -1,0 +1,19 @@
+DEFINITION MODULE ForIEEGS;
+(*
+Copyright (c) Delta Software, 1993. All rights reserved.
+System:     PASS PLUS
+Last Edit:  November 17, 1993 10:46 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Foreign Input - EEGSYS (NIMH software by John Hartwell)
+
+Revision History:
+  November 17, 1993 - new.
+*)
+
+
+END ForIEEGS. (* definition module *)
+(* CRC = 02775; 93 11 17 10 46 34 *)
+

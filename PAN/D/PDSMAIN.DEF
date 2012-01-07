@@ -1,0 +1,20 @@
+DEFINITION MODULE PDSMain;
+(*
+System:     
+Last Edit:  October 19, 1990 8:15 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Permits a non-overlaid version of PassDigSetup.
+
+Revision History:
+  October 19, 1990 - new
+*)
+PROCEDURE DigSetup( overlaid : BOOLEAN);
+  (* Do the digitization setup. If NOT overlaid, don't install suboverlays *)
+  (* (this implies that the caller must be linked into them.) *)
+
+END PDSMain. (* definition module *)
+
+(* CRC = 02154; 90 10 19 08 15 10 *)

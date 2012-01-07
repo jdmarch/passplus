@@ -1,0 +1,36 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ScrnSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE DirManager;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM ScrnTypes IMPORT DisplayFrame, AFrameName,
+     FrameKey;
+FROM StringIO IMPORT ErrorMessage;
+
+  PROCEDURE DirToFrame( FileSpec: ARRAY OF CHAR;
+      TheFrame: DisplayFrame; ColumnsPerFile:
+      CARDINAL): ErrorMessage;
+
+  PROCEDURE ControlDirectory( FileSpec: ARRAY OF CHAR;
+      TheFrame: DisplayFrame; ColumnsPerFile: CARDINAL;
+      VAR SelectedFile: ARRAY OF CHAR; VAR NextFrame:
+      AFrameName );
+
+  PROCEDURE OldControlDirectory( FileSpec: ARRAY OF
+      CHAR; TheFrame: DisplayFrame; ColumnsPerFile:
+      CARDINAL; VAR SelectedFile: ARRAY OF CHAR ):
+      FrameKey;
+
+END DirManager.

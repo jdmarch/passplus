@@ -1,0 +1,57 @@
+DEFINITION MODULE WindowPrims;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+  December 13-14, 1994 - remove Compass param from MsgBox.
+    Remove type ScreenType, and remove it as a param for Save/RestoreScreen.
+    Remove obsolete proc DrawBox. Extract MsgBox to new module VMsgBox.
+    Remove Single/DoubleBox (redundant w/VWindows).
+ *)
+IMPORT VWindows;
+
+  PROCEDURE DrawThisBox( BoxChars: VWindows.BoxStr; col1,
+      row1, col2, row2 : CARDINAL);
+
+  PROCEDURE DrawLine( col1, row1, col2, row2: CARDINAL;
+      TheChar: CHAR );
+
+  PROCEDURE GetCursorCoords(VAR column, row :
+      CARDINAL);
+
+  PROCEDURE GetCursorHeight(): CARDINAL;
+
+(***
+  PROCEDURE left();
+  PROCEDURE right();
+  PROCEDURE up();
+  PROCEDURE down();
+***)
+
+(***
+  PROCEDURE PopCursorCoords();
+  PROCEDURE PushCursorCoords();
+***)
+
+  PROCEDURE PopCursorHeight();
+
+  PROCEDURE PushCursorHeight();
+
+  PROCEDURE PopColors();
+
+  PROCEDURE PushColors();
+
+  PROCEDURE ScreenRestore();
+
+  PROCEDURE ScreenSave(col1, row1, col2, row2 : CARDINAL);
+
+  PROCEDURE ScrollWindow(col1, row1, col2, row2, lines : INTEGER);
+
+END WindowPrims.
+(* CRC = 31549; 94 12 14 06 34 56 *)

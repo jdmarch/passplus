@@ -1,0 +1,16 @@
+DEFINITION MODULE DiagStorage ;
+(*  by McMonagle, revised by PMI and jmarch 
+  Revision list
+    August 23, 1989 - pull LogType & related into separate module
+      so it can be used in both DiagStorage and LeakFinder.
+*)
+
+IMPORT SYSTEM;
+
+PROCEDURE InitDiag();
+PROCEDURE StartLog();
+PROCEDURE EndLog();
+PROCEDURE ALLOCATE (VAR a: SYSTEM.ADDRESS; size: CARDINAL);
+PROCEDURE DEALLOCATE (VAR a: SYSTEM.ADDRESS; size: CARDINAL);
+
+END DiagStorage.

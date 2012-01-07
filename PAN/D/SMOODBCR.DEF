@@ -1,0 +1,50 @@
+DEFINITION MODULE SmooDBCreate;
+(*
+Copyright (c) Delta Software, 1995-1996. All rights reserved.
+System:     PASS PLUS
+Last Edit:  March 19, 1996 7:33 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Create DBF database file
+  **** Non re-entrant global data; could use handle to make re-entrant.
+
+Revision History:
+  January 27, 1996 - new
+  March 3, 1996 - add maxFields param to InitCreate.
+  March 19, 1996 - add proc Cancel. Add comments.
+*)
+IMPORT SmooFileDefs, SmooVariables;
+
+PROCEDURE InitCreate( fileID : SmooFileDefs.FileDef; maxFields : CARDINAL
+                    ) : BOOLEAN;
+  (* Given a smooth file ID already defined (but no file opened), initialize 
+    the field list for the dbf. That field list must eventually be disposed
+    of by one of the following: 
+     - failed call to AddField.
+     - call to Create.
+     - call to Cancel.
+  *)  
+
+PROCEDURE AddField
+          ( varID            : SmooVariables.Variable;
+            width, decimals  : CARDINAL
+          )                  : BOOLEAN;
+  (* Add a field to the field list. Name and type are taken from variable. 
+    Disposes of field list before returning false.
+  *)
+
+PROCEDURE Cancel;
+  (* Dispose of the field list created in InitCreate. Call if client is not
+    going to call Create after all.
+  *)
+
+PROCEDURE Create() : BOOLEAN;
+    (* Given the file ID and field list already specified, create the 
+      db file with zero records. Always disposes of field list.
+    *)
+
+END SmooDBCreate.
+(* CRC = 26912; 96 03 19 19 33 10 *)
+

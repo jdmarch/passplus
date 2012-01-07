@@ -1,0 +1,57 @@
+DEFINITION MODULE PassVarDefs;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  September 25, 1998 5:22PM
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Define PASS variable magnitudes and abbreviations.
+
+  **** Note: abbreviations are also defined in PassVars.DEF. Messy and sloppy.
+
+Revision History:
+  April 6, 1995 - new; from DTPAN0, PCTMain, PSCMain.
+  September 25, 1998 - change DCwidth, DCdecim from 6,1 to 7,3 (space for sign)
+*)
+TYPE
+  PrefixEnum =  (vBLX,vDZX,vIAM,vCUL,vDCL,vTIM,vDTM,vPOW,vMIN,vMAX,vAVG,vEPO);
+CONST
+  VarPrefixes = "BLX DZX IAM CUL DCL TIM DTM POW MIN MAX AVG EPO ";
+                (*12345678901234567890123456789012345678901234567890  *)
+                (*         1         2         3         4         5  *)
+  PrefixStrLen = 50;     (* too big is fine: *)
+  PrefixLength = 3;      (* excluding space *)
+
+CONST
+  (* starting with anal output database, the following variables are
+    scaled down for readability:
+  *)
+  CULscaleDown = 1000.0;
+  POWscaleDown = 100.0;
+
+  EPNUMwidth = 5;
+
+  TIMCODwidth = 7;
+  TIMCODdecim = 1;           (* to be used for 2-part time code schemes. *)
+
+  BLXwidth = 6;
+
+  TIMwidth = 8;
+  TIMdecim = 3;
+
+  CULwidth = 10;
+  CULdecim = 4;
+
+  IAMwidth = 10;
+  IAMdecim = 4;
+
+  DCwidth = 7;
+  DCdecim = 3;
+
+  FFTwidth = 10;
+  FFTdecim = 5;
+
+END PassVarDefs.
+(* CRC = 62963; 98 09 25 17 22 22 *)

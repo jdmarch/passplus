@@ -1,0 +1,6 @@
+MODULE FORATwin;
+FROM PanFor IMPORT Run;
+IMPORT ForITwin;
+BEGIN
+Run;
+END FORATwin.

@@ -1,0 +1,19 @@
+DEFINITION MODULE SpecInit;
+(*
+Copyright (c) Delta Software, 1993
+System:     Kohl spectrophotometer system
+Last Edit:  August 31, 1993 7:40 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Tiny replacement of InitLogitech for Kohl Spec program.
+
+Revision History:
+  August 31, 1993 - new.
+*)
+
+
+END SpecInit. (* definition module *)
+(* CRC = 65220; 93 08 31 19 40 50 *)
+

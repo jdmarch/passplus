@@ -1,0 +1,26 @@
+DEFINITION MODULE NumTypes;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+(* Logitech Version *)
+
+TYPE
+  Real8 = REAL;
+
+VAR
+  L0, L1, L2, L65535: LONGINT;
+  R8TenPowers : ARRAY [0..9] OF Real8;
+
+  PROCEDURE REALToReal8( TheReal: REAL ): Real8;
+
+  PROCEDURE Real8ToREAL( TheReal8: Real8 ): REAL;
+
+END NumTypes.

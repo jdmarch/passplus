@@ -1,0 +1,55 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M FileSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE BuildLst;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM GenLists IMPORT GenList;
+FROM NdxTypes IMPORT NdxFileType;
+FROM ScrnTypes IMPORT DisplayFrame;
+
+CONST
+  ListStorageRec = 'qQqQqQqQ';
+
+  PROCEDURE AddNamedList( MainList: GenList; ListName:
+      ARRAY OF CHAR; VAR TheList: GenList );
+
+  PROCEDURE BuildList( NdxFile: NdxFileType; TheFrame:
+      DisplayFrame; FirstRuleField, LastRuleField:
+      CARDINAL; LimitingListName: ARRAY OF CHAR; VAR
+      ErrorField: CARDINAL; VAR OutList: GenList);
+
+  PROCEDURE DeleteListRec( VAR TheList: GenList );
+
+  PROCEDURE DelNamedList( MainList: GenList; ListName:
+      ARRAY OF CHAR ): BOOLEAN;
+
+  PROCEDURE DelRecNameList( NdxFile: NdxFileType;
+      ListName: ARRAY OF CHAR ): BOOLEAN;
+
+  PROCEDURE GetListNames( NdxFile: NdxFileType; VAR
+      TheList: GenList ): BOOLEAN;
+
+  PROCEDURE GetNamedList( MainList: GenList; ListName:
+      ARRAY OF CHAR; VAR TheList: GenList ): BOOLEAN;
+
+  PROCEDURE GetRecNameList( NdxFile: NdxFileType;
+      ListName: ARRAY OF CHAR; VAR TheList: GenList ):
+      BOOLEAN;
+
+  PROCEDURE StoreRecNameList( NdxFile: NdxFileType;
+      ListName: ARRAY OF CHAR; TheList: GenList ):
+      BOOLEAN;
+
+END BuildLst.

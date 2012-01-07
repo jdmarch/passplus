@@ -1,0 +1,23 @@
+DEFINITION MODULE DTFileStatus;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     PASS PLUS digitization
+Last Edit:  February 18, 1995 8:33 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Display a status report of the output files during digitization.
+
+Revision History:
+  February 18, 1995 - new
+*)
+PROCEDURE Init;
+  (* Call while DTChannels.ChannelTempInfo is still available. *)
+
+PROCEDURE ShowReport;
+  (* Display a report on screen and return without keystroke or clearing. *)
+
+END DTFileStatus.
+(* CRC = 63283; 95 02 18 20 33 20 *)
+

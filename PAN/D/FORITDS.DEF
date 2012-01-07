@@ -1,0 +1,17 @@
+DEFINITION MODULE ForITDS;
+(*
+System:     PASS PLUS
+Last Edit:  December 30, 1991 5:06 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Foreign Input - TDS
+
+Revision History:
+  December 30, 1991 - new
+*)
+
+END ForITDS. (* definition module *)
+
+(* CRC = 14033; 91 12 30 17 06 16 *)

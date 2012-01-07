@@ -1,0 +1,41 @@
+(*
+Title   : Rub1a.DEF
+LastEdit: 6/29/86
+Author  : JD March
+System  : Games
+Summary : Primitives for Twists of Rubik Cube
+*)
+DEFINITION MODULE Rub1a;
+
+EXPORT QUALIFIED 
+  SIDE, ROTATION,                      (* TYPE *)
+  CornerCount, TwistCount,             (* range TYPE *)
+  NumberOfTwists,                      (* TwistCount *)
+  Twist, Untwist,                      (* PROCEDURE *)
+  PrintHistory,PrintBottomTwists,      (* PROCEDURE *)
+  CheckCornersMatch;                   (* PROCEDURE *)
+
+TYPE
+  SIDE        = (FRONT,RIGHT,BOTTOM);
+  ROTATION    = (NoRotation,LeftRotation,HalfRotation,RightRotation);
+  CornerCount = [0..5];
+  TwistCount  = [0..50];
+
+VAR
+  NumberOfTwists : TwistCount;         (* number of twists now current *)
+
+PROCEDURE Twist(side : SIDE;
+                twist: ROTATION);
+
+PROCEDURE Untwist();
+
+PROCEDURE PrintHistory();
+
+PROCEDURE PrintBottomTwists();
+
+PROCEDURE CheckCornersMatch(ReverseWanted : BOOLEAN;
+                            VAR AllCornersMatch : BOOLEAN;
+                            VAR NumberUntwistedCorners : CornerCount);
+
+END  Rub1a (* definition module *).
+

@@ -1,0 +1,43 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE M2Strings;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+
+  December 1, 1992 - jdm - make CompareStr params be VAR, for efficiency
+    and to avoid memory protection errors.
+ *
+ *)
+
+  PROCEDURE Assign(VAR source: ARRAY OF CHAR; VAR dest:
+      ARRAY OF CHAR);
+
+  PROCEDURE CompareStr(VAR s1, s2: ARRAY OF CHAR): INTEGER; (* jdm 12/92 VAR *)
+
+  PROCEDURE Concat(s1, s2: ARRAY OF CHAR; VAR result:
+      ARRAY OF CHAR);
+
+  PROCEDURE Copy(str: ARRAY OF CHAR; inx: CARDINAL;
+      len: CARDINAL; VAR result: ARRAY OF CHAR);
+
+  PROCEDURE Delete(VAR str: ARRAY OF CHAR; inx:
+      CARDINAL; len: CARDINAL);
+
+  PROCEDURE Insert(substr: ARRAY OF CHAR; VAR str:
+      ARRAY OF CHAR; inx: CARDINAL);
+
+  PROCEDURE Pos(substr, str: ARRAY OF CHAR): CARDINAL;
+
+  PROCEDURE Length(VAR str: ARRAY OF CHAR): CARDINAL;
+
+END M2Strings.
+(* CRC = 05100; 92 12 01 14 35 16 *)

@@ -1,0 +1,67 @@
+DEFINITION MODULE SmooCommand;
+(*
+Copyright (c) Delta Software, 1987-1996. All rights reserved.
+System:     All-night sleep data smoother.
+Last Edit:  May 14, 1996 11:30 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 2
+
+Description: 
+  Interprets smooth commands.
+
+Revision History:
+   March 3, 1987 - first draft
+   March 5, 1987 - add export; change SmootEd to SmooEditor.
+     add ViewGraphicDisplay, OkToClearData.
+     remove StringPointer references.
+  April 1, 1987 - remove ViewGraphicDisplay.
+  May 31, 1987 - restore ViewGraphicDisplay.
+  July 19, 1990 - mbc.  Add types to support user-defined parameters.
+  December 14, 1994 - add dirtyScreen param to proc ExecuteCommand.
+  March 17, 1996 - add proc NotifyExecutionBreak (to support single-step IF)
+  March 22, 1996 - Remove unused proc OkToClearData.
+  April 11, 1996 - make CommandString param VAR, save lots of stack.
+  April 29, 1996 - new ResultType and commandType param set by ExecuteCommand.
+    No return from NotifyExecutionBreak.
+  May 3-5, 1996 - add WhileResult, ContinueWhileResult, 
+    DefaultCallResult. Eliminate RepeatResult.
+    Export MaxCommandLine.
+  May 14, 1996 - add oneShot param to ExecuteCommand (to support Show).
+
+*)
+CONST
+  MaxCommandLine = 500;
+TYPE
+  ResultType = (NormalResult, StopResult, 
+                CallResult, ReturnResult,
+                WhileResult, ContinueWhileResult, 
+                DefaultCallResult
+                );
+
+PROCEDURE ExecuteCommand
+          ( VAR CommandString          : ARRAY OF CHAR;    (* in/out *)
+                oneShot                : BOOLEAN;          (* in *)
+            VAR commandType            : ResultType;       (* out *)
+            VAR dirtyScreen            : BOOLEAN           (* out *)
+          )                            : BOOLEAN;          (* out: success? *)
+  (* given a command string, interprets and executes it.
+    If oneShot, ignores current control status (loops, conditionals);
+      In this case, the effects of a control command are undefined.
+    Otherwise, sets commandType to indicate type of command.
+    Sets dirtyScreen TRUE if command affects screen; otherwise
+      leaves dirtyScreen untouched.
+    Returns FALSE if command is illegal; then commandType is undefined.
+    If returns TRUE, then sets commandType.
+  *)
+
+PROCEDURE NotifyExecutionBreak;
+  (* Notifies this module that the next command to be executed was not the 
+    natural successor to the previous line. (Relevant if a sequence, e.g.
+    in IF command, is in progress.)
+  *)
+
+PROCEDURE ViewGraphicDisplay();
+  (* Display graphs *)
+
+END  SmooCommand. (* definition module *)
+(* CRC = 15008; 96 05 14 11 30 42 *)

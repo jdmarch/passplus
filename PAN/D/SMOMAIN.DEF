@@ -1,0 +1,33 @@
+DEFINITION MODULE SmoMain;
+(*
+System:     
+Last Edit:  November 29, 1990 12:15 PM 
+Author:     Jonathan March/Mike Carter
+Language:   Logitech Modula-2/86 Version 3
+
+Description:	
+This program is designed to facilitate the analysis of all-night trends
+in sleep computer measures, or of other time series.
+A database of measurements in time may be displayed, allowing the user
+to apply various Tukey smoothing algorithms to the data, interactively
+observing the effect of these smooths. When some tentative smoothing
+techniques have been determined, the resulting curves may be parameterized.
+Alternatively, the smoothed curves may be used experimentally to establish
+relationships between various simultaneous measures.
+
+The Smooth program operates in command mode, using a simple grammar
+consisting of an initial keyword command followed by arguments. These
+commands are entered into one or more named buffers, which are edited.
+
+Revision History:
+  November 26, 1990 - mbc.  Created.
+  November 29, 1990 - comments; change name of proc.
+*)
+PROCEDURE SmoothControl( overlaid : BOOLEAN );
+  (* Run the smoothing program, either interactively or from a command *)
+  (* file, depending on parameters. *)
+  (* If not overlaid, don't install suboverlays - caller must be linked *)
+  (* to them in this case. *)
+
+END SmoMain. (* definition module *)
+(* CRC = 36922; 90 11 29 12 15 48 *)

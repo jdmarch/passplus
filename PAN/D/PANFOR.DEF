@@ -1,0 +1,17 @@
+DEFINITION MODULE PanFor;
+(*
+Copyright (c) Delta Software, 2008. All rights reserved.
+System:     PASS PLUS
+Last Edit:  July 9, 2008
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Common code for Foreign standalone analysis programs.
+
+Revision History:
+  July 9, 2008 - new
+*)
+PROCEDURE Run;
+END PanFor. (* module *)
+(* CRC = 55920;108 07 09 12 24 34 *)

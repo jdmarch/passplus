@@ -1,0 +1,31 @@
+DEFINITION MODULE DBOps1;
+(*
+System:     ModBase extension.
+Last Edit:  December 11, 1989 6:44 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  List- and screen-oriented manipulation of dbase files.
+
+Revision History:
+  May 31, 1988 - first draft.
+  June 1, 1988 - add SortAction.
+  June 2, 1988 DBRecordFromList.
+  November 16, 1989 - mbc.  Remove ChoiceFromDBFile to DbaseChoice.
+*)
+FROM DBMisc   IMPORT PDBF;
+FROM GenLists IMPORT GenList;
+FROM ScrnTypes IMPORT DisplayFrame;
+
+TYPE SortActionType = ( noSort, sortAscending, sortDescending);
+
+PROCEDURE DBRecordToList( db : PDBF; VAR list : GenList);
+  (* puts all the data from current record into a GenList. *)
+
+PROCEDURE DBRecordFromList( db : PDBF; list : GenList);
+  (* gets all the data for the current record from a GenList. *)
+
+END DBOps1. (* definition module *)
+
+(* CRC = 58187; 89 12 11 18 43 58 *)

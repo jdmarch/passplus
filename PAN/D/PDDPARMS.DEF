@@ -1,0 +1,97 @@
+DEFINITION MODULE PDDParms;
+(*
+Copyright (c) Delta Software, 1994-1998. All rights reserved.
+System:     PASS PLUS
+Last Edit:  September 26, 1998 10:24PM
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Parameters for Visual Scoring, cycle computation, etc.
+
+Revision History:
+  January 21-31, 1994 - new
+  March 2-3, 1994 - add type EventCode and var CYP.sleepOnsetCode.
+    New proc Init.
+  May 2-7, 1994 - replace proc Init by procs Save, Restore, and Validate.
+    Add parmName, comment, & validParms to CYP. Change pagesPerMin to
+    secsPerPage.
+  July 14, 1994 - import ParmRecNameType from PassTypes now.
+  September 8, 1994 - add CYP.boxWidth, CYP.boxHeight, CYP.REMforcesEM,
+    CYP.onlyREMhasEM.
+  January 11, 1995 - to support fully user-defined stages, add CYP.stagePrompt,
+    CYP.legalStageChars, CYP.unknownStageChar.
+  May 26, 1996 - change MaxStagePrompt to 68.
+  September 26, 1998 - add CYP.explicitStages.
+*)
+IMPORT PassTypes;
+CONST
+  EmphasisChar = "~";        (* used in constructing CYP.stagePrompt. *)
+  MaxStagePrompt = 68;  (* matches internal value in PDDScedi.MOD *)
+  MaxNumStages   = MaxStagePrompt DIV 2;
+    (* because each stage needs at least 1 space & 1 stage char in the prompt *)
+  MaxStagePromptString = MaxStagePrompt + MaxNumStages;
+    (* because the stage prompt string includes an emphasis character (used
+       in GraphText) for each stage char.
+    *)
+TYPE
+  StageChar = [" ".."Z"];
+  SetOfStages = SET OF StageChar;
+  PageCount = CARDINAL;
+  EventCode = ARRAY [0..4] OF CHAR;
+  StagePromptString = ARRAY [0..MaxStagePromptString] OF CHAR;
+  StageCharString  = ARRAY [0..MaxNumStages] OF CHAR;
+
+
+(*$A-*)
+VAR
+  (* cycle definition parameters: *)
+  CYP :
+    RECORD
+      validParms       : BOOLEAN;
+      parmName         : PassTypes.ParmRecNameType;
+      comment          : ARRAY [0..30] OF CHAR;
+      stagePrompt      : StagePromptString;
+      legalStageChars  : StageCharString; (* includes emphasis chars. *)
+      unknownStageChar : CHAR;     (* input only; not in legalStageChars. *)
+      secsPerPage      : CARDINAL; (* i.e. visual scoring epoch size. *)
+      legalStages      : SetOfStages;   (* what stages are legal? *)
+      onsetStartStages : SetOfStages;   (* sleep onset is one of these *)
+      onsetContinueStages  : SetOfStages; (* sleep onset is followed by these *)
+
+      onsetInterruptStages : SetOfStages; (* stages that interrupt onset. *)
+      onsetDuration       : PageCount; (* must have this many pages of sleep *)
+      onsetInterruptLimit : PageCount; (* max allowable interruptions of sleep
+                                        before continueDuration is reached. *)
+
+      minimumREMP  : PageCount; (* how much REM makes a REM period? *)
+      minimumREMP1 : PageCount; (* easier criterion for first REM *)
+      minimumOnsetREMP : PageCount; (* A specified REMP can force sleep onset. *)
+      minimumNREMP : PageCount; (* how much NREM stops REM (& makes a NREMP)? *)
+
+      stagesInREM  : SetOfStages; (* what stages constitute a REMP? *)
+      stagesInNREM : SetOfStages; (* what stages constitute a NREMP? *)
+      stagesStopNREM : SetOfStages; (* what stages can stop a NREMP? *)
+      sleepOnsetCode : EventCode; (* how to mark sleep onset page? *)
+
+      (* The following are operational parameters for visual scoring: *)
+      boxWidth       : REAL;      (* default width of measuring box, secs. *)
+      boxHeight      : CARDINAL;  (* default height of box, microvolts *)
+      REMforcesEM    : BOOLEAN;   (* whether user must enter EM for all REM *)
+      onlyREMhasEM   : BOOLEAN;   (* whether EM is forced zero for not-REM. *)
+      explicitStages : SetOfStages; (* cannot be carried over from prev page. *)
+    END; (* record  *)
+(*$A=*)
+
+
+PROCEDURE Save();
+  (* saves current params to mailbox. *)
+
+PROCEDURE Restore() : BOOLEAN;
+  (* restores current params from mailbox, but doesn't validate. *)
+
+PROCEDURE Validate() : BOOLEAN;
+  (* validates current params (after Restore). *)
+
+END PDDParms. (* definition module *)
+(* CRC = 14203; 98 09 26 22 24 22 *)

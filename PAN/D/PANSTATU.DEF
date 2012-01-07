@@ -1,0 +1,38 @@
+DEFINITION MODULE PANStatus;
+(*
+Copyright (c) Delta Software, 1988-1994. All rights reserved.
+System:     PASS PLUS
+Last Edit:  November 28, 1994 12:56 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Reports status of digitization and on-line analysis.
+
+Revision History:
+  November 28, 1994 - new, copied from DTStatus.MOD (which is being graphicized).
+*)
+TYPE
+  (* Procs of the following type return the status of analysis. *)
+  (* The first parameter returns the # of channels that are fully analyzed, *)
+  (* and the second parameter returns the % of analysis which is complete. *)
+  AnalStatusProcType = PROCEDURE(VAR CARDINAL, VAR CARDINAL);
+
+
+PROCEDURE StatusInit
+          ( frameName        : ARRAY OF CHAR;              (* in *)
+            anStatProc       : AnalStatusProcType          (* in *)
+          );
+  (* Reads status frame from screen file, blanks it but doesn't display it. *)
+
+PROCEDURE StatusBegin;
+  (* Actually show the starting blank status frame on the screen. *)
+  (* Must be preceded by call to StatusInit. *)
+
+PROCEDURE ShowStatus;
+  (* Redisplay status frame, with specified numbers filled in, *)
+  (* if the numbers have changed. *)
+  (* Must have been preceded by a one-time call to StatusBegin. *)
+
+END PANStatus. (* definition module *)
+(* CRC = 02440; 94 11 28 00 56 44 *)

@@ -1,0 +1,21 @@
+DEFINITION MODULE Files2;
+(*
+System:     General library
+Last Edit:  December 3, 1990 10:55 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Extension to Repertoire module FileIO.
+
+Revision History:
+  December 3, 1990 - new. proc TruncateFile.
+*)
+IMPORT StringIO;
+
+PROCEDURE TruncateFile( handle : CARDINAL) : StringIO.ErrorMessage;
+  (* Truncates the file to its current position. *)
+
+END Files2. (* definition module *)
+
+(* CRC = 07746; 90 12 03 22 55 34 *)

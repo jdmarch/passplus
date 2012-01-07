@@ -1,0 +1,41 @@
+DEFINITION MODULE UserOps;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+
+ December 14, 1994 - JDM. just for tidyness, delete The/AFunctProc, 
+  The/AFieldProc, EndCode, ContinueCode;
+  TheFunc
+ *
+ *)
+FROM ScrnTypes IMPORT DisplayFrame, AFrameName;
+FROM KbdInput IMPORT KeyNumSet;
+
+TYPE
+  AKeyHandler = PROCEDURE( DisplayFrame, VAR CARDINAL,
+      VAR AFrameName );
+
+  AFieldHandler = PROCEDURE( DisplayFrame, CARDINAL,
+      CARDINAL, VAR CARDINAL, VAR AFrameName );
+
+VAR
+  DoPrompting, Exiting, InsertMode : BOOLEAN;
+
+  PromptLength, PromptRow, PromptCol: CARDINAL;
+
+  HelpKey, TimeKey, ExitKey, SubmitKey, BackupKey:
+      CARDINAL;
+
+  FunctKeySet, ScreenKeySet, StringKeySet,
+      FieldExitKeySet: KeyNumSet;
+
+  TheKeyHandler : AKeyHandler;
+  TheFieldHandler : AFieldHandler;
+
+END UserOps.
+(* CRC = 56668; 94 12 14 07 07 56 *)

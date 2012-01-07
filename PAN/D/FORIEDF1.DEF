@@ -1,0 +1,17 @@
+DEFINITION MODULE ForIEDF1;
+(*
+Copyright (c) Delta Software, 2005. All rights reserved.
+System:     PASS PLUS
+Last Edit:  October 7, 2005
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Foreign Input - EDF data file (uninterrupted recording)
+
+Revision History:
+   October 7, 2005 - new EDF1
+*)
+
+END ForIEDF1. (* definition module *)
+(* CRC = 17124;105 10 07 13 56 44 *)

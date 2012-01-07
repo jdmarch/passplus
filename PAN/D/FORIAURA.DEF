@@ -1,0 +1,20 @@
+DEFINITION MODULE ForIAura;
+(*
+Copyright (c) Delta Software, 2007. All rights reserved.
+System:     PASS PLUS
+Last Edit:  April 26, 2007
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Foreign Input - Grass-Telefactor Twin data, for Feinberg / Campbell lab.
+  AURA (Twin 3.8 and later) - adapated from ForITWIN
+
+Revision History:
+  April 26, 2007 - new
+*)
+
+
+END ForIAura. (* definition module *)
+(* CRC = 57270;107 04 26 16 26 22 *)
+

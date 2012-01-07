@@ -1,0 +1,114 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ListSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE ListUtils;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+  February 22, 1995 - add WhichPartOfFile enum type, and use as param
+    for TextFileToList
+ *)
+
+FROM GenLists IMPORT GenList;
+FROM StringIO IMPORT ErrorMessage;
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+FROM VStorage IMPORT MemHandle;
+
+TYPE
+  WhichPartOfFile = (NeedAll, NeedStart, NeedEnd);
+
+  PROCEDURE CharCount( TheList : GenList;
+      StartLine, EndLine: CARDINAL ): LONGINT;
+
+(***
+  PROCEDURE CheckLength(VAR TheList : GenList;
+      LeftMargin, LngthLimit: CARDINAL);
+***)
+
+(***
+  PROCEDURE DeTabList( VAR TheList: GenList; VAR
+      ListChanged: BOOLEAN );
+***)
+
+(***
+  PROCEDURE EnTabList( VAR TheList: GenList; VAR
+      ListChanged: BOOLEAN );
+***)
+
+  PROCEDURE ElmtSize( TheList: GenList; spot:
+      CARDINAL): CARDINAL;
+
+  PROCEDURE GetStr( TheList: GenList; spot: CARDINAL;
+      VAR TheStr: ARRAY OF CHAR );
+
+  PROCEDURE HandleToList( TheHandle : MemHandle;
+      BlockSize : CARDINAL; delimiter1, delimiter2 :
+      ARRAY OF CHAR; RecSize, TypeCode : CARDINAL; VAR
+      TheList : GenList);
+
+  PROCEDURE IndentationAt( TheList : GenList;
+      Line : CARDINAL ): CARDINAL;
+
+  PROCEDURE InsertElmtsOf( List1: GenList; StartingAt,
+      NumberOfLines: CARDINAL; VAR List2: GenList;
+      InsertionPoint: CARDINAL );
+
+  PROCEDURE InsertIntoElmt( VAR TheList: GenList;
+      ListSpot: CARDINAL; StrAdr: ADDRESS; StrSize:
+      CARDINAL; ElmtSpot: CARDINAL );
+
+  PROCEDURE IsBlankList( TheList: GenList ): BOOLEAN;
+
+  PROCEDURE ListToFileHandle( TheList: GenList;
+      TheHandle: CARDINAL; delim1, delim2: ARRAY OF
+      CHAR; InitialNestingLevel: CARDINAL; VAR
+      BytesWritten: LONGINT ): ErrorMessage;
+
+(***
+  PROCEDURE ListToString( TheList: GenList; VAR TheStr:
+      ARRAY OF CHAR);
+***)
+
+(***
+  PROCEDURE LongestLine( TheList: GenList ): CARDINAL;
+***)
+
+  PROCEDURE OverwriteElmt( VAR TheList: GenList;
+      ListSpot: CARDINAL; StrAdr: ADDRESS; StrSize:
+      CARDINAL; ElmtSpot: CARDINAL );
+
+  PROCEDURE ObjectSpot( BinaryObject : ARRAY OF BYTE;
+      TheList : GenList; StartingAt, EndingAt :
+      CARDINAL) : CARDINAL;
+
+  PROCEDURE ReformPara( VAR TheList : GenList;
+      LeftMargin, RightMargin : CARDINAL; VAR
+      StartLine, CursorLine, CursorCol: CARDINAL;
+      VAR LinesAdded, BytesAdded: INTEGER; VAR
+      CursorBytePos: LONGINT );
+
+  PROCEDURE TextFileToList
+            ( TheFile        : ARRAY OF CHAR;
+              TheList        : GenList;
+              whichPart      : WhichPartOfFile
+            )                : ErrorMessage;
+
+  PROCEDURE TextListToFile
+            ( TheList        : GenList;
+              TheFile        : ARRAY OF CHAR
+            )                : ErrorMessage;
+
+  PROCEDURE TypeCheck( TheList: GenList; spot: CARDINAL
+      ): CARDINAL;
+
+END ListUtils.
+(* CRC = 35135; 95 02 22 15 33 22 *)

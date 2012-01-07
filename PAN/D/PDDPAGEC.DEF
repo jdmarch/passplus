@@ -1,0 +1,96 @@
+DEFINITION MODULE PDDPageContents;
+(*
+Copyright (c) Delta Software, 1993. All rights reserved.
+System:     PASS PLUS
+Last Edit:  July 22, 1994 5:31 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Defines and accesses the scoring info for each page of scored sleep record.
+  This is, conceptually, a sub-module of PDDScore. Each MOD file assumes
+  something about the other's DEF file in a somewhat fragile way. The
+  purpose of separating them is that not all of PDDScore's clients need
+  to know the exact contents of a page.
+
+Revision History:
+  July 26, 1993 - new. Quick and dirty definition of page contents; in
+    particular, does not allow for fuzzy stage definition.
+  August 4, 1993 - new MakeEmpty. Add "changed" to contents record.
+  August 19, 1993 - define type lengths explicitly. 
+    Make Artifact be 2 chars, not 1.
+  August 27, 1993 - make CommentLen be 40, not 20.
+  August 28, 1993 - "changed" replaced by changedFromFile & changedFromRecord.
+  October 15, 1993 - new proc Differ.
+  October 15, 1993 - eliminate PC.changedFromRecord: too finicky; better to
+    have clients keep track of changes. Add PC.badData.
+  October 19, 1993 - add PC.tentativeStage, const NoStage.
+    Define types Stage, EyeCount explicitly.
+  October 23, 1993 - Increase CommentLen from 40 to 60.
+  October 28, 1993 - replace proc Differ with Equal, which tests scoring
+    and comment separately.
+  November 3, 1993 - increase CommentLen from 60 to 75, EventLen from 5 to 10.
+    Extract ScoreFieldString, CommFieldString to here from PDDScore.MOD.
+  November 8, 1993 - add field CYCLE to dbase file structure and page contents.
+    Increase CommentLen from 75 to 90.
+  July 22, 1994 - add field tentativeArtif to PageContents.PC.
+*)
+IMPORT PDDScore;
+
+CONST
+  NoStage     = " ";
+  ArtifactLen = 2;
+  EventLen =   10;
+  CommentLen = 90;
+  (**** Dbase field names and sizes are hard-coded; should be in dictionary.
+    *** If order or number of fields changes, must also change field
+    *** enumeration type in PDDScore.
+  *)
+  ScoreFieldString = 
+              "EPOCH N5, CYCLE N2, STAGE C1, ARTIFACT C2, EM N2, EVENT C10";
+  CommFieldString  = "EPOCH N5, COMMENT C90";
+  NumberOfFields = 7;
+
+TYPE
+  Stage     = CHAR;
+  EyeCount  = CARDINAL;
+  Artifact  = ARRAY [0..ArtifactLen] OF CHAR;
+  UserEvent = ARRAY [0..EventLen]    OF CHAR;
+  UserComment = ARRAY [0..CommentLen] OF CHAR;
+  PageContents = 
+    RECORD PC : RECORD      (* shorthand *)
+      stage    : Stage;
+      cycle    : CARDINAL;
+      artifact : Artifact;
+      eye      : EyeCount;
+      event    : UserEvent;
+      comment  : UserComment;
+      changedFromFile : BOOLEAN;
+      badData         : BOOLEAN;
+      tentativeStage  : BOOLEAN;        (* if stage is not yet confirmed. *)
+      tentativeArtif  : BOOLEAN;        (* if artifact is not yet confirmed *)
+    END; END; (* record  *)
+
+PROCEDURE MakeEmpty( VAR pc : PageContents);
+  (* Given a page contents structure, make it empty. *)
+  
+
+PROCEDURE Get
+          (     page         : PDDScore.ScoredPage;        (* in *)
+            VAR pc           : PageContents                (* out *)
+          );
+  (* given a page, get its contents. *)
+
+PROCEDURE Put
+          ( VAR pc           : PageContents;               (* in *)
+            VAR page         : PDDScore.ScoredPage         (* out *)
+          );
+  (* Given page contents, put it into an existing page. *)
+
+PROCEDURE Equal( VAR pc1, pc2 : PageContents; VAR scoring, comments : BOOLEAN);
+  (* Are the contents of the two pages the same? Responds separately for 
+    scoring info and comments info. 
+  *)
+
+END PDDPageContents. (* definition module *)
+(* CRC = 13773; 94 07 22 17 31 58 *)

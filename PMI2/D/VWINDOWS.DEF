@@ -1,0 +1,80 @@
+DEFINITION MODULE VWindows;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+    December 13, 1994 - eliminate VWindows.AWindowHandle.
+    December 13-14, 1994 - add VerticalLine, HorizontalLine, MsgBox,
+      ScreenSave, ScreenRestore.
+      Remove procs SetScrollPos, SetScrollRange, MessageBox.
+      Remove constants SbVert, SbHoriz.
+      Remove attribute-related code.
+  December 22, 1994 - add ClearScreen.
+
+ *)
+
+IMPORT SYSTEM;
+IMPORT MsColors, KbdInput;
+
+TYPE
+  BoxStr = ARRAY [0..8] OF CHAR;
+  Compass = (North, South, East, West, NW, SW, NE, SE);
+
+VAR
+  SingleBox, DoubleBox: BoxStr;
+
+  BackColor: PROCEDURE( ) : MsColors.AColor;
+
+  ClearPart: PROCEDURE(  CARDINAL, CARDINAL, CARDINAL, CARDINAL );
+
+  DrawBox: PROCEDURE(  BoxStr, CARDINAL, CARDINAL, CARDINAL, CARDINAL );
+
+  DrawStr: PROCEDURE(  CARDINAL, CARDINAL, SYSTEM.ADDRESS, CARDINAL );
+
+  EndCol: PROCEDURE( ): CARDINAL;
+
+  EndRow: PROCEDURE( ): CARDINAL;
+
+  ForeColor: PROCEDURE( ) : MsColors.AColor;
+
+  GetCursorHeight: PROCEDURE( ) : CARDINAL;
+
+  GetCursorCoords: PROCEDURE(  VAR CARDINAL, VAR CARDINAL  );
+
+  GotoXY: PROCEDURE(  CARDINAL, CARDINAL );
+
+  ReverseColors: PROCEDURE( );
+
+  ScrollHorizontally: PROCEDURE( CARDINAL, CARDINAL, CARDINAL, CARDINAL,
+      INTEGER ): BOOLEAN;
+
+  ScrollVertically: PROCEDURE(  CARDINAL, CARDINAL, CARDINAL, CARDINAL, INTEGER 
+      ): BOOLEAN;
+
+  SetBackColor: PROCEDURE(  MsColors.AColor );
+
+  SetCursorHeight: PROCEDURE(  CARDINAL );
+
+  SetForeColor: PROCEDURE( MsColors.AColor );
+
+  (* ---- new 12/94: *)
+  
+  HorizontalLine : PROCEDURE ( CARDINAL, CARDINAL, CARDINAL, CHAR );
+
+  VerticalLine   : PROCEDURE ( CARDINAL, CARDINAL, CARDINAL, CHAR );
+
+  MsgBox : PROCEDURE ( ARRAY OF CHAR, KbdInput.KeyNumSet, VAR CARDINAL );
+
+  ScreenSave : PROCEDURE( CARDINAL, CARDINAL, CARDINAL, CARDINAL);
+
+  ScreenRestore : PROCEDURE();
+
+  ClearScreen : PROCEDURE;
+
+END VWindows.
+(* CRC = 46912; 94 12 22 19 04 46 *)

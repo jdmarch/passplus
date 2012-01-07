@@ -1,0 +1,71 @@
+DEFINITION MODULE KeyProcess;
+(*
+System:     Repertoire 1.5 extension
+Last Edit:  February 12, 1995 7:24 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Permits processing to continue in parallel while user input is
+  being processed by Repertoire screen routines.
+
+  This is sort of an idiot one-signal version of module Processes.
+
+Revision History:
+  April 24-5, 1988 - beginning first draft.
+  July 1, 1989 - no longer need to export KeyHit2.
+  August 25, 1989 - move workspaceSize param from BeginKeyProcess to
+    separate ReserveKeyProcessMem.
+  November 22, 1989 - add ReadyForKeyCheck.
+  November 30, 1989 - add KeyProcessEndsItself.
+  March 11, 1990 - add KeyStruck.
+  February 12, 1995 - add PauseKeyProcess, ResumeKeyProcess.
+*)
+
+FROM KbdInput IMPORT KeyNumSet;
+
+
+(* To be called by the non-key process: *)
+VAR
+  ReadyForKeyCheck : BOOLEAN; (* Read Only. Key struck or WaitingForKeyChk. *)
+
+PROCEDURE ReserveKeyProcessMem(  workspaceSize : CARDINAL);
+  (* Before actually starting the keyprocess, reserve its memory. *)
+
+PROCEDURE BeginKeyProcess( kp : PROC);
+  (* Start the keyprocess; will return after keyprocess has begun. *)
+
+PROCEDURE EndKeyProcess;
+
+PROCEDURE KeyCheck;
+  (* Permit KeyProcess to proceed if possible, until next key requested *)
+  (* or next WaitForKeyCheck. Clears ReadyForKeyCheck if no key pending. *)
+
+PROCEDURE KeyStruck() : BOOLEAN;
+  (* Just checks whether a key has been struck. Does nothing else. *)
+
+(* To be called by the key process: *)
+
+PROCEDURE WaitForKeyCheck;
+  (* use during lengthy computations or disk access, to permit *)
+  (* other process to proceed until it gives a keycheck. *)
+  (* Note: sets ReadyForKeyCheck TRUE, so that KeyCheck will be called. *)
+
+PROCEDURE KeyProcessEndsItself;
+  (* Key process calls this when it is done. This transfers control *)
+  (* back to the main process, and never returns. *)
+
+PROCEDURE PauseKeyProcess;
+  (* Temporarily turn the key process off, so key input can be read
+    from either key process or main process (typically via KbdInput.KeyHit).
+    After the key input, user should call ResumeKeyProcess.
+    (This call pair is safe to use whether key process exists or not.)
+    The call pair may be nested: Pause, Pause, Resume, Resume.
+    Both KeyCheck and WaitForKeyCheck are no-ops when key process is paused.
+  *)
+
+PROCEDURE ResumeKeyProcess;
+  (* Undoes the effect of PauseKeyProcess. *)
+
+END KeyProcess. (* definition module *)
+(* CRC = 35933; 95 02 12 19 24 42 *)

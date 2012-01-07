@@ -1,0 +1,18 @@
+DEFINITION MODULE VGAPrint;
+(*
+System:     General utility
+Last Edit:  March 30, 1993 10:57 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  VGA Printing module.
+
+Revision History:
+  March 30, 1993 - new; patterned after HercPrint.
+*)
+PROCEDURE PrintScreen( printer : CARDINAL );           
+  (* Print the screen on the given printer. *)
+
+END VGAPrint. (* definition module *)
+(* CRC = 17299; 93 03 30 10 57 48 *)

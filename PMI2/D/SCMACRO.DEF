@@ -1,0 +1,27 @@
+DEFINITION MODULE SCMacro;
+(*
+System:     Repertoire enhancement
+Last Edit:  March 15, 1991 9:24 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Implements a crude screen compiler macro preprocessor.
+  Given a text list which came from a screen compiler .EDT source file,
+  translate any macros.
+
+  Can be used in a standalone preprocessor program, or in the screen
+  compiler directly. In the latter case, note that line numbers in
+  error messages will be wrong.
+
+Revision History:
+  March 15, 1991 -new
+*)
+IMPORT GenLists;
+
+PROCEDURE ProcessMacros( list : GenLists.GenList) : BOOLEAN;
+  (* preprocesses all macros in list, returns false if error. *)
+
+END SCMacro. (* definition module *)
+
+(* CRC = 04912; 91 03 15 21 24 10 *)

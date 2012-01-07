@@ -1,0 +1,22 @@
+DEFINITION MODULE PSUVisual;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     PASS PLUS
+Last Edit:  May 2, 1994 1:01 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Part of PSU (Parameter Summary specification) for visual scoring.
+
+Revision History:
+  May 2, 1994 - new
+*)
+IMPORT DBMisc;
+
+PROCEDURE ReadParmsFromRec( pdbf : DBMisc.PDBF) : BOOLEAN;
+  (* Set contents of PDDParms.CYP from current dbase record, and validate.
+  *)
+
+END PSUVisual.
+(* CRC = 33615; 94 05 02 13 01 02 *)

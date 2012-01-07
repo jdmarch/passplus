@@ -1,0 +1,110 @@
+DEFINITION MODULE MemCache;
+(*
+Copyright (c) Delta Software, 2007. All rights reserved.
+System:     PASS PLUS
+Last Edit:  October 5, 2007
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Maintain a cache of memory blocks from a source not directly addressable.
+  A block enters the cache when it is locked.
+  It becomes eligible to age out when it is unlocked.
+  This module organizes the cache, but does not actually
+  read/write from/to it, which is done by the client module.
+
+  A block enters the cache when it is locked.
+  It becomes eligible to age out when it is unlocked.
+
+Revision History:
+  August 25-September 18, 2007 - new as part of converting EMS.MOD to XMS.
+  October 4, 2007 - add param writeBack to proc RemoveBlockFromCache
+  October 5, 2007 - add proc MemStats.
+*)
+TYPE
+  TSourceID = CARDINAL; (* Block's client module ID *)
+  TBlockSize = CARDINAL;
+  TCacheID = CARDINAL; (* Block's cache ID *)
+  TCacheAddress = CARDINAL; (* Block's offset in page frame *)
+
+CONST
+  BadCacheID = 0;
+
+TYPE
+  TWriteBackProc =
+    PROCEDURE(TCacheAddress, TSourceID, TCacheID, TBlockSize);
+    (* Callback proc, called just before a block is evicted from cache,
+      when space in the cache must be re-used for a different block.
+      Expectation is that the proc will write the block from the cache
+      back to source memory (if necessary).
+      CacheID and size are redundant but provide a validity check.
+    *)
+
+PROCEDURE InitCache
+  ( numCacheIDs : CARDINAL;      (* needs experimental tuning - o(100) *)
+    writeBack : TWriteBackProc
+  );
+  (* MUST be called before any other procs *)
+
+PROCEDURE TermCleanup;
+  (* should be called by client termination proc *)
+
+PROCEDURE LockBlock
+  ( sourceID        : TSourceID;  (* client module refers to block with this. *)
+    size            : TBlockSize;
+    VAR cacheID     : TCacheID;  (* return to client for passing back later *)
+    VAR cacheAddress: TCacheAddress (* returns location of block in cache *)
+  )                 : BOOLEAN; (* success/failure *)
+  (* A locked block can not be removed from the cache until it is unlocked.
+     This proc does not read from source to cache; the caller
+     must do so after return, if desired.
+
+     Client is responsible to associate each sourceID with a cacheID.
+     Initially a source's cacheID is BadCacheID, and this proc's call
+     will reflect that. Then when the block is locked, this proc will
+     return a valid cacheID which the client will use in calling other
+     procs, as well as in future calls to this proc. The cacheID is
+     not changed just from unlocking a block.
+
+     However if the data is removed from the cache (aging or deallocation)
+     then WriteBackProc will be called, to which the client must respond
+     by (in part) resetting the source's associated cacheID to BadCacheID.
+     See proc CallWriteBack.
+   *)
+
+PROCEDURE UnlockBlock
+  ( cacheID         : TCacheID;
+    sourceID        : TSourceID;
+    size            : TBlockSize;
+    faultTolerant   : BOOLEAN
+  );
+  (* Notify that this block can be removed from the cache if necessary.
+     sourceID and size are redundant but provide a validity check.
+     faultTolerant can be true when called during termination so we don't get
+     distracted/confused by secondary errors.
+  *)
+
+PROCEDURE RemoveBlockFromCache
+  ( cacheID         : TCacheID;
+    sourceID        : TSourceID;
+    size            : TBlockSize;
+    writeBack       : BOOLEAN
+  );
+  (* This block is no longer cachable.
+     sourceID and size are redundant but provide a validity check.
+     writeBack is true if block should be written back from cache to source.
+  *)
+
+PROCEDURE Reset() : BOOLEAN;
+  (* Empty the cache, rewriting blocks as needed.
+     If any blocks are locked then returns false and does nothing.
+   *)
+
+PROCEDURE ForceReset;
+  (* Reset even if some blocks are locked - during abnormal termination. *)
+
+PROCEDURE MemStats;
+  (* show memory stats if enabled *)
+
+END MemCache.
+(* CRC = 18322;107 10 05 11 28 54 *)

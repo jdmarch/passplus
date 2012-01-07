@@ -1,0 +1,104 @@
+DEFINITION MODULE DTCompress;
+(*
+Copyright (c) Delta Software, 1989-1995. All rights reserved.
+System:     PASS
+Last Edit:  February 16, 1995 5:40 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Compress or decompress digitized samples.
+
+Revision History:
+  September 15-16, 1989 - extracted from DTDigIO: simple compression only.
+  November 7-13, 1989 - major rewrite, bringing in more of DTDigIO's capacity,
+    and designing DTCompress to be more independent of DTDigIO.
+  August 30, 1990 - remove unused imports.
+  December 2, 1990 - change output buffer and proc to use mem handle, not addr
+  February 11, 1991 - change Decompress so that its source is always
+    given explicitly. (So it can be used during Digitization or for
+    later rereading, as during reanalysis.) New proc InitDecompress.
+  February 15, 1991 - have ReadProcType and Decompress return boolean.
+    Add TerminateBuffer.
+  June 9, 1991 - make WriteProcType be more strongly typed, and return bool.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+  July 14-15, 1994 - use NativeChanRange instead of ChanRange.
+  February 16, 1995 - proc Compress now returns bool success, and fileError.
+    WriteProcType also returns ErrorMessage type.
+*)
+IMPORT SYSTEM;
+IMPORT VStorage, StringIO;
+IMPORT PassTypes, DTDigFile;
+
+FROM PassTypes  IMPORT SAMPLE, PSamples, SampleCount;
+
+TYPE PCompress = POINTER TO ARRAY [0..9999] OF SYSTEM.BYTE;
+TYPE ReadProcType  =
+     PROCEDURE( PassTypes.NativeChanRange, VAR DTDigFile.DigIOBufPtr): BOOLEAN;
+TYPE WriteProcType =
+     PROCEDURE( PassTypes.NativeChanRange, DTDigFile.DigIOBufPtr,
+                VAR StringIO.ErrorMessage
+              ) : BOOLEAN;
+
+PROCEDURE InitCompress
+          (     chan         : PassTypes.NativeChanRange;(* in - which channel *)
+                memOut       : VStorage.MemHandle;(* in- ^ to output buffer.*)
+                nDataBytes   : CARDINAL;         (* in - # data bytes in buf *)
+                startingValue: SAMPLE;           (* in - implicit prev sampl *)
+                writeBufProc : WriteProcType     (* in - proc to write buf. *)
+          );
+  (* Identify a digitization channel with an output buffer (+header), *)
+  (* Initializes the output buffer header. *)
+  (* Starting value is the assumed value of the sample before the first. *)
+  (* The writeBufProc is to be called each time the output buffer is full *)
+  (* and must be written. *)
+
+PROCEDURE InitDecompress
+          (     chan         : PassTypes.NativeChanRange;(* in - which channel *)
+                nDataBytes   : CARDINAL;         (* in - # data bytes in buf *)
+                readBufProc  : ReadProcType      (* in - proc to read nxt buf. *)
+          );
+  (* Decompression, unlike compression, does not always use the same *)
+  (* I/O buffer. Sometimes the data may be decompressed after reading it *)
+  (* from disk, and sometimes directly from the output buffer which has *)
+  (* not yet been written to disk. *)
+
+
+PROCEDURE Compress
+          (     chan         : PassTypes.NativeChanRange;(* in - which channel *)
+                pIn          : PSamples;  (* in - samples to compress *)
+                nSamp        : CARDINAL;  (* in -  # samples to compress *)
+                fileError    : StringIO.ErrorMessage  (* out *)
+          )                  : BOOLEAN;   (* out - false if write error. *)
+  (* Compresses the requested number of samples into the output buffer. *)
+  (* If output buffer fills, writes it, resets it, and continues. *)
+  (* Side effect: updates the buffer header for this channel. *)
+
+
+PROCEDURE TerminateBuffer( channel : PassTypes.NativeChanRange);
+  (* Ensure that any partly filled buffer is properly terminated *)
+  (* and written to disk. Does not actually close the file. *)
+
+
+PROCEDURE Decompress
+          (     chan         : PassTypes.NativeChanRange;(* in - which channel *)
+                pIn          : DTDigFile.DigIOBufPtr;(* in-compressed buffer *)
+                firstSamIndex: SampleCount;      (* in - 1st samp # to use *)
+            VAR nSamp        : CARDINAL;         (* in/out - # samples *)
+                pOut         : PSamples          (* in^out - sample buf *)
+          )                  : BOOLEAN;          (* out - all samps got? *)
+  (* Starting with sample number firstIndex (relative to start of dig file)
+     decompress nSamp samples from the specified compressed data buffer.
+     Put decompressed samples into pOut^. If a later input buffer is needed
+     (either because firstIndex isn't even in the current buffer or because
+     not enough samples were in the buffer, then the next buffer will be read,
+     using the readBufProc specified in InitDecompress. The read proc will
+     return a pointer to a compressed data buffer which is not necessarily the
+     same buffer as pIn^.
+     If Decompress returns false, then nSamp will be smaller upon return,
+     indicating the actual # samples that were obtained.
+     At present, after a false return, user shouldn't call this chan again.
+   *)
+
+END DTCompress. (* definition module *)
+(* CRC = 24705; 95 02 16 17 40 08 *)

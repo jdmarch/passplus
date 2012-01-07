@@ -1,0 +1,45 @@
+DEFINITION MODULE PrintIO;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     General library
+Last Edit:  February 26, 1995 8:31 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Print Text.
+
+Revision History:
+  February 25-26, 1995 - new
+*)
+IMPORT SYSTEM;
+
+PROCEDURE Reset;
+  (* If any of the print procs fail, or if Control-Break key is pressed, 
+     then an error msg will be displayed.
+     None of the print procs will print again until Reset is called.
+     Reset will also set Break2.BreakHasHappened FALSE.
+  *)
+
+PROCEDURE Failed() : BOOLEAN;
+  (* Inquire whether the last print proc failed. If so, all other print
+    procs will be ignored until Reset is called again.
+    If the user has pressed Control-Break, a failure will be considered
+    to have happened.
+  *)
+
+PROCEDURE Block( addr : SYSTEM.ADDRESS; length : CARDINAL);
+
+PROCEDURE String( str : ARRAY OF CHAR);
+
+PROCEDURE Char( ch : CHAR);
+
+PROCEDURE StringEOL( str : ARRAY OF CHAR);
+
+PROCEDURE NewPage;
+
+PROCEDURE File( filename : ARRAY OF CHAR);
+
+END PrintIO.
+(* CRC = 23501; 95 02 26 08 31 26 *)
+

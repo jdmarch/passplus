@@ -1,0 +1,47 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ScrnSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE DspFiles;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+  FROM GenLists IMPORT GenList;
+  FROM ScrnTypes IMPORT DisplayFile, DisplayFrame,
+       AFrameName;
+
+  VAR
+    MainFrame : DisplayFrame;
+
+
+  PROCEDURE CloseDisplayFile(VAR TheDspFile :
+      DisplayFile);
+
+  PROCEDURE GetFrameFromList( TheList: GenList; VAR
+      FrameRec: DisplayFrame );
+
+  PROCEDURE OpenDisplayFile(VAR TheDspFile :
+      DisplayFile; fname : ARRAY OF CHAR): BOOLEAN;
+
+  PROCEDURE ReadDisplayFrame(VAR TheDspFile :
+      DisplayFile; VAR FrameRec : DisplayFrame;
+      FrameName: ARRAY OF CHAR );
+
+  PROCEDURE ReadFrame(VAR TheDspFile: DisplayFile; VAR
+      FrameRec: DisplayFrame; FrameName: ARRAY OF CHAR
+      );
+
+  PROCEDURE ReadFrameFast(VAR TheDspFile: DisplayFile;
+      VAR FrameRec: DisplayFrame; FrameName: ARRAY OF
+      CHAR );
+
+END DspFiles.

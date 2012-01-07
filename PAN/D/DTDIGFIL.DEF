@@ -1,0 +1,43 @@
+DEFINITION MODULE DTDigFile;
+(*
+System:     PASS
+Last Edit:  November 11, 1992 2:34 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Define the format of a record in a Digitization file.
+  One record contains data (samples) from only one digitization channel.
+  Each record is fixed length, but, because the data are compressed, contains
+    a variable number of samples.
+  Each record can be decompressed without reference to any other record.
+
+Revision History:
+ September 16, 1989 - extracted from DTDigIO; format only, no I/O.
+ November 13, 1989 - rename startingIndex to StartSamIndex to distinguish
+   between various indices.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+
+*)
+FROM SYSTEM  IMPORT BYTE;
+IMPORT PassTypes;
+
+TYPE
+  (*$A-*)           (* data not aligned, so no filler bytes *)
+  DigBufferHeader =
+    RECORD
+      chanNum       : PassTypes.ChannelRange;  (* A/D channel number *)
+      startSamIndex : PassTypes.SampleCount; (* index (0 base) of 1st sample*)
+      numSamples    : CARDINAL;      (* number of samples in buffer *)
+      prevSample    : PassTypes.SAMPLE; (* last sample of previous buffer *)
+    END; (* record  *)
+  DigIOBuffer =
+    RECORD
+      header : DigBufferHeader;
+      data : ARRAY [0..32000] OF BYTE;   (* not the actual length *)
+    END; (* record  *)
+  DigIOBufPtr = POINTER TO DigIOBuffer;
+  (*$A=*)
+
+END DTDigFile. (* definition module *)
+(* CRC = 40973; 92 11 11 14 34 08 *)

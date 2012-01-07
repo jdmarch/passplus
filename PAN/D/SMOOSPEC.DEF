@@ -1,0 +1,47 @@
+DEFINITION MODULE SmooSpec;
+(*
+System:     Smooth
+Last Edit:  February 9, 1992 1:54 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Define and parse smoothing specifications.
+
+Revision History:
+  February 8, 1992 - extracted from SmooCalTransform.MOD
+*)
+CONST
+  MaxSmooths = 40;       (* arbitrary *)
+  MaxSort = 500;     (* moving window width cannot be more than this. *)
+  MaxSortMessage = "Window width cannot be more than 500 points wide";
+
+TYPE
+  SmoothType = (Undefined, SmoothOdd, SmoothEven1, SmoothEven2,
+                Hanning, Reroughing);
+  SmoothSpec =
+    RECORD
+      CASE operation : SmoothType  OF
+          SmoothOdd, SmoothEven1, SmoothEven2 :
+            width   : CARDINAL; (* size of median window *)
+            focus : CARDINAL; (* number of points averaged within window. *)
+        | Hanning   :
+            dummy   : CARDINAL;
+        | Reroughing :
+            reroughCount : CARDINAL; (* 2 for "twicing", etc. *)
+      END ; (* case operation *)
+    END ; (* record  *)
+
+    SmoothSpecArray = ARRAY [1..MaxSmooths] OF SmoothSpec;
+
+
+PROCEDURE Parse
+          (     string       : ARRAY OF CHAR;              (* in *)
+            VAR numSteps     : CARDINAL;                   (* out *)
+            VAR codedResult  : SmoothSpecArray             (* out *)
+          )                  : BOOLEAN;                    (* valid? *)
+  (* If string is valid, produces a coded array which has numSteps defined. *)
+
+END SmooSpec. (* definition module *)
+
+(* CRC = 11344; 92 02 09 13 54 24 *)

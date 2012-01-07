@@ -1,0 +1,55 @@
+DEFINITION MODULE PDDMarks;
+(*
+Copyright (c) Delta Software, 1993
+System:     PASS PLUS
+Last Edit:  November 2, 1993 2:28 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Defines a set of marks which can be set, unset, and cycled among.
+  Each mark is located at a chunk number in a sleep record.
+
+Revision History:
+  October 8, 1993 - extracted from PDDMain.
+  November 2, 1993 - FindMark does not wrap around (change comment here).
+*)
+IMPORT PassTypes;
+TYPE
+  ForwardOrBackward = (Forward, Backward);
+
+PROCEDURE RestoreMarkInfo;
+  (* Retrieve mark info from mailbox.
+     If not available, or for wrong group, initialize to no marks.
+   *)
+
+PROCEDURE SaveMarkInfo;
+  (* If any marks are now defined, save the mark info to the mailbox.
+     If not, leave the mailbox undisturbed.
+  *)
+
+
+PROCEDURE MarkThisChunk( thisChunk : PassTypes.ChunkNumber);
+
+
+PROCEDURE UnmarkThisChunk( thisChunk : PassTypes.ChunkNumber);
+
+
+PROCEDURE ThisChunkIsMarked
+          ( VAR thisChunk  : PassTypes.ChunkNumber        (* in *)
+          )                  : BOOLEAN;
+   (* If thisChunk is marked, return TRUE *)
+
+
+PROCEDURE FindMark
+          (     thisChunk    : PassTypes.ChunkNumber; (* in - from where? *)
+                direction    : ForwardOrBackward;     (* in *)
+            VAR newChunk     : PassTypes.ChunkNumber  (* out - to where? *)
+          )                  : BOOLEAN;               (* out - sucess/fail *)     
+  (* Given current location (thisChunk), and direction to move, return the
+     location (chunk number) of the next (prev) mark. 
+     If no more marks are defined in that direction, return false.
+  *)
+
+END PDDMarks. (* definition module *)
+(* CRC = 09903; 93 11 02 14 28 46 *)

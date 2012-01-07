@@ -1,0 +1,48 @@
+DEFINITION MODULE PDDScEdit;
+(*
+Copyright (c) Delta Software, 1993
+System:     PASS PLUS
+Last Edit:  September 8, 1994 12:16 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Provides functions to use to edit a scored page.
+
+Revision History:
+  August 19, 1993 - new.
+  October 12, 1993 - new ScoreFieldType instead of separate procs.
+  October 15, 1993 - return new EditResultType instead of boolean.
+  October 31, 1993 - extract ScoreFieldType to new module PDDTypes.
+  December 6, 1993 - add EditResultType Confirm, procs REMNeedsEMCount and
+    DoesREMNeedEMCount.
+  September 8, 1994 - add procs EMCountNeedsREM and DoesEMCountNeedREM.
+
+*)
+IMPORT PDDScore, PDDTypes;
+
+TYPE
+  EditResultType = (Cancel, NoChange, Change, Confirm);
+
+PROCEDURE EditField
+          ( VAR page         : PDDScore.ScoredPage;
+                which        : PDDTypes.ScoreFieldType
+          )                  : EditResultType;
+  (* In the specified page, let user enter/edit the specified field.  *)
+
+PROCEDURE REMNeedsEMCount( switch : BOOLEAN);
+  (* defines whether user must enter EM value after specifying stage REM. *)
+
+PROCEDURE DoesREMNeedEMCount() : BOOLEAN;
+  (* returns the present value of the switch set in previous proc. *)
+
+PROCEDURE EMCountNeedsREM( switch : BOOLEAN);
+  (* defines whether user may enter EM value only when in stage REM. *)
+
+PROCEDURE DoesEMCountNeedREM() : BOOLEAN;
+  (* returns the present value of the switch set in previous proc. *)
+
+
+END PDDScEdit. (* definition module *)
+(* CRC = 37593; 94 09 08 12 16 26 *)
+

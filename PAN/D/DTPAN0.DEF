@@ -1,0 +1,213 @@
+DEFINITION MODULE DTPAN0;
+(*
+Copyright (c) Delta Software, 1990-1996. All rights reserved.
+System:     Pass
+Last Edit:  September 18, 1998 1:44PM
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Interface between DTPAN and its overlaid initialization module,
+  DTPAN1.
+
+Revision History:
+  November 29, 1990 - new, parts from DTPAN.
+  March 12, 1991 - remove vars used in ad hoc time code detection.
+    Add vars for better time code location: secsPerEpoch, epochEndSecs.
+    Add shorthand EPI for EpochInfo.
+  April 22, 1991 - add updateCount, updatePeriod.
+  May 21, 1991 - in PanInfoType, add DCsignal, min; make variant type.
+    in EpochInfo, add DC info too.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+  December 15, 1992 - samFreq array is not used: remove it.
+  July 14, 1994 - new PanChannelInfoPtr and EpochInfoPtr, replacing
+    former direct storage of these arrays. (Elements only allocated
+    as needed now.)
+  March 2-4, 1995 - Eliminate EPI.dbaseOutput, EPI.extendOutput.
+    (Only support dbase output now). Add vars EpochBufferAdr, EPI.recLen.
+  March 16-22, 1995 - add const FFTwidth=10, FFTdecim=4.
+    Add PAI.doPAA, doFFT, and FFT-related vars.
+    Add EPI vars for FFT.
+    Eliminate EPI.recLen.
+  April 5-6, 1995 increase FFTdecim from 4 to 5, because we now scale POWer
+    down by 100 to make it more readable.
+    Then extract all field widths/decimals to new module PassVarDefs.
+  May 8, 1996 - change EPI.secsPerEpoch & epochEndSecs to REAL.
+	September 18, 1998 - add EPI.dcOffset.
+
+*)
+IMPORT SYSTEM;
+IMPORT VStorage;
+IMPORT PassTypes;
+IMPORT DTPanSpecs, PassVarDefs;
+
+CONST
+  TimeShiftMult = 4096;
+  FilterScaler = 8;          (**** Semi-permanent, but non-portable:  *)
+                             (***   scales 12 bit sample to 15 bits: *)
+  MaxFFTPoints   = 4096;
+  MaxTaperPoints = MaxFFTPoints DIV 2;
+
+  (* Field widths (and # decimal places) for output data fields: *)
+  (* Note: the deriv field widths are taken to be the same as for *)
+  (* their baseline counterparts. *)
+  (* Also note that at this point the field widths do not vary between *)
+  (* different freq bands. *)
+
+  EPNUMwidth    = PassVarDefs.EPNUMwidth;
+  TIMCODwidth   = PassVarDefs.TIMCODwidth;
+  TIMCODdecim   = PassVarDefs.TIMCODdecim;
+  BLXwidth      = PassVarDefs.BLXwidth;
+  TIMwidth      = PassVarDefs.TIMwidth;
+  TIMdecim      = PassVarDefs.TIMdecim;
+  CULwidth      = PassVarDefs.CULwidth;
+  CULdecim      = PassVarDefs.CULdecim;
+  IAMwidth      = PassVarDefs.IAMwidth;
+  IAMdecim      = PassVarDefs.IAMdecim;
+
+  DCwidth       = PassVarDefs.DCwidth;
+  DCdecim       = PassVarDefs.DCdecim;
+
+  FFTwidth      = PassVarDefs.FFTwidth;
+  FFTdecim      = PassVarDefs.FFTdecim;
+
+
+TYPE
+  (* table of frequency band cutoff points: *)
+  PCutoffsType = POINTER TO ARRAY [0..999] OF CARDINAL;
+  EpochSums    = LONGINT;
+  PEpochSumArray = POINTER TO ARRAY [0..999] OF EpochSums;
+  PanInfoType  =
+    RECORD PAI :    (* shorthand qualifier *)
+    RECORD
+      y        : PassTypes.SAMPLE;
+      max      : PassTypes.SAMPLE;
+      pointsPerEpoch : LONGINT;
+      countEpoch     : LONGINT;
+
+      CASE DCsignal : BOOLEAN OF
+      TRUE :
+        sumSamp : LONGINT;
+        min     : PassTypes.SAMPLE;
+        |
+      FALSE :
+        doPAA, doFFT : BOOLEAN;
+
+        waveTime : LONGINT;
+        waveIAM  : LONGINT;
+        waveCUL  : LONGINT;
+        dTol     : INTEGER;              (* - smoothing constant, in LSB. *)
+        (* for filter: *)
+        hiPassB  : INTEGER;              (* filter constants *)
+        loPassMul, loPassDiv : CARDINAL; (* filter constants *)
+        hiPassY, loPassY : INTEGER;      (* prev values for recursion. *)
+        hiPassR : INTEGER;               (* remainder: avoid rounding errors *)
+        yMaxOld  : PassTypes.SAMPLE;
+
+        (* For BaselineCrossing and Deriv Crossing: *)
+        startSw  : [0..2];               (* used in ignoring initial xings. *)
+        dtOld    : CARDINAL;             (* dt remains from last BLX. *)
+        nBandsMain, nBandsDerv : CARDINAL;
+        pCutMain, pCutDerv : PCutoffsType;
+        pSumBLX, pSumTime, pSumTimeLow, pSumIAM, pSumCUL : PEpochSumArray;
+        pSumDZX, pSumDCL, pSumDTime, pSumDTimeLow : PEpochSumArray;
+
+        (* for DerivCrossing only: *)
+        peakSw    : [-1..1];
+        startSwDy : [0..2];
+        dy        : PassTypes.SAMPLE;
+        dyIn      : PassTypes.SAMPLE;(* holds dy  at peak, for interpolation.*)
+        dyOut     : PassTypes.SAMPLE;(* holds dyp at peak, for interpolation.*)
+        yMax      : PassTypes.SAMPLE;(* signed height of potential peak. *)
+        overTheTop    : BOOLEAN;
+        slopePositive : BOOLEAN;
+        riseTime  : LONGINT;   (* time since possible peak *)
+        fallTime  : LONGINT;   (* time since last peak. *)
+        ddtOld    : CARDINAL;  (* ??? *)
+
+        (* for FFT: *)
+        pointHandle      : VStorage.MemHandle; (* has fftPoints-2*halfZero *)
+        pointsFilled     : CARDINAL;   (* # points already in buf. *)
+        pointsUnfilled   : CARDINAL;   (* # elements still unused in buf. *)
+        fftOutputPending : BOOLEAN;    (* epoch finished but FFT window not *)
+      END; (* case DCsignal *)
+    END; (* record  PAI *)
+    END; (* record  *)
+
+  PanInfoPtrType = POINTER TO PanInfoType;
+
+  TaperArrayPointer = POINTER TO ARRAY [0..MaxTaperPoints-1] OF REAL;
+
+  FFTBandDef =
+    RECORD
+      lastIndex      : CARDINAL; (* index (0+) of last freq in this band *)
+      fractionOfLast : REAL;     (* fraction of last freq to use. *)
+    END;
+  FFTBandDefArray = ARRAY [0..DTPanSpecs.MaxBands-1] OF FFTBandDef;
+  BandSumType     = REAL;
+  FFTBandSumArray = ARRAY [0..DTPanSpecs.MaxBands-1] OF BandSumType;
+
+  EpochInfoType =
+    (* This is info that is only needed at the end of each epoch. *)
+    RECORD
+      EPI :
+        RECORD
+          outHandle   : CARDINAL;
+          epochNumber : LONGINT;
+          secsPerEpoch: REAL;
+          epochEndSecs: REAL; (* secs from start of run to end of epoch. *)
+          updatePeriod : CARDINAL;     (* how often update dir? *)
+          updateCount  : CARDINAL;     (* count down from updatePeriod. *)
+          CASE BOOLEAN OF
+          TRUE :
+            (* used for DC signal analysis: *)
+            avgScale, minMaxScale, dcOffset : REAL;
+          |
+          FALSE :
+            (* used for PAN signal analysis *)
+            blxScale, timScale, culScale, iamScale : REAL;
+            (* used for FFT signal analysis *)
+            fftScale        : REAL;
+            fftPoints       : CARDINAL;  (* # points in FFT (power of 2) *)
+            overlapPoints   : CARDINAL;  (* # non0 points that 2 ffts overlap *)
+            halfZeroPoints  : CARDINAL;  (* # 0 points at start = # at end *)
+            halfTaperPoints : CARDINAL;  (* # points in rise = # in fall. *)
+            nBandsFFT       : CARDINAL;  (* # collapsed bands. *)
+            bandSplitting   : BOOLEAN;   (* whether FFT bins can be split *)
+            taperHandle     : VStorage.MemHandle; (* has halfTaperPoints elems *)
+            bandDefHandle   : VStorage.MemHandle; (* to FFTBandDefArray *)
+            bandSumHandle   : VStorage.MemHandle; (* to FFTBandSumArray *)
+            countFFTs       : CARDINAL; (* # FFT windows finished in epoch. *)
+            FFTsPerEpoch    : CARDINAL; (* total # FFTs needed per epoch. *)
+          END; (* case BOOLEAN *)
+        END; (* record  *)
+    END; (* record EPI *)
+
+  EpochInfoPtrType = POINTER TO EpochInfoType;
+  FFTElementType   = REAL;
+
+
+VAR
+  PanChannelInfoPtrs : ARRAY PassTypes.ChannelRange OF PanInfoPtrType;
+  EpochInfoPtrs      : ARRAY PassTypes.ChannelRange OF EpochInfoPtrType;
+    (* this could perhaps be a virtual array, but would need to study possible
+       EMS conflicts. *)
+  EpochBufferAdr : SYSTEM.ADDRESS;
+  pFFTArray      : POINTER TO ARRAY [0..MaxFFTPoints-1] OF FFTElementType;
+
+TYPE
+  InitPanProcType = PROCEDURE ( PassTypes.ChannelRange) : BOOLEAN;
+  (* initialize this channel for Analyzed output. *)
+  (* Returns FALSE if insufficient resources to do and save analysis; *)
+  (* in this case, CleanupInitPan will have been called before return. *)
+
+  CleanupInitPanProcType = PROC;
+  (* After Pan initialization has been done for all channels, *)
+  (* do any cleanup and disposal needed. *)
+
+VAR
+  InitPanProc : InitPanProcType;
+  CleanupInitPanProc : CleanupInitPanProcType;
+
+END DTPAN0. (* definition module *)
+(* CRC = 06958; 98 09 18 13 44 54 *)

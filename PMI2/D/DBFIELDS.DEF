@@ -1,0 +1,58 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ModBase*)
+  End of JPI directives*)
+
+DEFINITION MODULE DBFields;
+(*
+ *  ModBase
+ *  Release 2.1
+ *  By Don Fletcher & John McMonagle
+ *  (c) Copyright 1986, 1987, 1988 PMI
+ *  4536 SE 50th
+ *  Portland, Oregon  97206
+ *  All Rights Reserved
+ *
+ **** January 24, 1999 - JDM eliminate unused date references in Y2K cleanup.
+ *)
+
+FROM ModBase3 IMPORT DBFile;
+(* FROM DateFunctions IMPORT Date; *)
+FROM NumTypes IMPORT Real8;
+
+(***
+  PROCEDURE DateToDataFormat(d: Date; VAR datestring:
+      ARRAY OF CHAR);
+
+  PROCEDURE DataFormatToDate(dbstring: ARRAY OF CHAR;
+      VAR d: Date);
+
+  PROCEDURE GetDateField(VAR alias: DBFile; fieldnum:
+      CARDINAL; VAR d: Date);
+
+ **)
+
+  PROCEDURE GetLogicalField(VAR alias: DBFile;
+      fieldnum: CARDINAL;  VAR l: BOOLEAN);
+
+  PROCEDURE GetNumField(VAR alias: DBFile; fieldnum:
+      CARDINAL; VAR n: Real8);
+
+  PROCEDURE Replace(VAR alias: DBFile; fieldnum:
+      CARDINAL;  s: ARRAY OF CHAR);
+
+  (***
+  PROCEDURE ReplaceD(VAR alias: DBFile; fieldnum:
+      CARDINAL; d: Date);
+
+   ***)
+
+  PROCEDURE ReplaceL(VAR alias: DBFile; fieldnum:
+      CARDINAL; l: BOOLEAN);
+
+  PROCEDURE ReplaceN(VAR alias: DBFile; fieldnum:
+      CARDINAL; n: Real8);
+
+END DBFields.
+
+(* CRC = 39576; 99 01 24 10 29 56 *)

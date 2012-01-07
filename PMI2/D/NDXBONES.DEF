@@ -1,0 +1,73 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M FileSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE NdxBones;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+
+ *  December 1, 1992 - jdm - change params of ACompProc to VAR.
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+ *
+ *)
+
+FROM SYSTEM IMPORT ADDRESS;
+FROM GenLists IMPORT GenList;
+FROM NdxTypes IMPORT NdxFileType;
+
+CONST
+  CodeChar = 375C;
+  IsGarbageByte = 'G';
+  NotGarbageByte = 'O';
+
+TYPE
+  ACompProc = PROCEDURE( VAR ARRAY OF CHAR,
+      VAR ARRAY OF CHAR ): INTEGER;
+
+VAR
+  CompareProc: ACompProc;
+  StructName : ARRAY [0..10] OF CHAR;
+  EndSep, StartSep, NdxMarker, CodedStr :
+      ARRAY [0..1] OF CHAR;
+
+  RebuildProc : PROCEDURE( VAR NdxFileType );
+
+(***
+  PROCEDURE BiggestRecord( NdxFile: NdxFileType ):
+      CARDINAL;
+***)
+
+  PROCEDURE FindRecord(NdxFile: NdxFileType; VAR
+      RecordName : ARRAY OF CHAR; VAR offset : LONGINT;
+      VAR UsedRecSize, AllocSize: CARDINAL) : BOOLEAN;
+
+  PROCEDURE MakeEmptyBuf( VAR StruList, BufList:
+      GenList);
+
+  PROCEDURE OpenNdxFile( VAR NdxFile: NdxFileType;
+      FileName: ARRAY OF CHAR): BOOLEAN;
+
+  PROCEDURE InitBuffer( VAR NdxFile: NdxFileType;
+      RecName: ARRAY OF CHAR): BOOLEAN;
+
+(***
+  PROCEDURE Retrieve( NdxFile: NdxFileType; RecordName:
+      ARRAY OF CHAR; BufAddr: ADDRESS; VAR RecSize:
+      CARDINAL): BOOLEAN;
+***)
+
+  PROCEDURE RemoveCodes( Source: ADDRESS; VAR TheSize:
+      CARDINAL);
+
+  PROCEDURE StripList( VAR TheList: GenList );
+
+END NdxBones.
+
+(* CRC = 56954; 92 12 03 12 12 18 *)

@@ -1,0 +1,19 @@
+DEFINITION MODULE PDBMain;
+(*
+System:     Pass
+Last Edit:  April 8, 1991 11:57 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Permits a non-overlaid version of PassDicBuild;
+
+Revision History:
+  April 8, 1991 - new
+*)
+PROCEDURE DictionaryBuild( overlaid : BOOLEAN);
+  (* Read the data dictionary and build the dictionary structures in *)
+  (* the mailbox. *)
+
+END PDBMain. (* definition module *)
+(* CRC = 63505; 91 04 08 11 57 52 *)

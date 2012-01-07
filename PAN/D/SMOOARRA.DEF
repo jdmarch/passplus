@@ -1,0 +1,313 @@
+DEFINITION MODULE SmooArrays;
+(*
+Copyright (c) Delta Software, 1987-1997. All rights reserved.
+System:     Smooth - time series smoother
+Last Edit:  September 1, 1997 10:10 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Set up, maintain, and access the arrays of time series data.
+
+Revision History:
+  March 9-11, 1987 - first draft
+  March 19, 1987 - added ArrayInfo.interval
+  April 1, 1987 - add ArrayInfo.pints for residuals.
+  April 4, 1987 - define CardArrayPointer et al.
+  May 6, 1987 - ArrayIsNil.
+  May 7, 1987 - GetOrCreateArray, ArraysEqual;
+  May 29, 1987 - replace ChangeArray with MarkArraySaved.
+    new: EnlistArray and EraseArraysForVariable.
+  May 30, 1987 - add: EraseArraysForFile, ArrayExists, GetUnsavedArray,
+    Remove FindNextArray from export; change elemsize to arrayBytes.
+  July 14, 1987 - modifying for EMS and/or disk spooling:
+    ArrayDataPointer, GetArrayPointer, ReleaseArrayData,
+    AllocateArray, DeallocateArray. Remove NewArray.
+  July 17, 1987 - add "Modified" parameter to ReleaseArrayData
+  July 21, 1987 - (De)AllocateArray needs VAR parameter!
+  September 29, 1987 - add ":" in CASE in record, for PIM2,V3.
+  December 21, 1988 - REAL --> Real8 for JPI.
+  August 1, 1990 - mbc.  Import Ptr types from ArrayPtrs.
+  May 10, 1991 - new EnlistArrayGivenHandle, isolating some functions of
+    EnlistArray to avoid having many tentative arrays in dos mem at once.
+  August 9, 1991 new EraseAllVarsWhichHaveArrays.
+  January 24, 1995 - add scalarValue to ArrayInfo. Add ArrayOrScalarEnum.
+    Add scalarOK param to GetOrCreateArray.
+  February 2-3, 1995 - change "locked" param to GetArrayPointer to new
+    lockMode of new type LockModeEnum.
+    New procs ArrayCanLockSmall, Get2ArrayPointers, Get3ArrayPointers.
+  February 4, 1995 - add LoRange, HiRange (so instances of the same
+    variable in different files can have different ranges).
+    Add proc SetArrayRange to modify these.
+  February 4, 1996 - add "which" param to MarkArraySaved
+  February 10-15, 1996 - replace proc SetArrayRange with proc ChangeArrayInfo.
+    Add proc EraseArraysDependentOn.
+    Add type DataKind and modify ArrayInfo to use it. (Formerly, deduced
+    CharFormula because HiRange = 0.0.) We can now support char scalars too.
+    Rearrange structure of ArrayInfo so that arrayBytes, nelems, and interval
+    are undeclared for scalar record variants.
+    New proc NameArray.
+    Change ArrayOrScalarEnum to DataRestriction, with AnyData, NumArrayOnly.
+  February 26-29, 1996 - add proc ReleaseAndErase.
+    Correct comment to GetArrayPointer.
+    Change (almost revert) proc ChangeArrayInfo to ReuseTempArray.
+  March 11, 1996 - Change proc ReleaseAndErase to EraseInactiveTemp.
+  March 16, 1996 - For better control over termprocs, export RunDownArrays.
+  March 22-27, 1996 - Change info.saved to info.saveStatus.
+    Rename (and change) GetUnsavedArray to GetArrayByStatus.
+    Rename (and change) MarkArraySaved to SetSaveStatus.
+    Add firstIndex param to proc GetArrayByStatus. Qualify imports.
+  April 14, 1996 - new LongCharScalar, and proc GetLongString to read it.
+  August 25-31, 1997 - add startTime to support lagged arrays.
+    Generalize proc ReuseTempArray interface to include all array info, not
+    just range, so that we can support startTime now, and other new attributes
+    in the future.
+  September 1, 1997 - add proc LagCount.
+
+*)
+
+IMPORT ArrayPtrs, SmooFileDefs, SmooVariables;
+IMPORT VStorage;
+
+TYPE
+  DataArray;                 (* opaque *)
+  DataRestriction  = (AnyData, NumArrayOnly);
+  LockModeEnum     = (NoLock, LockSmall, Lock);
+  CardArrayPointer = ArrayPtrs.CardArrayPtr;
+  IntArrayPointer  = ArrayPtrs.IntArrayPtr;
+  CharArrayPointer = ArrayPtrs.CharArrayPtr;
+  ArrayDataPointer = ArrayPtrs.ArrayDataPtr;
+  DataKind = (Invalid, NumericArray, CharArray, NumericScalar, CharScalar,
+              LongCharScalar);
+  SetOfDataKinds   = SET OF DataKind;
+  SaveStatusEnum   = (SSVar, SSField, SSUnsavedField, SSChangedField);
+                       (* in order of increasing pressure to save to file *)
+
+VAR
+  NoDataArray : DataArray;    (* clients should treat this as read-only *)
+
+CONST
+  ArrayKinds    = SetOfDataKinds{ NumericArray, CharArray};
+  ScalarKinds   = SetOfDataKinds{ NumericScalar, CharScalar, LongCharScalar};
+  NumericKinds  = SetOfDataKinds{ NumericArray, NumericScalar};
+  CharKinds     = SetOfDataKinds{ CharArray, CharScalar, LongCharScalar};
+  CharScalarKinds = SetOfDataKinds{ CharScalar, LongCharScalar};
+
+  MaxScalarChars=28;  (**** equals the size of the NumericArray variant *)
+
+TYPE
+  (* the following is used to pass info from this module; it cannot be *)
+  (* assumed to store the data other than for this purpose. *)
+  (*$A-*)                    (* don't align fields *)
+  ArrayInfo =
+    RECORD
+      fileID   : SmooFileDefs.FileDef;         (* source of the data *)
+      varID    : SmooVariables.Variable;       (* nature of the data *)
+      saveStatus : SaveStatusEnum;
+      CASE dataKind : DataKind OF
+          NumericScalar :
+              scalarValue : REAL;
+        | CharScalar :
+              scalarString : ARRAY [0..MaxScalarChars-1] OF CHAR;
+        | LongCharScalar :
+              longStringHandle : VStorage.MemHandle;
+              longStringSize : CARDINAL;         (* = alloc size minus 1 *)
+        ELSE
+          startTime  : REAL;          (* in user units; added 8/97 *)
+          interval   : REAL;
+          nelems     : CARDINAL;
+          arrayBytes : CARDINAL;      (* byte size of array, if any. *)
+          CASE DataKind OF
+              NumericArray :
+                LoRange     : REAL;   (* represented by 0 in array *)
+                HiRange     : REAL;   (* represented by MAX(array element) *)
+            | CharArray :
+                charsPerElem : CARDINAL;
+          END;
+        END;
+    END ; (* record  *)
+  (*$A=*)
+
+PROCEDURE AllocateArray( nBytes : CARDINAL; VAR ptr : ArrayDataPointer);
+  (* make space for a data array, and return a pointer to it. *)
+  (* Must be matched by either DeallocateArray or EnlistArray. *)
+
+PROCEDURE DeallocateArray( nBytes : CARDINAL; VAR ptr : ArrayDataPointer);
+  (* used when the array allocated is not going to be put in permanent list *)
+
+PROCEDURE EnlistArrayGivenHandle
+          (     arrayHandle  : VStorage.MemHandle;         (* in *)
+                info         : ArrayInfo;                  (* in *)
+            VAR data         : DataArray);                 (* out *)
+  (* returns opaque reference to info for new data array. *)
+  (* uses existing (handle) allocation of space, size specified in info. *)
+  (* Put this array into the storage list. After return, the data *)
+  (* are not accessible without calling GetArrayPointer. SmooArrays is *)
+  (* henceforth responsible for the management of this memory handle.  *)
+  (* If info.nelems = 0, then arrayHandle is ignored, and a scalar is
+     Enlisted instead.
+  *)
+
+PROCEDURE EnlistArray
+          (     arrayPointer : ArrayDataPointer;           (* in *)
+                info         : ArrayInfo;                  (* in *)
+            VAR data         : DataArray);                 (* out *)
+  (* returns opaque reference to info for new data array. *)
+  (* uses existing allocation of space, specified in info. *)
+  (* Given an array defined in "info" and pointed to by "arrayPointer", *)
+  (* put this array into the storage list. After return, the data may have *)
+  (* been moved and is not accessible without calling GetArrayPointer. *)
+  (* If info.nelems = 0, then arrayPointer is ignored, and a scalar is
+    Enlisted instead.
+  *)
+  (**** NOTE, we hope to phase out the use of pointers for unenlisted arrays. *)
+
+PROCEDURE NameArray
+          ( data             : DataArray;                  (* in^out *)
+            fileDef          : SmooFileDefs.FileDef;       (* in *)
+            vari             : SmooVariables.Variable      (* in^out *)
+          );
+  (* For existing temporary array, identify it with a variable.file.
+    Must only be called if data currently has NoVariable.
+  *)
+
+PROCEDURE GetOrCreateArray
+          (     fdef         : SmooFileDefs.FileDef;       (* in *)
+                vari         : SmooVariables.Variable;     (* in *)
+                restrict     : DataRestriction;      (* in - is scalar ok? *)
+            VAR data         : DataArray         (* out *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+  (* Find the data which matches both fdef and vari. If no data found, tries
+    to create array or compute scalar. If it fails, returns FALSE but takes
+    no error action. If restrict = NumArrayOnly and data is scalar and/or
+    char, then displays an error message.
+  *)
+
+PROCEDURE GetArrayInfo( data   : DataArray;             (* in *)
+                        VAR info : ArrayInfo);          (* out *)
+  (* returns description of the array. *)
+
+PROCEDURE ReuseTempArray( data   : DataArray;             (* in^out *)
+                          VAR info : ArrayInfo);           (* in *)
+  (* For an array that was enlisted with no variable, give it new
+    info (e.g. range & startTime), and for good measure zap its filedef too.
+  *)
+
+PROCEDURE GetArrayByStatus
+          (     fdef         : SmooFileDefs.FileDef;       (* in *)
+                saveStatus   : SaveStatusEnum;             (* in  *)
+            VAR firstIndex    : CARDINAL;         (* in/out *)
+            VAR data         : DataArray          (* out - unsaved array. *)
+          )                  : BOOLEAN;           (* out - unsaved found. *)
+  (* Get data array for this file, or any file if fdef=NoFileDef.
+    Only return arrays with this or higher saveStatus.
+  *)
+
+PROCEDURE SetSaveStatus( data : DataArray; saveStatus : SaveStatusEnum);
+  (* Set the save status for this array. *)
+
+PROCEDURE EraseArray( VAR data : DataArray);            (* in/out *)
+  (* Disposes of the data array storage. *)
+
+PROCEDURE EraseArraysDependentOn
+          ( fdef : SmooFileDefs.FileDef;
+            vari : SmooVariables.Variable
+          );
+  (* Erase the specified array (if any) and all its dependencies. *)
+
+PROCEDURE EraseArraysForVariable( vari : SmooVariables.Variable) : BOOLEAN;
+  (* Erase all data arrays for this variable. Returns TRUE. *)
+
+PROCEDURE EraseArraysForFile( fdef : SmooFileDefs.FileDef);
+  (* Erase all data arrays for this file. *)
+
+PROCEDURE EraseAllVarsWhichHaveArrays( fdef : SmooFileDefs.FileDef) : BOOLEAN;
+  (* Erase all variables which have arrays for this file. *)
+  (* Necessarily, also erases all arrays for these vars, for ANY file. *)
+  (* Returns false if there were no such arrays. *)
+
+PROCEDURE ArraysEqual( data1, data2 : DataArray) : BOOLEAN;
+  (* tests if data = NoDataArray *)
+
+PROCEDURE ArrayExists
+          ( fdef : SmooFileDefs.FileDef;
+            vari : SmooVariables.Variable
+          ) : BOOLEAN;
+  (* says whether there exists a data array for this file & variable. *)
+
+PROCEDURE ArrayCanLockSmall( data : DataArray) : BOOLEAN;
+  (* Say whether this array can be locked while another lock is active. *)
+
+PROCEDURE GetArrayPointer
+          (     data         : DataArray;         (* in *)
+            VAR ptr          : ArrayDataPointer;  (* out *)
+                lockMode     : LockModeEnum);     (* in *)
+  (* Get pointer to the actual data array associated with "data".
+    Will either lock pointer to the array, or copy it
+    to new dos memory, depending on lockMode. If lockMode = LockSmall,
+    then will lock if the data are small, so that another array of
+    similar size can also be locked.
+    When multiple calls to GetArrayPointer are used, the calls which
+    will result in a lock must follow any which will result in a copy.
+    In any case, user must call ReleaseArrayData when through with
+    the array data.
+    IF data is NoDataArray, returns ptr NIL.
+  *)
+
+PROCEDURE Get2ArrayPointers
+          ( data1, data2     : DataArray;         (* in *)
+            VAR ptr1, ptr2   : ArrayDataPointer   (* out *)
+          );
+  (* Gets pointers to two arrays, using the most locking possible,
+     for efficiency. Bias toward locking, not copying, the second.
+  *)
+
+PROCEDURE Get3ArrayPointers
+          ( data1, data2, data3   : DataArray;          (* in *)
+            VAR ptr1, ptr2, ptr3  : ArrayDataPointer;   (* out *)
+            forceNoLock           : CARDINAL            (* in *)
+          );
+  (* Gets pointers to three arrays, using the most locking possible,
+     for efficiency. If forceNoLock is nonzero (1-3) the corresponding
+     array will be NoLocked, then the other two accessed as best
+     possible after that. There is a bias toward locking rather than
+     copying data3.
+  *)
+
+
+PROCEDURE ReleaseArrayData( data : DataArray; modified : BOOLEAN);
+  (* Undo the effect of Get ArrayPointer. The pointer produced therein is
+    now undefined. If "modified", data will be changed at its source.
+    May have the effect of moving the actual data out of accessible RAM.
+    Note: any releases of arrays which were copied (not locked), and
+    have been modified, may not occur when any locks are active.
+    If data is NoDataArray, has no effect.
+  *)
+
+PROCEDURE EraseInactiveTemp
+          ( data             : DataArray;  (* in^out *)
+            okIfActive       : BOOLEAN     (* in- if false, active->halt *)
+           )                 : BOOLEAN;
+  (* If the array was temporary, and if no other activations of it are
+    active, then erases it and returns true; else returns false.
+    But aborts if still active and not supposed to be.
+  *)
+
+PROCEDURE GetLongString
+          ( data             : DataArray;        (* in *)
+            VAR string       : ARRAY OF CHAR     (* out *)
+          );
+   (* Copy long char scalar data (including terminating 0C) to output
+    string. Always includes 0C.
+    See implementation restrictions about size and nature of string.
+    **** Would be better to completely hide implementation of char scalars.
+    *)
+
+PROCEDURE RunDownArrays;
+  (* Remove any still-allocated arrays. *)
+
+PROCEDURE LagCount( VAR info : ArrayInfo ) : LONGINT;
+  (* find the number of points corresponding to info.startTime. *)
+
+END  SmooArrays. (* definition module *)
+(* CRC = 40689; 97 09 01 22 10 04 *)

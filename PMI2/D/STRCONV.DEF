@@ -1,0 +1,83 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE StrConv;
+(*
+    April 2, 1991 -JDM - change val params to VAR when possible, avoid
+    reading protected memory. 
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+  January 28, 1995 - comment out TimeToStr and DateToStr.
+
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+  FROM NumTypes IMPORT Real8;
+
+  PROCEDURE AppendDecoded( VAR TheStr : ARRAY OF CHAR;
+      TheCodeChar : CHAR; StrConst : ARRAY OF CHAR );
+
+  PROCEDURE CardinalToStr( TheNum : CARDINAL; width :
+      CARDINAL; VAR TheStr : ARRAY OF CHAR );
+
+  PROCEDURE IntegerToStr( TheNum : INTEGER; width :
+      CARDINAL; VAR TheStr : ARRAY OF CHAR );
+
+  PROCEDURE LongIntegerToStr( TheNum : LONGINT; width :
+      CARDINAL; VAR TheStr : ARRAY OF CHAR );
+
+  PROCEDURE RealToStr( TheNum: Real8; DigitsRightOfDec,
+      width: INTEGER; VAR TheStr: ARRAY OF CHAR);
+
+(***
+  PROCEDURE ReturnedCard( TheStr: ARRAY OF CHAR ):
+      CARDINAL;
+***)
+
+(***
+  PROCEDURE ReturnedInt( TheStr: ARRAY OF CHAR ):
+      INTEGER;
+***)
+
+  PROCEDURE StrToLongInteger( VAR TheStr : ARRAY OF CHAR;  (* JDM *)
+      StartingSpot : CARDINAL; VAR TheLong : LONGINT )
+      : BOOLEAN;
+
+  PROCEDURE StrToCardinal( VAR TheStr : ARRAY OF CHAR;  (* JDM *)
+      StartingSpot : CARDINAL; VAR TheCard : CARDINAL )
+      : BOOLEAN;
+
+  PROCEDURE StrToInteger( VAR TheStr : ARRAY OF CHAR;  (* JDM *)
+      StartingSpot : CARDINAL; VAR TheInt : INTEGER ) :
+      BOOLEAN;
+
+  PROCEDURE StrToReal( VAR TheStr : ARRAY OF CHAR;  (* JDM *)
+      StartingSpot : CARDINAL; VAR TheReal : Real8):
+      BOOLEAN;
+(*****
+  PROCEDURE DateToStr( month, day, year : CARDINAL; VAR
+      TheStr : ARRAY OF CHAR );
+
+  PROCEDURE TimeToStr( hours, minutes, seconds,
+      hundredths : CARDINAL; VAR TheStr : ARRAY OF
+      CHAR);
+*****)
+  PROCEDURE ScientificToPlain( VAR scientific: ARRAY OF  (* JDM *)
+      CHAR; DigitsToRight, width: CARDINAL; VAR plain:
+      ARRAY OF CHAR ): BOOLEAN;
+
+(***
+  PROCEDURE OldSetFormToNew( OldFormStr: ARRAY OF CHAR;
+      VAR NewFormStr: ARRAY OF CHAR );
+***)
+
+END StrConv.
+(* CRC = 18958; 95 01 28 07 36 32 *)

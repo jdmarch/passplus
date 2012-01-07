@@ -1,0 +1,18 @@
+DEFINITION MODULE DTPAN1;
+(*
+System:     PASS Digitization
+Last Edit:  December 4, 1990 7:47 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Contains initialization for module DTPAN. Can be in an overlay,
+  or can be linked in same executable as DTPAN. In either case,
+  uses module DTPAN0 as the interface.
+
+Revision History:
+  December 4, 1990 - new.
+*)
+
+END DTPAN1. (* definition module *)
+(* CRC = 27996; 90 12 04 19 47 26 *)

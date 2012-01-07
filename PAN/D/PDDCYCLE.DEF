@@ -1,0 +1,47 @@
+DEFINITION MODULE PDDCycles;
+(*
+Copyright (c) Delta Software, 1993. All rights reserved.
+System:     PASS PLUS
+Last Edit:  February 7, 1994 6:29 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Compute REM and NREM cycle number for each page in the scored record.
+
+Revision History:
+  January 21-February 7, 1994 - new
+*)
+IMPORT PDDParms;
+
+(*$A-*)
+
+TYPE
+  StageChar = PDDParms.StageChar;
+  CycleNumber = CHAR;
+  PagesPerBurst = CHAR;
+
+  BurstInfo =
+    RECORD BSI : RECORD      (* shorthand *)
+      stage    : StageChar;
+      duration : PagesPerBurst;
+      cycle    : CycleNumber;
+    END; END; (* record  *)
+
+
+PROCEDURE ComputeCycles
+          ( VAR burstArray   : ARRAY OF BurstInfo; (* in/out *)
+                nelems       : CARDINAL;         (* in - elems in burstArray *)
+            VAR onsetFound   : BOOLEAN;          (* out - sleep onset found? *)
+            VAR onsetIndex   : CARDINAL;         (* out - index in burstArray *)
+            VAR onsetPage    : CARDINAL          (* out - relative to index 0 *)
+          );
+  (* Given the stage scoring and duration of each burst (i.e. a set of
+    contiguous pages which are scored identically), compute and return
+    the cycle numbers for each burst.
+    Also returns whether sleep onset was found, and, if so, where it was.
+  *)
+
+END PDDCycles. (* definition module *)
+(* CRC = 09227; 94 02 07 18 29 04 *)
+

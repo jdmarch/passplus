@@ -1,0 +1,41 @@
+DEFINITION MODULE SmoSubst;
+(*
+Copyright (c) Delta Software, 1987-1996. All rights reserved.
+System:     PASS PLUS
+Last Edit:  April 22, 1996 7:41 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Smooth Parameter substitution.
+
+Revision History:
+  December 15, 1994 - new; extracted from SmoMain.
+  April 8-14, 1996 - export GetParameter. Add error return to SubstParameters.
+  April 22, 1996 - remove procs IsAutoExecute, GetCommandFilename.
+*)
+PROCEDURE Init( fromCommandLine : BOOLEAN);
+  (* say whether to get parameters from DOS command line, or internally. *)
+  
+PROCEDURE Dispose;
+  (* Call at end. *)
+
+PROCEDURE PushParamLine( VAR str : ARRAY OF CHAR) : BOOLEAN;
+  (* Pushes string onto a local stack of parameter lines; until next
+    Push or Pop, this string will be the source of all numbered params.
+    Returns false if insufficient memory available.
+  *)
+
+PROCEDURE PopParamLine;
+  (* Undoes the effect of a previous successful PushParamLine. *)
+
+PROCEDURE SubstParameters( VAR str : ARRAY OF CHAR) : BOOLEAN;
+  (* Substitute command line parameters into the string. Return false
+    if error. *)
+
+PROCEDURE GetParameter( n : CARDINAL; VAR string : ARRAY OF CHAR) : BOOLEAN;
+  (* Gets the n'th command line parameter. False if doesn't exist. *)
+
+END SmoSubst.
+(* CRC = 43947; 96 04 22 19 41 50 *)
+

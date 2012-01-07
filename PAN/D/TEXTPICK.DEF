@@ -1,0 +1,33 @@
+DEFINITION MODULE TextPick;
+(*
+Copyright (c) Delta Software, 1995-1997. All rights reserved.
+System:     Repertoire extension
+Last Edit:  August 15, 1997 9:53 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Text mode pick list
+
+Revision History:
+  August 14, 1977 - new, from PickList.
+*)
+IMPORT ScrnTypes, GenLists;
+
+PROCEDURE ChooseFromPickList
+          (     frame        : ScrnTypes.DisplayFrame; (* in^out *)
+                frameName    : ScrnTypes.AFrameName;   (* in *)
+                margin       : CARDINAL;               (* in - not incl box *)
+                headStr1     : ARRAY OF CHAR;          (* in *)
+                headStr2     : ARRAY OF CHAR;          (* in *)
+                list         : GenLists.GenList;       (* in *)
+            VAR result       : CARDINAL          (* out - position chosen *)
+          )                  : BOOLEAN;          (* out - any selected? *)
+  (* Frame must have been init'd, and list must be a list of strings.
+    The user gets to pick one, whose position in list is returned,
+    or false if none selected.
+  *)
+
+
+END TextPick.
+(* CRC = 42337; 97 08 15 09 53 46 *)

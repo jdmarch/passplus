@@ -1,0 +1,111 @@
+DEFINITION MODULE PDDMenus;
+(*
+Copyright (c) Delta Software, 1993-1997. All rights reserved.
+System:     PASS PLUS
+Last Edit:  August 6, 1997 4:40 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Menu structure for Visual Scoring (PassDisp).
+
+Revision History:
+  October 9, 1993 - extracted from PDDMain.
+  October 10, 1993 - new MMJumpTimecode/Hour/Minute.
+  October 12, 1993 - add some new MM's, for eventual implementation.
+    Add type MsgHandler, with an integer parameter; therefore can
+    eliminate small variants on messages, just pass a param w/the msg.
+    Also make it return a boolean, usually unused but can return status.
+    Therefore can remove proc EndMenus.
+  October 15, 1993 - add MMFindLastEdit.
+  October 19, 1993 - add MMConfirmScore.
+  October 23, 1993 - add IMAllowEdit, MMSaveReminder.
+  October 31, 1993 - split MMFindPage into MMFindWhat and MMFindWhere;
+    this is an ugly hack.
+  November 2, 1993 - add MMFindChange. Change MMJumpMark to MMFindMark.
+    add MMToggleProtect, IMProtected.
+  November 5, 1993 - modify and extend file message names.
+  November 9, 1993 - new proc CallHelp.
+  December 4-7, 1993 - add MMClearScreenPlease, MMTimeTicks.
+    Export proc DoMenu.
+  February 7, 1994 - add MMCalcCycles.
+  November 21, 1994 - add MMDelayBeforeNextKeystroke.
+  August 6, 1997 - New exported proc TempTextMode.
+*)
+TYPE
+  MenuMessage = (
+    (* This type defines all the commands which the user may give which
+       are not simply processed when they are received, i.e. the client
+       must still act on them.
+    *)
+    MMMovePage, MMMoveSmall,
+
+    MMEditPage, MMEdUndo,  MMEdRevert, MMConfirmScore, MMCalcCycles,
+    MMFindWhat, MMFindWhere, MMFindLastEdit,
+    MMFindMark, MMFindChange,
+
+    MMTogMark, MMTogAuto, MMTogPgLine, MMToggleProtect, MMTimeTicks,
+
+    MMJumpPage, MMJumpTimecode, MMJumpHour, MMJumpMinute,
+
+    MMQuit, (* returns TRUE if client is ready to quit, so shutdown time. *)
+    MMSave, MMSaveAs, MMExport,
+    MMOpenFile, MMNewFile, MMPickFile, MMCloseFile,
+    MMChangeFile, MMChangeSubj,
+    MMSaveReminder,
+    MMDelayBeforeNextKeystroke,
+
+    (* The following simply instructs the user that the screen must
+      be cleared before proceeding.
+    *)
+    MMClearScreenPlease,
+
+    (* the following are internal messages: PDDMenus needs a status flag,
+      which the handler for the message should return:
+    *)
+
+    IMAllowEdit,             (* should editing be allowed? *)
+    IMAutoIsOn,              (* is auto-display mode on? *)
+    IMChunkIsMarked,         (* is the current chunk/page marked? *)
+    IMProtected,             (* is editing protected against? *)
+    IMIsFileOpen             (* is a scored file open for this subj now? *)
+    );
+
+  MsgHandler = PROCEDURE( INTEGER) : BOOLEAN;
+
+
+PROCEDURE BeginMenus;
+  (* Initialize menu display and processing *)
+
+PROCEDURE RegisterHandler( mm : MenuMessage; handler : MsgHandler);
+  (* For the specified message, register a proc which will be called
+     when the user sends that message.
+   *)
+
+PROCEDURE CheckMenus() : BOOLEAN;
+  (* Checks whether user has pressed a key. If not, returns FALSE.
+     Otherwise, handle the command, calling registered handler for
+     any messages which are sent by the user.
+     Note: client can check KeyProcess.ReadyForKeyCheck to see whether
+     it is necessary to call CheckMenus.
+   *)
+
+PROCEDURE CallHelp( helpFrameName : ARRAY OF CHAR);
+  (* Can be called from any proc that is called within the key process. *)
+
+PROCEDURE TempTextMode;
+  (* Temporarily leave graphics mode so that Win95 user can visit another
+     window. *)
+
+PROCEDURE DoMenu
+          ( prompt  : ARRAY OF CHAR;   (* in - prompt with emphases *)
+            chars   : ARRAY OF CHAR    (* in - menu keystrokes *)
+          )         : CARDINAL;        (* out - index of keystroke, + 3 *)
+  (* Can be called from any proc that is called within the key process.
+    Prompt should be of form for WritePromptWithEmphasis.
+    Returns 0 if a standard keystroke was pressed and has been processed,
+    1 if Escape, 2 if Help, 3 if first char, etc.
+  *)
+
+END PDDMenus. (* definition module *)
+(* CRC = 65528; 97 08 06 16 40 44 *)

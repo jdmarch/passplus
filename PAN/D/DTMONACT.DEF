@@ -1,0 +1,78 @@
+DEFINITION MODULE DTMonAction;
+(*
+Copyright (c) Delta Software, 1991-2004. All rights reserved.
+System:     Pass Plus
+Last Edit:  January 26, 2004
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Perform montage (monitor) actions that have been specified in DTMonKey.
+
+Revision History:
+  May 30, 1991 - extracted from DTMonitor for use in PDDMonitor.
+  April 16, 1993 - add MonitorSpecs, from DTMonitorStatus.
+  April 21, 1993 - add status ResumeDisplay.
+  July 23, 1993 - add top, bottom params to proc InitMonitor.
+  November 19, 1994 - add AlarmToggle, NoiseToggle, AlarmSleep.
+  November 23-24, 1994 - remove proc EndMonitor, status ResumeDisplay.
+  December 29, 1994 - replace Freeze, Clear, Synchronize, Oldest with Scroll
+    and ScrollOff.
+  February 26, 1995 - add PrintScreen
+  3/9/97 - add promptLine param to proc InitMonitor
+  March 19-April 3, 2000 - support variable filters. Add Substatus2, RealParm1/2,
+    FilterLimits. Change HiFilterToggle to FilterToggle.
+	January 26, 2004 - add SaveScreen.
+*)
+
+TYPE
+  (* used to report the current status of user monitor request. *)
+  MonitorStatusType =
+    ( Off,            (* no monitoring requested. *)
+      StartDisplay,   (* switch from text to display *)
+      Display,        (* continue displaying with same specs. *)
+      ChangeMontage,  (* start monitor with all new specs *)
+      ChangeChannel,  (* move the panel cursor to "whichPanel". *)
+      ResetAllMonts,  (* reset all panels in all montages. *)
+      ResetMontage,   (* reset one or all panels in this montage. *)
+      ChangeWidth,    (* change the monitor width to "widthSecs"*)
+      VerticalGain,   (* adjust the gain of "whichPanel" *)
+      GridToggle,     (* rotate grid options for whichPanel. *)
+      TruncateToggle, (* turn on/off truncation for whichPanel *)
+      FilterToggle,   (* turn on/off lo &/or hi filters for whichPanel *)
+      FilterLimits,   (* change filter cutoff points *)
+      AdjustBase,     (* Adjust signal relative to baseline*)
+      AlarmToggle,    (* toggle alarm on/off for whichPanel *)
+      NoiseToggle,    (* toggle alarm noise on/off *)
+      AlarmSleep,     (* initiate temporary quiet period. *)
+      ChannelTweaked, (* user can either continue or redisplay channel. *)
+
+      (* the following only apply during digitization. *)
+      Scroll,         (* scroll display a specified number of pages. *)
+      ScrollOff,      (* turn off scroll mode. *)
+
+      (* the following applies only during visual scoring: *)
+      PrintScreen,
+			SaveScreen
+      );
+
+VAR
+  Status : MonitorStatusType;
+  Substatus, Substatus2 : INTEGER;
+  RealParm1, RealParm2 : REAL;
+
+
+PROCEDURE InitMonitor( top, bottom : CARDINAL; promptLine : INTEGER);
+  (* One-time initialization of on-screen signal monitoring.  *)
+  (* Does not actually do any display; just sets up for future displays. *)
+  (* Specify the size, in pixels, of top and bottom border, in which labels, *)
+  (* menus, buttons, etc, can be placed (and the data panels cannot). *)
+  (* promptLine is 1 for top line, -1 for bottom, etc. *)
+
+PROCEDURE CheckMonitor( VAR screenIsClear : BOOLEAN) : BOOLEAN;
+  (* Do on-screen monitoring if requested. *)
+  (* Returns false if no monitoring requested, or monitor is frozen. *)
+  (* screenIsClear is returned true if change caused screen to be cleared. *)
+
+END DTMonAction. (* definition module *)
+(* CRC = 64132;104 01 26 23 28 06 *)

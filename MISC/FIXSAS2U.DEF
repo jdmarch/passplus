@@ -1,0 +1,35 @@
+(*
+Title:   FixSAS2u - User interface module of FixSAS2
+History: 6/2/86 - adapt from FixSAS
+         6/3/86 - GetParameters now has only 1 argument.
+Author:  jd march
+System:  PANAL Conversion
+Description: Testing appropriate ways to break a program up - 
+or more correctly, to write it broken in the first place!
+*)
+
+DEFINITION MODULE FixSAS2u;
+
+EXPORT QUALIFIED 
+  GetParameters,
+  EndWithMessage,
+  NotifyUserOfProgress,
+  NormalEndMessage,
+  ERRORLEVEL;
+
+TYPE
+  ERRORLEVEL = (Normal, Error);        (* for passing to Op Sys *)
+
+
+(* End program with message and vital statistics *)
+PROCEDURE  EndWithMessage(Message : ARRAY OF CHAR;
+                          Level : ERRORLEVEL);
+
+PROCEDURE GetParameters(VAR FieldsPerRecord : CARDINAL);
+
+PROCEDURE NotifyUserOfProgress;
+
+PROCEDURE NormalEndMessage;
+
+END FixSAS2u.
+

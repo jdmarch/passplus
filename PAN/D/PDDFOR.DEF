@@ -1,0 +1,17 @@
+DEFINITION MODULE PddFor;
+(*
+Copyright (c) Delta Software, 2008. All rights reserved.
+System:     PASS PLUS
+Last Edit:  July 9, 2008
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Common code for Foreign standalone display/scoring programs.
+
+Revision History:
+  July 9, 2008 - new
+*)
+PROCEDURE Run;
+END PddFor. (* module *)
+(* CRC = 17811;108 07 09 12 27 26 *)

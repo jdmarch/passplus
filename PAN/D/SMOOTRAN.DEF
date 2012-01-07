@@ -1,0 +1,72 @@
+DEFINITION MODULE SmooTransforms;
+(*
+Copyright (c) Delta Software, 1987-1996. All rights reserved.
+System:     Smooth - time series smoother
+Last Edit:  April 20, 1996 7:47 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 2
+
+Description:	
+  Maintain named data transformation specifications, as part of
+  the Smooth identifier list.
+
+Revision History:
+   March 9-11, 1987 - first draft
+   April 1, 1987 - add reduceWidth, reduceFocus. change EraseTransform.
+   May 7, 1987 - TransformsEqual.
+   May 18, 1987 - PowerLabelType.
+   December 21, 1988 - REAL --> Real8 for JPI.
+   February 16, 1990 - mbc.  and Real8 --> REAL for Logitech.
+   December 1, 1994 - remove Power and Scale parts of TransformInfo
+  April 20, 1996 - add ForgetAllTransforms.
+*)
+FROM SmooIdent IMPORT IdentType;
+  
+TYPE
+  Transform;
+VAR
+  NoTransform : Transform;    (* clients should treat this as read-only. *)
+TYPE
+  (* the following is used to pass data to/from this module; it cannot be *)
+  (* assumed to store the data other than for this purpose. *)
+  TransformInfo =
+    RECORD
+      name   : IdentType;               (* unique identifier *)
+      reduceWidth: CARDINAL; (* number of points to be collapsed into one. *)
+      reduceFocus: CARDINAL; (* number of points within Width to medianize *)
+      smooth : ARRAY [0..80] OF CHAR;   (* smoothing specification *)
+    END ; (* record  *)
+
+
+PROCEDURE NewTransform( info : TransformInfo;               (* in *)
+                        VAR trans : Transform)              (* out *)
+                      : BOOLEAN;                (* out - success/failure *)
+  (* Create a new transformation to specifications in info; return it. *)
+
+
+PROCEDURE FindTransform( name : ARRAY OF CHAR;             (* in *)
+                         VAR trans : Transform)            (* out *)
+                       : BOOLEAN;              (* out - success/failure *)
+  (* Locate and return the transformation of given name. *)
+
+PROCEDURE FindNextTransform( VAR FromStart : BOOLEAN;     (* in/out *)
+                             VAR trans : Transform)          (* out *)
+                            : BOOLEAN;         (* out - success/failure *)
+  (* If FromStart, starts search for next transformation at start *)
+  (* of list; else resumes search after last one found. Always sets *)
+  (* FromStart to FALSE. Returns TRUE, and sets trans, if found. *)
+
+PROCEDURE GetTransformInfo( trans : Transform;              (* in *)
+                            VAR info : TransformInfo);      (* out *)
+  (* return the specifications of this transformation. *)
+
+PROCEDURE EraseTransform( name : ARRAY OF CHAR);           (* in *)  
+  (* Mark transformation as erased and dispose of its data. *)
+
+PROCEDURE ForgetAllTransforms;
+  (* Fully dispose of all transforms and their data. *)
+
+PROCEDURE TransformsEqual( trans1, trans2 : Transform) : BOOLEAN;
+  
+END  SmooTransforms. (* definition module *)
+(* CRC = 55394; 96 04 20 07 47 56 *)

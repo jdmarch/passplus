@@ -1,0 +1,64 @@
+DEFINITION MODULE PassTypes;
+(*
+Copyright (c) Delta Software, 1988-1994. All rights reserved.
+System:     Pass
+Last Edit:  July 14, 1994 11:40 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description:
+  Defines data types and constants used in PASS system.
+
+Revision History:
+  May 10, 1988 - first draft
+  May 19, 1988 - SampleCount, SampleArray, PSampleArray.
+  June 28, 1988 - SampleFreq;
+  July 9, 1988 - Min/Max Raw/Signed Sample
+  May 30, 1991 - ChunkNumber.
+  November 11, 1992 - move MaxNumChans,MaxChanNum,ChannelRange, ChannelCount
+    from DTChannels.DEF.
+    Define MinChanNum instead of 0 (though note this is not used most places).
+  April 2, 1994 - add ShortFileName, ScoreCode, DBFieldName.
+  July 14, 1994 - add MaxNativeChanNum (=15), MaxNativeNumChans, 
+    NativeChanRange.  Change MaxChanNum to 32.
+    Add type ParmRecNameType.
+*)
+
+CONST
+  ShortFileNameLen = 12;     (* dos format *)
+  LongFileNameLen  = 80;     (* including path *)
+  DBFieldNameLen   = 10;     (* dbase format *)
+  ScoreCodeLen     =  2;     (* origininates in PDD, used elsewhere. *)
+
+TYPE
+  SAMPLE      = INTEGER;
+  SampleCount = LONGINT;
+  ChunkNumber = LONGINT;     (* small (order of 1 sec) piece of raw data. *)
+  SampleArray = ARRAY [0..30000] OF SAMPLE;
+  PSamples    = POINTER TO SampleArray;
+  SampleFreq  = [1..30000];
+  ShortFileName= ARRAY [0..ShortFileNameLen] OF CHAR;
+  LongFileName = ARRAY [0..LongFileNameLen]  OF CHAR;
+  ScoreCode    = ARRAY [0..ScoreCodeLen]     OF CHAR;
+  DBFieldName  = ARRAY [0..DBFieldNameLen]   OF CHAR;
+  ParmRecNameType = ARRAY [0..20] OF CHAR; (* name of parameter records. *)
+
+CONST
+  SampleCount0 = VAL( SampleCount, 0);
+  MinRawSample = 0;
+  MaxRawSample = 4095;
+  OffsetRawSample = 2048;
+  MinSignedSample = MinRawSample - OffsetRawSample;
+  MaxSignedSample = MaxRawSample - OffsetRawSample;
+  MinChanNum      = 0;
+  MaxChanNum      = 32;
+  MaxNativeChanNum= 15;
+  MaxNumChans      = MaxChanNum       - MinChanNum + 1;
+  MaxNativeNumChans= MaxNativeChanNum - MinChanNum + 1;
+
+TYPE
+  ChannelRange    = [MinChanNum..MaxChanNum];
+  NativeChanRange = [MinChanNum..MaxNativeChanNum];
+  ChannelCount = [0..MaxNumChans];
+END PassTypes. (* definition module *)
+(* CRC = 34833; 94 07 14 11 40 32 *)

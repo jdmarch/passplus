@@ -1,0 +1,26 @@
+DEFINITION MODULE DbaseDi2;
+(*
+System:     General-purpose - Modbase extension.
+Last Edit:  April 8, 1991 1:12 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Contains setup routine for DbaseDictionary; similar to DbaseDi1,
+  but for use when the dictionary structure has previously been read
+  into the mailbox and need only be retrieved from there.
+
+  This module should be imported into the main module of an overlay.
+  Thus, when the overlay is initialized, this module will be also.
+  At that time, it causes the procedure variable(s) in DbaseDi0 to be
+  initialized to appropriate procedure(s).
+
+  This must happen (i.e. this overlay must be loaded) before
+  DbaseDictionary.OpenDictionary is called.
+
+Revision History:
+  April 8, 1991 -new
+*)
+
+END DbaseDi2. (* definition module *)
+(* CRC = 51322; 91 04 08 13 12 40 *)

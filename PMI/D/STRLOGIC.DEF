@@ -1,0 +1,26 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE StrLogic;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+  VAR
+    CaseSensitive, EmbeddedStrMatters : BOOLEAN;
+    DelimitingChars : ARRAY [0..30] OF CHAR;
+    StrLogicErrorLevel : CARDINAL;
+
+  PROCEDURE ExpressionTest(ObjectStr,
+      FormulaList: ARRAY OF CHAR): CARDINAL;
+
+END StrLogic.

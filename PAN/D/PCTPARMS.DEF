@@ -1,0 +1,68 @@
+DEFINITION MODULE PCTParms;
+(*
+Copyright (c) Delta Software, 1994-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  March 6, 1995 11:37 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Contains specifications for cycle/hour totalling.
+  Used for inter-task communication (between setup and totalling).
+
+Revision History:
+  April 1-5, 1994 - new
+  May 2-9, 1994 - add ParmRecNameType, parmName, comment, validParms, chanNum,
+    startAtEvent, pagesToTot. Add proc Validate. 
+    Rename from PCTSpec to PCTParms.
+  July 14, 1994 - import ParmRecNameType from PassTypes now.
+  March 6, 1995 - add CTS.chanNumSpecd so user can force a particular chanNum.
+    add type Artifacts, field CTS.artifactList.
+*)
+IMPORT PassTypes, DTChannels;
+
+CONST
+  ArtifactListLength = 37;   (**** = DbaseDictionary.LongestFieldLength + 2 
+                              (2 addl blanks: at start and end of string.) *)
+  WildCard = "*";            (* means "all non-blank artifacts" *)
+
+TYPE
+  UserField   = ARRAY [0..15] OF CHAR;
+  UserEvent = ARRAY [0..10] OF CHAR;       (**** copied from PDDPageContents *)
+  Artifacts = ARRAY [0..ArtifactListLength] OF CHAR;
+
+(*$A-*)
+VAR
+  CTS :
+    RECORD
+      validParms  : BOOLEAN;  (* the rest is undefined if this is false. *)
+      chanNumSpecd: BOOLEAN;  (* true if user specified chanNum explicitly *)
+      parmName    : PassTypes.ParmRecNameType; (* name of this spec record. *)
+      comment     : ARRAY [0..30] OF CHAR;
+      subjectSeqNum : CARDINAL;       (* = 1 for first subject in montage.. *)
+      signalLabel : DTChannels.SignalLabelType;
+      chanNum     : CARDINAL; (* User can specify this directly (if 
+                                 chanNumSpecd); else (usually), it is derived
+                                 from subjectSeqNum and signalLabel whenever
+                                 the specs are validated.
+                                 It may be different for different groups. *)
+      scoreCode   : PassTypes.ScoreCode; (* part of scoring dbf filename *)
+      pagesToTot  : CARDINAL;  (* if 0, total by cycle. *)
+      startAtEvent: UserEvent; (* if blank, starts at start of record. *)
+      artifactList   : Artifacts;  (* list of artifacts to omit *)
+      outputFileName : PassTypes.LongFileName; (* includes path *)
+      userField   : UserField;  (* is inserted into USERFIELD in output *)
+    END; (* record  *)
+(*$A=*)
+
+PROCEDURE Save;
+  (* Save the specs in the Mailbox. *)
+
+PROCEDURE Restore() : BOOLEAN;
+  (* Restore the specs from the Mailbox, if possible. *)
+
+PROCEDURE Validate() : BOOLEAN;
+  (* validates current params (after Restore). *)
+
+END PCTParms. (* definition module *)
+(* CRC = 23066; 95 03 06 11 37 32 *)

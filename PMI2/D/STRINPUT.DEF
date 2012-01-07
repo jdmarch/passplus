@@ -1,0 +1,28 @@
+DEFINITION MODULE StrInput;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *
+    December 13, 1994 - eliminate VWindows.AWindowHandle, proc ReadNumeric.
+ *)
+
+FROM KbdInput IMPORT KeyNumSet;
+
+  VAR
+    BeepAtNumbers : BOOLEAN;
+
+  PROCEDURE ReadWithEdits( 
+      VAR TheStr : ARRAY OF CHAR; col1, row1,
+      FieldWidth: CARDINAL; VAR CursorPos: CARDINAL;
+      VAR InsertMode: BOOLEAN; scrolling: BOOLEAN; VAR
+      LastKey : CARDINAL; VAR LegalKeys, ExitKeys :
+      KeyNumSet );
+
+END StrInput.
+(* CRC = 37750; 94 12 13 10 44 26 *)

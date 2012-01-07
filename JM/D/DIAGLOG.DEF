@@ -1,0 +1,72 @@
+DEFINITION MODULE DiagLog;
+(*
+Copyright (c) Delta Software, 1989-2008. All rights reserved.
+System:     General development tool
+Last Edit:  August 7, 2008
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Provides a place to send messages about program functioning without
+  interfering with the user interface. Messages are put in a text file.
+
+Revision History:
+  November 14, 1989 - drafted
+  March 14, 1991 - add EOL, MsgLongEOL; change LongInt to Long.
+  November 27, 1994 - new proc IsLogOn.
+  February 16, 1995 - replace procs LogOff, LogOn, and IsLogOn with
+    new MoreLog and LessLog. Add procs MsgTimeEOL, Real, MsgRealEOL.
+  August 2, 2008 - insert from transitional module Diaglog2, these procs:
+    Hex,MsgHex,MsgHexEOL,Addr,MsgAddr,MsgAddrEOL,MsgCard,CardEOL,Strong2.
+  August 7, 2008 - add Msg2EOL
+*)
+IMPORT SYSTEM;
+
+PROCEDURE Init( filename : ARRAY OF CHAR);
+  (* Opens the output log. Log will be closed on program termination.
+    Note: if log is not initialized, other commands have no impact.
+    Sets logging depth to 1 (on).
+  *)
+
+PROCEDURE Save;
+  (* Be sure that log changes have been saved in the disk file, not just
+     in buffers. Useful when program is about to freeze the machine.
+     (IF systemFrozen THEN UpdateDisk(on previous operation).
+  *)
+
+PROCEDURE MoreLog;
+  (* Increase logging depth. If log was off (depth 0), turns it on. *)
+PROCEDURE LessLog;
+  (* Decrease logging depth. If log was on, at depth 1, turns it off
+    (but does not close the file).
+  *)
+PROCEDURE Msg( s : ARRAY OF CHAR);  (* Write the string to the log. *)
+PROCEDURE MsgEOL( s : ARRAY OF CHAR);  (* Write the string followed by EOL. *)
+PROCEDURE Msg2EOL( msg1, msg2 : ARRAY OF CHAR );
+PROCEDURE Strong2( msg1, msg2 : ARRAY OF CHAR ); (* with MoreLog/EOL/Msg2EOL/LessLog/Save *)
+
+PROCEDURE MsgTimeEOL( s : ARRAY OF CHAR);  (* Write the string, followed by space, then date and time. *)
+
+PROCEDURE Card( c : CARDINAL);
+PROCEDURE MsgCard( msg : ARRAY OF CHAR;  n : CARDINAL);
+PROCEDURE CardEOL( n : CARDINAL );
+PROCEDURE MsgCardEOL( s : ARRAY OF CHAR; c : CARDINAL);
+
+PROCEDURE EOL;
+
+PROCEDURE Long( l : LONGINT);
+PROCEDURE MsgLongEOL( s : ARRAY OF CHAR; l : LONGINT);
+
+PROCEDURE Real( r : REAL; dec : CARDINAL);
+PROCEDURE MsgRealEOL( s : ARRAY OF CHAR; r : REAL; dec : CARDINAL);
+
+PROCEDURE Hex( n : CARDINAL );
+PROCEDURE MsgHex( msg : ARRAY OF CHAR; n : CARDINAL );
+PROCEDURE MsgHexEOL( msg : ARRAY OF CHAR; n : CARDINAL );
+
+PROCEDURE Addr( addr : SYSTEM.ADDRESS );
+PROCEDURE MsgAddr( msg : ARRAY OF CHAR; addr : SYSTEM.ADDRESS );
+PROCEDURE MsgAddrEOL( msg : ARRAY OF CHAR; addr : SYSTEM.ADDRESS );
+
+END DiagLog. (* definition module *)
+(* CRC = 09811;108 08 07 11 08 28 *)

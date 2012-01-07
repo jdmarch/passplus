@@ -1,0 +1,46 @@
+DEFINITION MODULE PDIMenus;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     PASS PLUS
+Last Edit:  November 28, 1994 1:00 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Menu structure for Digitization (PassDigi).
+
+Revision History:
+  November 23, 1994 - new. adapted from PDDMenus, but does not have
+    message handlers.
+*)
+
+VAR
+  StopRequested : BOOLEAN;
+  MonitorActive : BOOLEAN;
+
+PROCEDURE BeginMenus;
+  (* Initialize menu display and processing *)
+
+PROCEDURE CheckMenus;
+  (* Assumes that user has pressed a key, and handles it.
+     Client must first verify that KeyProcess.ReadyForKeyCheck is true.
+     This is the only place where the main process transfers control
+     to the key process.
+   *)
+
+PROCEDURE CallHelp( helpFrameName : ARRAY OF CHAR);
+  (* Can be called from any proc that is called within the key process. *)
+
+
+PROCEDURE DoMenu
+          ( prompt  : ARRAY OF CHAR;   (* in - prompt with emphases *)
+            chars   : ARRAY OF CHAR    (* in - menu keystrokes *)
+          )         : CARDINAL;        (* out - index of keystroke, + 3 *)
+  (* Can be called from any proc that is called within the key process.
+    Prompt should be of form for WritePromptWithEmphasis.
+    Returns 0 if a standard keystroke was pressed and has been processed, 
+    1 if Escape, 2 if Help, 3 if first char, etc.
+  *)
+
+END PDIMenus. (* definition module *)
+(* CRC = 18335; 94 11 28 01 00 44 *)

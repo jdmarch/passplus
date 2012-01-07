@@ -1,0 +1,71 @@
+DEFINITION MODULE Environ2;
+(*
+Copyright (c) Delta Software, 1988-1996. All rights reserved.
+System:     Repertoire extension
+Last Edit:  April 17, 1996 10:30 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Extensions to Repertoire Environment utilities module
+
+Revision History:
+  June 2, 1988 - ValidFilename.
+  June 23, 1988 - CompareFileTimes.
+  January 10, 1990 - mbc.  Add GetExtension.
+  April 8, 1991 - add NormalizePath, LongFileTime.
+  December 16, 1992 - add RemoveExtension (from SmooConv).
+  November 15, 1994 - add RemoveFilenameFromPath.
+  November 16, 1994 - change ValidFilename to return more information.
+    Add proc MakeDir which can create multiple levels of subdir if needed.
+  April 17, 1996 - extract GetExePath from Passover.mod.
+*)
+IMPORT StringIO;
+
+PROCEDURE ValidFilename
+          ( VAR str          : ARRAY OF CHAR;
+            VAR erms         : StringIO.ErrorMessage
+          )                  : BOOLEAN;          (* if NoError. *)
+  (* Check if this filename could be created.
+    If not, erms says why not. Note sets erms=FileExistsErr when
+    filename is in use but is not a file or is protected.
+  *)
+
+PROCEDURE DefaultExtension( VAR fname : ARRAY OF CHAR; ext : ARRAY OF CHAR);
+  (* if the filename does not already contain an extension, append it. *)
+
+PROCEDURE GetExtension
+          (     fname : ARRAY OF CHAR;           (* in - name to parse *)
+            VAR ext   : ARRAY OF CHAR            (* out - file extension *)
+          );
+  (* returns the extension of the given file name.  NULL string if none. *)
+
+PROCEDURE NormalizePath( VAR path : ARRAY OF CHAR); (* in/out *)
+  (* be sure that path is such that a filename can be appended to it. *)
+
+PROCEDURE LongFileTime( handle : CARDINAL) : LONGINT;
+  (* Get the date and time of the file, in a format convenient *)
+  (* for numeric comparisons with other file times. *)
+
+PROCEDURE CompareFileTimes( handle1, handle2 : CARDINAL) : INTEGER;
+  (* compares the file date/time stamps, returns -1 if #1 < #2, etc. *)
+
+PROCEDURE RemoveExtension( VAR fname : ARRAY OF CHAR);
+  (* Removes the extension, if any, from the filename. *)
+
+PROCEDURE RemoveFilenameFromPath( VAR str : ARRAY OF CHAR);
+  (* cut from end back to last backslash (which remains) *)
+
+PROCEDURE MakeDir
+          ( VAR str          : ARRAY OF CHAR;
+            VAR erms         : StringIO.ErrorMessage
+          )                  : BOOLEAN;          (* if NoError. *)
+  (* Create one or more levels of subdirectory. If can't, erms
+    says why not.
+  *)
+
+PROCEDURE GetExePath( VAR str : ARRAY OF CHAR);
+  (* returns path of .EXE file, up through the final "\" of the path. *)
+
+END Environ2. (* definition module *)
+(* CRC = 49539; 96 04 17 10 30 12 *)

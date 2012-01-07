@@ -1,0 +1,22 @@
+DEFINITION MODULE SmooPr0;
+(*
+Copyright (c) Delta Software, 1986-2004. All rights reserved.
+System:     Smooth
+Last Edit:  January 26, 2004
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Interface between module SmooDraw and overlay SmooPrOv.
+
+Revision History:
+  March 19, 1990 - new
+  November 29, 1990 - renamed from SmooDra2 to SmooPr0.
+	January 26, 2004 - add SaveScreen.
+*)
+VAR
+  PrintScreen : PROC;
+  SaveScreen : PROC;
+
+END SmooPr0. (* definition module *)
+(* CRC = 08083; 90 11 29 13 54 22 *)

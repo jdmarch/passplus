@@ -1,0 +1,22 @@
+DEFINITION MODULE PANMain;
+(*
+System:     PASS PLUS
+Last Edit:  February 13, 1991 2:05 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Permits either overlaid or non-overlaid version of PassAnalysis.
+  When overlays are used, AnalysisControl is called with a TRUE argument
+  which causes it to load suboverlays.  When linked to a stand-alone
+  main program, it is called with FALSE, and the main program must 
+  already have linked in all the overlaid code.
+Revision History:
+  February 13, 1991 - new
+*)
+PROCEDURE AnalysisControl( overlaid : BOOLEAN );
+  (* Off-line signal analysis top level procedure.  *)
+  (* If not overlaid, don't install suboverlays - caller must be linked *)
+  (* to them in this case. *)
+END PANMain. (* definition module *)
+(* CRC = 64921; 91 02 13 14 05 40 *)

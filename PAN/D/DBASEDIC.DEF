@@ -1,0 +1,296 @@
+DEFINITION MODULE DbaseDictionary;
+(*
+Copyright (c) Delta Software, 1988-1993. All rights reserved.
+System:     Database - Modbase extension.
+Last Edit:  September 25, 1998 12:42PM
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description:
+    Data dictionary defines multiple database files, and links between
+    these files.
+
+Revision History:
+  May 31, 1988 - first draft.
+  June 1, 1988 - add table type and procedures.
+  June 2, 1988 TableRowHasData, FollowLinksToField.
+  June 5, 1988 - change specs to GetFileFromDictionary, UpdateRow...
+  June 7, 1988 - extract modules to DbaseTable. Add header types and
+    procs to access them, from MOD file.
+  June 8-9, 1988 - procs to handle keys, keyed records.
+  June 14-15, 1988 - add index access, and list <--> data
+  June 17-18, 1988 - extract & refer to RecKeySets; extract to DbaseZoom.
+    remove ZoomKey. Add Field/FileHeaderPtr, as debugging trace aid.
+  June 23, 1988 - change type of tableHeading (longer). Add "guarded".
+  June 26, 1988 - GetSubfileField.
+  Sept. 19, 1989 - mbc.  Remove zoomFile field from FieldHeader.
+  October 12, 1989 - mbc.  Add DBFEnviron parameter to OpenDictionary.
+  January 8, 1990 - mbc.  Add authorizeLevel and privacyLevel variables.
+  February 8, 1990 - mbc.  Remove FieldList as exported type; change
+    FileHeader definition to store fields as array elements.
+  February 13, 1990 - mbc.  Restore FieldList as opaque type; move its
+    definition to .MOD, move MaxFields and MaxFiles to .MOD.
+  February 26, 1990 - mbc.  Add SetAuthorizationLevel, GetAuthorizationLevel,
+    SetTreatAsNew to support new authorization level feature.
+  March 6, 1990 - mbc.  guarded removed from field header.
+  March 15, 1990 - mbc.  Add numeric limits to field header, LimitType.
+  March 18, 1990 - add file authorization level. Don't import from PassOptions
+  June 1, 1990 - add keyAuthLevel param to OpenDictionary.
+  September 9-10, 1990 - remove superfluous realOrInteger VAR from LimitType.
+    Make FieldList not opaque, for easier extraction of new mod DbaseDi0.
+    Change proc GetSubfileField to GetSubfileFieldHeadAndData.
+    Extract procs to module DictData:
+      FindFIeldsInDict, DBFDataToList,DBFListToData,
+      GetSubfileFieldHeadAndData, GetDBFP, GetDBFieldNum, GetFieldPosBySeq.
+  February 10, 1991 - mbc.  Add support for subdictionaries.
+  April 7-8, 1991 - add FLD and FIL shorthand qualifiers.
+    Set alignment off for use with DictMail. Remove SubDictionaryType.
+  May 8, 1992 - have ErrorWarn return instead of calling error manager.
+    (change to comment only)
+  November 19, 1992 - shorten LongestFieldLength to 35 from 80. Define
+    LongHeaderLength.
+  November 25-29, 1992 - remove FieldList type and fieldHeaders in FileHeader;
+    add new proc GetFieldHeadBySeq. Remove const MaxFields.
+    Add parent field to FileHeader.
+  November 12, 1993 - PDBX now from DBMisc2 not DBMisc.
+  May 9, 1994 - new FLD.choiceWid.
+  November 17, 1994 - new FLD.choiceHead
+  September 25, 1998 - make FLD.fieldDec decimal, to support temporary value
+    of -1 (for user-controlled decimal point, only used within table entry).
+  *)
+
+FROM DBMisc     IMPORT PDBF;
+FROM DBMisc2    IMPORT PDBX;
+FROM RecKeySets IMPORT RecKeySet;
+FROM GenLists   IMPORT GenList;
+CONST
+  FileNameLength = 8;   (* dictionary subfiles identified w/o path, extens.*)
+  FieldNameLength = 10; (* dbase field name maximum length *)
+  LongNameLength = 30;  (* length of descriptive name for fields in dict *)
+  LongHeaderLength = 50; (* max length for table header string in dict *)
+  LongestFieldLength=35; (* longest field allowed in data file. Note; limited
+                            by width of nested zoom screens *)
+  ChoiceHeadLength = 10; (* max length in choices header for a field *)
+  MaxKeyNum = 6;        (* maximum number of key fields in a file *)
+  HeadLineDelim = "\";  (* e.g. "Count\ of\Monte" would make 3-line heading *)
+
+(*$A-*)
+TYPE
+  DataDictionary;
+
+  MissingAction =
+  (createMissingFiles, skipMissingFiles, askMissingFiles, abortMissingFiles);
+
+  (* long enough so there will always be a trailing null: *)
+  FileNameType =  ARRAY [0..FileNameLength]  OF CHAR;
+  FieldNameType = ARRAY [0..FieldNameLength] OF CHAR;
+  LongHeaderType = ARRAY [0..LongHeaderLength] OF CHAR;
+  LongNameType  = ARRAY [0..LongNameLength]  OF CHAR;
+  AnyFieldType  = ARRAY [0..LongestFieldLength] OF CHAR;
+  ChoiceHeadType = ARRAY [0..ChoiceHeadLength] OF CHAR;
+  LimitType     = RECORD
+                    CASE CARDINAL OF
+                      0 : realLimit : REAL; |
+                      1 : intLimit : LONGINT;
+                    END; (* case *)
+                  END; (* record *)
+
+  FileSeqNum = CARDINAL;     (* identifies files within a dictionary *)
+  FieldSeqNum= CARDINAL;     (* identifies cataloged fields within a file *)
+  AuthorizeLevel = CARDINAL; (* user/dictionary, field, or file auth level *)
+
+  KeyNumRange = [1..MaxKeyNum];
+
+  FieldHeader =
+    (* contents of listOfFields; one for each field in each file: *)
+    RECORD
+      FLD : (* shorthand qualifier for WITH statements. *)
+      RECORD
+        fieldName : FieldNameType; (* dbase field name. *)
+        fieldPos  : CARDINAL;      (* field position in dbf file *)
+        keyNum    : CARDINAL;      (* 1 for primary key, or keys 2-6; else 0 *)
+        width     : CARDINAL;      (* dbase field width *)
+        fieldDec  : INTEGER;       (* number of decimal places *)
+        choiceWid : CARDINAL;      (* width to display in choices screen. *)
+        fieldType : CHAR;          (* dbase field-type char *)
+        required  : BOOLEAN;       (* whether field can be empty  *)
+        privacyLevel : CARDINAL;   (* 0=public, 1=private (don't write out) *)
+        authorizeLevel : AuthorizeLevel; (* level of authorization; default=0*)
+        lowLimit  : LimitType;     (* Lower numeric range value permitted *)
+        highLimit : LimitType;     (* Higher numeric range value permitted *)
+        fieldDesc : LongNameType;  (* wordy description of field. *)
+        tableHeading:LongHeaderType;(* "\"-delimited multi-line col heading *)
+        choiceHead: ChoiceHeadType; (* one-line column heading. *)
+        nHeadLines: CARDINAL;      (* # of lines in tableHeading. *)
+        zoomFileSeq : CARDINAL;    (* position of zoom file in listOfFiles *)
+        nFieldsToZoom : [0..MaxKeyNum];  (* # keys in zoomed file. *)
+        (* pos (in listofFields) of fields in this file which key this zoom. *)
+        (* These fields must match the key fields in the zoom file: *)
+        fieldsToZoom : ARRAY KeyNumRange OF CARDINAL;
+        mySeqNum  : FieldSeqNum;   (* position of this record in listOfFields*)
+      END; (* record  *)
+    END; (* record  *)
+
+
+  FileHeader =
+    (* one for each file in dictionary *)
+    RECORD
+      FIL : (* shorthand qualifier for WITH statements *)
+      RECORD
+        fileName : FileNameType;  (* short form (no path or extension.) *)
+        subFile  : PDBF;          (* pointer to ModBase3 file header *)
+        index    : PDBX;          (* pointer to DBIndex file header. *)
+        nFieldsInFile  : CARDINAL;      (* actual number of fields in the file *)
+          (* dynamically allocated with the proper number of fields *)
+        nKeys    : [0..MaxKeyNum];(* number of keys defined for this file *)
+        (* position in listOfFields of each key field: *)
+        keys : ARRAY KeyNumRange OF CARDINAL;
+        nHeadRows: CARDINAL;      (* for field with tallest table heading. *)
+        parentDict : DataDictionary; (* parent dictionary. *)
+        mySeqNum : FileSeqNum;    (* position of this record in dictionary *)
+        treatAsNew : BOOLEAN;     (* If TRUE, file can be edited as though new *)
+        fileAuthLevel : AuthorizeLevel; (* highest level of any input field *)
+      END; (* record  *)
+    END; (* record  *)
+  FileHeaderPtr  = POINTER TO FileHeader;
+(*$A=*)
+
+PROCEDURE OpenDictionary
+          ( VAR dict         : DataDictionary;
+                filename     : ARRAY OF CHAR;
+                missAction   : MissingAction;
+                keyAuthLevel : AuthorizeLevel;
+                dbfEnviron   : ARRAY OF CHAR;
+                subDict      : ARRAY OF CHAR
+          )                  : BOOLEAN;
+  (* Open the dictionary file, and read its contents into the dict *)
+  (* record, as an array of arrays: one for each data file.  *)
+  (* Open each data file if possible. If not possible, take the action *)
+  (* specified in missAction, in creating the files. *)
+  (* **** FILE CREATION NOT IMPLMENTED YET. *)
+  (* Validate the fields in the data files against the dictionary, *)
+  (* verifying that all dictionary fields exist and are consistent. *)
+  (* Returns FALSE only if ErrorManager.WARN returned after being called. *)
+  (* dbfEnviron is the environment variable containing default path for .DBF
+     Files.   *)
+  (* subDict is a string of characters which says which subdictionaries
+     to load.  *)
+  (* keyAuthLevel is the auth level to which all key fields should be forced;
+     this should be higher than any possible user authorization level, because
+     if a key field is edited by the user, the database indices will be
+     corrupted. *)
+
+PROCEDURE CloseDictionary( VAR dict : DataDictionary);
+  (* Close all dbase subfiles associated with dictionary, and dispose *)
+  (* of all the dictionary's storage. *)
+
+
+PROCEDURE DictDefined( dict : DataDictionary) : BOOLEAN;
+  (* Has this dictionary been defined and opened successfully? *)
+
+
+PROCEDURE NumberOfFiles(  dict : DataDictionary) : CARDINAL;
+  (* How many files are in this dictionary? *)
+
+
+PROCEDURE NumberOfFields( VAR fileHead : FileHeader) : CARDINAL;
+  (* How many fields are listed in the dictionary for this file? *)
+
+
+PROCEDURE GetFileSeqNum
+          (     dict         : DataDictionary;   (* in - search here. *)
+                fname        : ARRAY OF CHAR;    (* in - search for this *)
+            VAR fileSeq      : FileSeqNum        (* out *)
+          )                  : BOOLEAN;          (* out - found? *)
+  (* Given the (short) filename of a subfile, return that file's sequence *)
+  (* number in the dictionary. *)
+
+
+PROCEDURE GetFieldSeqNum
+          ( VAR fileHead     : FileHeader;       (* in - search here. *)
+                fieldName    : ARRAY OF CHAR;    (* in - search for this *)
+            VAR fieldSeq     : FieldSeqNum       (* out *)
+          )                  : BOOLEAN;          (* out - found? *)
+  (* Given a file and a field name, return that field's sequence number *)
+  (* in this file in the dictionary. *)
+
+
+PROCEDURE GetFileHeadBySeq
+          (     dict         : DataDictionary;   (* in - search here. *)
+                fileSeq      : FileSeqNum;       (* in - file seq w/in dic *)
+            VAR fileHead     : FileHeader        (* out *)
+          );
+  (* Given the sequence # of a subfile, return that file's header. *)
+
+
+PROCEDURE GetFieldHeadBySeq
+          ( VAR fileHead     : FileHeader;       (* in - search here. *)
+                fieldSeq     : FieldSeqNum;      (* in - field seq in file *)
+            VAR fieldHead    : FieldHeader       (* out *)
+          );
+  (* Given a file and a field seq num, return that field's header. *)
+
+
+PROCEDURE PutFieldHeadBySeq
+          ( VAR fileHead     : FileHeader;       (* in/^out - put here. *)
+                fieldSeq     : FieldSeqNum;      (* in - field seq in file *)
+            VAR fieldHead    : FieldHeader       (* in *)
+          );
+  (* Given a file and a field seq num and a field header, put it away. *)
+
+
+PROCEDURE GetFileHeader
+          (     dict         : DataDictionary;   (* in - search here. *)
+                fname        : ARRAY OF CHAR;    (* in - search for this *)
+            VAR fileHead     : FileHeader        (* out *)
+          )                  : BOOLEAN;          (* out - found? *)
+  (* Given the (short) filename of a subfile, return that file's header. *)
+
+
+PROCEDURE GetFieldHeader
+          ( VAR fileHead     : FileHeader;       (* in - search here. *)
+                fieldName    : ARRAY OF CHAR;    (* in - search for this *)
+            VAR fieldHead    : FieldHeader       (* out *)
+          )                  : BOOLEAN;          (* out - found? *)
+  (* Given a file and a field name, return that field's header. *)
+
+
+PROCEDURE IsFieldKey
+          ( VAR fileHead     : FileHeader;
+                fieldSeq     : FieldSeqNum
+          )                  : BOOLEAN;
+  (* Is specified field in the specified file a key field in the file? *)
+
+
+PROCEDURE ErrorWarn( text1a, text1b, text2, file, field : ARRAY OF CHAR);
+  (* Error handler processing dictionary file. *)
+  (* Produces warning message of the form: *)
+  (* text1atext1b. text2: data file file, field field. *)
+  (*             --     ------------    --------     - *)
+  (* Where the underlined sections are literals. *)
+  (* Convention: This should be called at the lowest level possible. *)
+
+
+PROCEDURE SetAuthorizationLevel
+          (    dict          : DataDictionary;      (* in - dict to use *)
+               authLevel     : AuthorizeLevel       (* in - level to set *)
+          );
+  (* sets the dictionary authorization level based on the User's level *)
+
+
+PROCEDURE GetAuthorizationLevel
+          (    dict          : DataDictionary;     (* in - dict to use *)
+           VAR authLevel     : AuthorizeLevel      (* out - dict auth. level *)
+          );
+  (* gets the dictionary authorization level *)
+
+
+PROCEDURE SetTreatAsNew
+          (    dict          : DataDictionary;    (* in - dict to use *)
+               fileSeq       : FileSeqNum;        (* in^out - file to change *)
+               newValue      : BOOLEAN            (* in - new value for treatAsNew *)
+          );
+  (* change the value of the "treatAsNew" field in the header for the  *)
+  (* given database file. *)
+END DbaseDictionary. (* definition module *)
+(* CRC = 33195; 98 09 25 12 42 50 *)

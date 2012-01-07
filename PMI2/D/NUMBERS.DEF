@@ -1,0 +1,71 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE Numbers;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+ *)
+
+  FROM NumTypes IMPORT Real8;
+
+  PROCEDURE Between(min, x, max : CARDINAL) : CARDINAL;
+
+  PROCEDURE C( num: LONGINT ): CARDINAL;
+
+  PROCEDURE CardIsBetween(min, x, max: CARDINAL):
+      BOOLEAN;
+
+  PROCEDURE CardSqrt( n: CARDINAL ): CARDINAL;
+
+(***
+  PROCEDURE I( num: LONGINT ): INTEGER;
+***)
+
+  PROCEDURE IntIsBetween(min, x, max: INTEGER):
+      BOOLEAN;
+
+  PROCEDURE IntMax(first, second : INTEGER) : INTEGER;
+
+(***
+  PROCEDURE IntMin(first, second : INTEGER) : INTEGER;
+***)
+
+  PROCEDURE IntToR8( TheInt: INTEGER ): Real8;
+
+  PROCEDURE Lc( num: CARDINAL ): LONGINT;
+
+  PROCEDURE Li( num: INTEGER ): LONGINT;
+
+(***
+  PROCEDURE LowestCommonDenom(n1, n2 : INTEGER) :
+      INTEGER;
+***)
+
+  PROCEDURE LToR8( TheLong: LONGINT ): Real8;
+
+  PROCEDURE Max(first, second : CARDINAL) : CARDINAL;
+
+  PROCEDURE Min(first, second : CARDINAL) : CARDINAL;
+
+(***
+  PROCEDURE Power(x, n : CARDINAL) : CARDINAL;
+***)
+
+(***
+  PROCEDURE R8ToInt( x: Real8 ): INTEGER;
+***)
+
+  PROCEDURE R8ToL( x: Real8 ): LONGINT;
+
+END Numbers.
+(* CRC = 27192; 92 12 03 12 11 02 *)

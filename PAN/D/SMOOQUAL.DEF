@@ -1,0 +1,71 @@
+DEFINITION MODULE SmooQualify;
+(*
+Copyright (c) Delta Software, 1994-1996. All rights reserved.
+System:     PASS PLUS
+Last Edit:  May 7, 1996 5:29 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Defines constant used to construct qualified variables,
+  and procs to parse them.
+
+Revision History:
+  March 24, 1994 - new
+  May 3, 1996 - add procs ParseQualifiedVar, FindQualifiedVar, and
+    GetQualifiedData (all from SmooCommand.MOD, with revisions),
+    and type ExactVariable (from SmooGraphs).
+  May 5-7, 1996 - add "verbose" param to all procs.
+*)
+IMPORT SmooFileDefs, SmooVariables, SmooArrays;
+CONST
+  (* Used to construct qualified variable names, e.g.
+    Varname.Filename
+  *)
+  FileDelim = ".";
+
+TYPE
+  ExactVariable =
+    RECORD
+      variID : SmooVariables.Variable;
+      fileID : SmooFileDefs.FileDef;
+    END;
+
+PROCEDURE ParseQualifiedVar
+          ( VAR token        : ARRAY OF CHAR;          (* in - unchanged *)
+                verbose      : BOOLEAN;                (* in - msg on err? *)
+            VAR fileID       : SmooFileDefs.FileDef;   (* out *)
+            VAR varname      : ARRAY OF CHAR           (* out *)
+          )                  : BOOLEAN;
+  (* Process variable id of the form of "variable.file".
+    Only returns false (with error msg if "verbose") if bad syntax:
+    (missing variable, or invalid file).
+    Doesn't validate the variable name. If no file ID is present,
+    sets fileID to NoFileDef (which will be interpreted to mean
+    "current file" in some cases.)
+  *)
+
+PROCEDURE FindQualifiedVar
+          ( VAR token        : ARRAY OF CHAR;    (* in - unchanged *)
+                verbose      : BOOLEAN;          (* in - msg on err? *)
+            VAR exact        : ExactVariable;    (* out *)
+                required     : BOOLEAN    (* ermsg if non-variable found? *)
+          )                  : BOOLEAN;   (* found an existing var? *)
+  (* Returns true if finds existing variable. Otherwise, false,
+    but only w/error msg if bad syntax or "required", or xxx.fileID
+    where xxx is not a variable.
+  *)
+
+PROCEDURE GetQualifiedData
+          ( VAR token        : ARRAY OF CHAR;         (* in - unchanged *)
+                verbose      : BOOLEAN;               (* in - msg on err? *)
+                defaultFile  : SmooFileDefs.FileDef;  (* in *)
+            VAR dataID       : SmooArrays.DataArray;  (* out *)
+            VAR dataInfo     : SmooArrays.ArrayInfo   (* out *)
+          )                  : BOOLEAN;
+  (* Returns false, with error msg, if not a valid variable or
+    can't retrieve data.
+  *)
+
+END SmooQualify. (* definition module *)
+(* CRC = 15100; 96 05 07 17 29 52 *)

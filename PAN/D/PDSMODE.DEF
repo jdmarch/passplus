@@ -1,0 +1,30 @@
+DEFINITION MODULE PDSMode;
+(*
+System:     Pass
+Last Edit:  December 24, 1992 6:27 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Holds, saves, and restores digsMode, the variable which specifies what
+  mode PassDigs is to be run in.
+
+Revision History:
+  April 4, 1991 - new, pulled from PassOptions; rename digsEntry to digsMode.
+  December 24, 1992 - add SetupForn for foreign file setup.
+*)
+TYPE
+  DigsModeType = (SetupDigi, SetupAnal, SetupForn, SetupGenV);
+
+VAR
+  digsMode : DigsModeType;              (* how digitization entered *) 
+
+PROCEDURE SaveDigsMode;
+  (* Save the value of digsMode to the mailbox. *)  
+
+PROCEDURE RestoreDigsMode;
+  (* Restore the value of digsMode from the mailbox. *)
+
+END PDSMode. (* definition module *)
+
+(* CRC = 56430; 92 12 24 18 27 12 *)

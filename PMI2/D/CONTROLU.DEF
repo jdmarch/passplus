@@ -1,0 +1,64 @@
+DEFINITION MODULE ControlUtils;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+  December 13, 1994 - tidy up
+ *)
+
+IMPORT GenLists;
+IMPORT MsColors;
+IMPORT ScrnTypes;
+
+  PROCEDURE AddMenuItem( VAR TheFrame :
+      ScrnTypes.DisplayFrame; Col, Row : CARDINAL; text
+      : ARRAY OF CHAR; width, MenuKey: CARDINAL;
+      ReturnVal : ARRAY OF CHAR );
+
+  PROCEDURE AddStrField(VAR TheFrame :
+      ScrnTypes.DisplayFrame; Col, Row : CARDINAL; text
+      : ARRAY OF CHAR; width: CARDINAL );
+
+  PROCEDURE ChangeField(VAR TheFrame :
+      ScrnTypes.DisplayFrame; TheStr : ARRAY OF CHAR;
+      FieldName : ARRAY OF CHAR; PreserveLength:
+      BOOLEAN);
+
+
+  PROCEDURE FrameExists( TheScreenFile:
+      ScrnTypes.DisplayFile; FrameName: ARRAY OF CHAR
+      ): BOOLEAN;
+
+  PROCEDURE FrameSeq2( TheFile : ScrnTypes.DisplayFile;
+      CheckFrame: ARRAY OF CHAR; VAR StartFrame : ARRAY
+      OF CHAR );
+
+  PROCEDURE FrameSequence( TheFrame:
+      ScrnTypes.DisplayFrame; VAR StartFrame:
+      ScrnTypes.AFrameName );
+
+  PROCEDURE FrameSeqReturn(TheFrame:
+      ScrnTypes.DisplayFrame; VAR StartFrame:
+      ScrnTypes.AFrameName);
+
+
+  PROCEDURE Input( TheFrame: ScrnTypes.DisplayFrame;
+      VAR FrameName : ScrnTypes.AFrameName);
+
+  PROCEDURE InputConst( TheFrame:
+      ScrnTypes.DisplayFrame; FrameName : ARRAY OF
+      CHAR );
+
+
+  PROCEDURE ReadInput(VAR TheFrame :
+      ScrnTypes.DisplayFrame; VAR TheStr : ARRAY OF
+      CHAR; FieldName : ARRAY OF CHAR);
+
+END ControlUtils.
+(* CRC = 58196; 94 12 13 09 23 00 *)

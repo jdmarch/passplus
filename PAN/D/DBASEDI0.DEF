@@ -1,0 +1,137 @@
+DEFINITION MODULE DbaseDi0;
+(*
+Copyright (c) Delta Software, 1990-1995. All rights reserved.
+System:     General-purpose - Modbase extension.
+Last Edit:  March 4, 1995 4:59 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  This module is subsidiary to DbaseDictionary, and should only
+  be used by it and by DbaseDi1.
+
+  It contains constants and types, and a VAR, for the interface between 
+  those two modules; these constants are not in DbaseDict so that
+  they will not be part of its public interface, and they are
+  not in DbaseDi1 so that it can be overlaid if necessary.
+
+Revision History:
+  September 9, 1990 - extracted from DbaseDict.MOD
+  February 10, 1991 - mbc.  Add param to OpenDictionaryProcType.
+  April 7-8, 1991 - add DIC level in DictionaryHeader record for WITH clarity.
+    New type FileHeadersPtr; set alignment off for use with DictMail.
+  April 8, 1991 - eliminate SubDictionaryType. Add From/ToDictType.
+  November 26, 1992 - add virtual array fieldHeaders to DictionaryHeader,
+    and (first approximation) MaxFields and FieldHeaderArray. This crude
+    implementation wastes about 35 KB of EMS and dictionary size because
+    it gives each file space for the maximum possible number of fields.
+  December 7-8, 1992 - add type FieldHeadArrPtr, procs GetFieldHeadBySeq,
+    GetFieldHeadArrPtr, ReleaseFieldHeadArrPtr, DisposeFields, InitFieldHeads.
+    New opaque type DictFields instead of explicit pointer to fields or
+    virtual array. So we assume less about implementation of field storage.
+  December 11, 1992 - make GetFieldHeadArrPtr be fragile, and add proc
+    PutFieldHeadAdr.
+  March 3-4, 1995 - increase MaxFields to largest possible value given EMS
+    limitations (need large for new many freq band limits).
+    Therefore proc PutFieldHeadArrPtr can no longer take a fragile pointer
+    as its param (change comment here).
+
+*)
+FROM SYSTEM IMPORT SIZE;
+FROM DbaseDictionary IMPORT FileNameLength, FieldNameLength, LongNameLength, 
+  FileHeader, FieldHeader, LimitType, MissingAction, AuthorizeLevel,
+  DataDictionary, FieldSeqNum;
+
+CONST
+  MaxFiles = 20;        (* maximum number of subfiles in a dictionary *)
+  InitValDict = 42173;  (* arbitrary value in header, tests if initialized. *)
+  FileHeaderSize = ((SIZE( FileHeader )+1) DIV 2) * 2;     (* must be even *)
+  FieldHeaderSize= ((SIZE( FieldHeader )+1) DIV 2) * 2;    (* must be even *)
+  MaxFieldArraySize = 16*1024;         (* due to EMS limitations *)
+  MaxFields = MaxFieldArraySize DIV SIZE(FieldHeader);     (* c. 107 *)
+TYPE
+  FieldHeaderArray = ARRAY [1..MaxFields] OF FieldHeader;
+  FieldHeadArrPtr  = POINTER TO FieldHeaderArray;
+  DictFields;
+CONST
+  MaxFieldHeadArraySize = SIZE(FieldHeaderArray);
+
+
+  (*$A-*)
+TYPE
+  FileHeadersPtr = POINTER TO ARRAY [1..MaxFiles] OF FileHeader;
+  DictionaryHeader =
+    RECORD
+      DIC :    (* for shorthand in WITH statements *)
+      RECORD
+        init: CARDINAL;        (* to check if dictionary initialized *)
+        nFiles : CARDINAL;     (* number of files in dictionary *)
+        dictAuthorizationLevel : CARDINAL;         (* User's auth. level *)
+        fileHeaders : FileHeadersPtr;
+          (* dynamically allocated for the correct number of subfiles in *)
+          (* dictionary file.  One fileHeader for each. *)
+        fieldHeaders : DictFields;
+      END; (* record  *)
+    END; (* record  *)
+  DictionaryHeaderPtr = POINTER TO DictionaryHeader;
+  (*$A=*)
+
+TYPE OpenDictionaryProcType = 
+  PROCEDURE ( VAR DictionaryHeaderPtr,
+                  ARRAY OF CHAR,
+                  MissingAction,
+                  AuthorizeLevel,
+                  ARRAY OF CHAR,
+                  ARRAY OF CHAR
+            )   : BOOLEAN;
+  (* Open the dictionary file, and set up the dictionary structures. *)
+  (* See DbaseDict.DEF for fuller description; this just implements *)
+  (* the procedure OpenDictionary, there. *)
+
+VAR
+  OpenDictionaryProcVar : OpenDictionaryProcType;
+
+(* The following 2 procs are simply for type-checked coercions. *)
+PROCEDURE FromDictType( dic : DataDictionary) : DictionaryHeaderPtr;
+
+PROCEDURE ToDictType( ptr : DictionaryHeaderPtr) : DataDictionary;
+
+
+PROCEDURE GetFieldHeadBySeq
+          ( VAR fileHead     : FileHeader;       (* in - search here. *)
+                fieldSeq     : FieldSeqNum;      (* in - field seq in file *)
+            VAR fieldHead    : FieldHeader       (* out *)
+          );
+  (* Given a file and a field seq num, return that field's header. *)
+
+
+PROCEDURE InitFieldHeads( ptr : DictionaryHeaderPtr);
+  (* Must be called once to initialize ptr^.fieldHeaders *)
+
+PROCEDURE GetFieldHeadArrPtr
+          ( VAR fileHead     : FileHeader;       (* in - which file^dict? *)
+            VAR fieldHeadsPtr: FieldHeadArrPtr   (* out *)
+          );
+  (* Slightly lower level access than GetFieldHeadBySeq; for multi-field *)
+  (* access; however may be less efficient for single field access. *)
+  (* The number of array elements pointed to is the number specified in *)
+  (* fileHead. Changes made to this area will be retained between calls. *)
+  (* The pointer is fragile, and no EMS locks are placed; any EMS *)
+  (* activity may make pointer invalid. *)
+  
+
+PROCEDURE PutFieldHeadArrPtr
+          ( VAR fileHead     : FileHeader;       (* in^out - which file^dict? *)
+            VAR fieldHeadsPtr: FieldHeadArrPtr   (* in *)
+          );
+  (* The number of array elements pointed to is the number specified in
+    fileHead. The pointer must not be fragile; if it is in EMS, it must
+    be locked and be the only lock.
+  *)
+
+PROCEDURE DisposeFields( VAR fieldHeaders : DictFields);
+  (* distructor for field header info. *)
+  
+
+END DbaseDi0. (* definition module *)
+(* CRC = 33003; 95 03 04 04 59 22 *)

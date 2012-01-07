@@ -1,0 +1,55 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE ByteFiddler;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+  FROM SYSTEM IMPORT ADDRESS, WORD, BYTE;
+
+  PROCEDURE BitRangeToInt(TheSet : BITSET; LowBit,
+      HighBit : CARDINAL; VAR answer : CARDINAL);
+
+  PROCEDURE BytesToWord(lobyte, hibyte : CARDINAL) :
+      CARDINAL;
+
+  PROCEDURE CardinalToDate(TheInt : CARDINAL; VAR
+      month, day, year : CARDINAL);
+
+  PROCEDURE CardinalToTime(TheCardinal : CARDINAL; VAR
+      hours, minutes, seconds : CARDINAL);
+
+  PROCEDURE DateToCardinal(month, day, year : CARDINAL)
+      : CARDINAL;
+
+  PROCEDURE HighByte( TheCard: CARDINAL ): CHAR;
+
+  PROCEDURE HighCard( TheLong: LONGINT ): CARDINAL;
+
+  PROCEDURE LowByte( TheCard: CARDINAL ): CHAR;
+
+  PROCEDURE LowCard( TheLong: LONGINT ): CARDINAL;
+
+  PROCEDURE PeekChar( TheAdr: ADDRESS ): CHAR;
+
+  PROCEDURE PokeChar( TheChar: CHAR; TheAdr: ADDRESS );
+
+  PROCEDURE swap(VAR TheWord : WORD);
+
+  PROCEDURE Size( VAR AnyObject: ARRAY OF BYTE ):
+      CARDINAL;
+
+  PROCEDURE TimeToCardinal(hours, minutes, seconds :
+      CARDINAL) : CARDINAL;
+
+END ByteFiddler.

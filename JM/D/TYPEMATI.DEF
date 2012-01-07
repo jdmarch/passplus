@@ -1,0 +1,40 @@
+DEFINITION MODULE Typematic;
+(*
+Copyright (c) Delta Software, 2008. All rights reserved.
+System:     General
+Last Edit:  July 29, 2008
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:  Set BIOS Keyboard typematic rate
+
+Revisions:
+ July 29, 2008 - new
+
+*)
+
+TYPE
+  Delay=[0..3]; (* 250, 500, 750, 1000 ms *)
+  Interval=[0..31]; (* interval between keystrokes, overall exponential,
+                     but linear between these points:
+                     0=30 ms, 8=70 ms, 16=140 ms, 24=270 ms, 31=500 ms
+
+    http://www.htl-steyr.ac.at/~morg/pcinfo/hardware/interrupts/inte2aeo.htm
+    00 - 30.0 01 - 26.7 02 - 24.0 03 - 21.8
+    04 - 20.0 05 - 18.5 06 - 17.1 07 - 16.0
+    08 - 15.0 09 - 13.3 0A - 12.0 0B - 10.9
+    0C - 10.0 0D - 9.2 0E - 8.6 0F - 8.0
+    10 - 7.5 11 - 6.7 12 - 6.0 13 - 5.5
+    14 - 5.0 15 - 4.6 16 - 4.3 17 - 4.0
+    18 - 3.7 19 - 3.3 1A - 3.0 1B - 2.7
+    1C - 2.5 1D - 2.3 1E - 2.1 1F - 2.0
+*)
+
+PROCEDURE Set( delay : Delay; interval : Interval);
+  (* Set the initial delay (before repeat starts), and the repeat rate *)
+
+PROCEDURE Reset;
+ (* Set back to default *)
+
+END Typematic.
+(* CRC = 36080;108 07 29 13 42 46 *)

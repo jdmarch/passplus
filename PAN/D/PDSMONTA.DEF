@@ -1,0 +1,77 @@
+DEFINITION MODULE PDSMontage;
+(*
+Copyright (c) Delta Software, 1990-1996. All rights reserved.
+System:     PASS PLUS (PassDigs overlay)
+Last Edit:  September 21, 1998 11:07AM
+Author:     Jonathan March
+Language:   Logitech Modula-2/86
+
+Description:
+  This is an interface module between PDSLinks and ScopMontage.
+  It sets up and verifies/generates the parameters necessary for the
+  montages used in PassDigitization, and is thus part of the interface
+  between PassDigs and PassDigi.
+
+
+Revision History:
+  September 21, 1990 - mbc.  Created.
+  September 24, 1990 - mbc.  SizeMontLabels, SetMontDuration added.
+  September 27, 1990 - mbc.  Add montage name, SetMontName.
+  September 28, 1990 - mbc.  Add ValidateMontChans.
+  October 15, 1990 - mbc.  Add ChannelLabelArrayType.
+  October 16, 1990 - mbc.  Change GenerateMontVars.
+  October 18, 1990 - mbc.  Remove SetMontDuration, SetMontName.
+  October 19, 1990 - mbc.  Remove SetRowFromChan, chanCount from
+    GenerateMontVars.
+  October 20, 1990 - mbc.  Change SizeMontLabel.
+  October 28, 1990 - mbc.  Remove montage count from procedure formal params.
+  November 14, 1992 - eliminate param to proc GenerateMontVars, and its type.
+    Unnecessary, and bad scoping. Remove ValidateMontChans (not used).
+    Remove SizeMontLabels.
+  May 6, 1994 - add global var montLabWidth;
+  November 19, 1994 - eliminate var montDuration (unnecessary).
+    Add param thresholdPercent to proc ValidateAMontChanSpec.
+  May 22, 1996 - in ValidateAMontChanSpec, allow a montage to contain no
+    existing channels (so the montage spec can be used flexibly.)
+	September 21, 1998 - add montInvert param to Validate...
+
+*)
+IMPORT ScopMontage;
+
+VAR
+  montLabelWidth : CARDINAL;           (* chars in left margin (label area) *)
+
+PROCEDURE ValidateAMontChanSpec
+          (    montSeq       : ScopMontage.MontageRange; (* montage # *)
+               montName      : ARRAY OF CHAR;            (* name of montage *)
+               thresholdPercent : CARDINAL;              (* for artifact alarm. *)
+               chanSpec      : ARRAY OF CHAR;            (* chans in montage *)
+					 VAR montInvert    : ARRAY OF CHAR;            (* in - invert signal? *)
+           VAR empty         : BOOLEAN                   (* if has no chans *)
+          ) : BOOLEAN;
+  (* Convert the list of channels with size designators in chanSpec into
+    a list of channels and percentage of the screen in the montage
+    occupied by each channel.  Returns FALSE if the specs are bad.
+    Called once for each montage specification.
+
+    The specifications are saved, then used (for all montages) when
+    proc GenerateMontVars is called later.
+
+    Conventions:
+        Channels are separated by blanks in the list.
+        Each channel may optionally be followed by a B or an S.  The B
+          stands for Big channel;  the S for Small.  A big channel is 1.5
+          times higher than a normal channel (no letter suffix); a small
+          channel is .5 times the height of a normal channel
+
+		For now, montInvert is just T,F or Y,N but may be enhanced in future.
+  *)
+
+
+PROCEDURE GenerateMontVars;
+  (* Procedure to generate the variables for the montages
+    Called once for ALL montages, after validation of each montage.
+  *)
+
+END PDSMontage.
+(* CRC = 40655; 98 09 21 11 08 00 *)

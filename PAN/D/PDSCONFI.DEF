@@ -1,0 +1,26 @@
+DEFINITION MODULE PDSConfig;
+(*
+System:     Pass
+Last Edit:  October 21, 1990 3:18 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Initialize and validate the data in DTConfig.
+  Used in PassDigSetup (PDS).
+  
+
+Revision History:
+  August 30, 1990 - extracted from DTConfig.
+  September 4, 1990 - remove most params of InitDTConfig; now assumes globals
+    were set.
+  October 21, 1990 - remove params from InitDTConfig.
+*)
+
+PROCEDURE InitDTConfig() : BOOLEAN;          (* ok? *)
+  (* Validates those values in DTConfig.COI which have been set from user
+    input, and computes the others.
+  *)
+
+END PDSConfig. (* definition module *)
+(* CRC = 32999; 90 10 21 15 18 36 *)

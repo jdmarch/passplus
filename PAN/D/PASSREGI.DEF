@@ -1,0 +1,27 @@
+DEFINITION MODULE PassRegister;
+(*
+Copyright (c) Delta Software, 1993-1997. All rights reserved.
+System:     PASS PLUS
+Last Edit:  August 13, 1997 2:30 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Reads, validates, and saves PASS version and registration data
+  in screen file. Displays registration/about screen.
+
+Revision History:
+  November 11, 1993 - new.
+  August 13, 1997 - add proc Display.
+*)
+PROCEDURE Init;
+  (* Should be called during startup. Reads version, reads and checks
+    registration, and shows registration screen.
+  *)
+
+PROCEDURE Display;
+  (* Display the registration/version screen *)
+
+END PassRegister. (* definition module *)
+(* CRC = 11807; 97 08 13 14 30 50 *)
+

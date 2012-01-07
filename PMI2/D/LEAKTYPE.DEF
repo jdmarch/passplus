@@ -1,0 +1,42 @@
+(*$A+*)
+DEFINITION MODULE LeakTypes;
+(*
+System:     LeakFinder
+Last Edit:  August 23, 1989 8:14 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Type definitions for Leakfinder Log file records.
+
+Revision History:
+  August 23, 1989 - extracted from DiagStorage.DEF; add IndirectionLevel;
+    rename fields to correspond to PMI's JPI version.
+
+*)
+
+IMPORT SYSTEM;
+
+TYPE
+  RecVar=(Psp,Overlay,Memory);
+  ShortCard=SYSTEM.BYTE;
+  LogType=
+    RECORD
+      CASE v: RecVar OF
+        Memory:
+          Return,
+          LocationOfPtr,
+          LocationOfObj    : SYSTEM.ADDRESS;     (* i.e. contents of ptr *)
+          Size             : CARDINAL;
+          Allocate         : BOOLEAN;
+          IndirectionLevel : ShortCard; |        (* of Return Address *)
+        Psp:
+          PSP,Stack        : CARDINAL;|
+        Overlay:
+          Name             : ARRAY[0..7] OF CHAR;
+          Seg,size         : CARDINAL;
+      END;
+    END;
+
+END LeakTypes. (* definition module *)
+

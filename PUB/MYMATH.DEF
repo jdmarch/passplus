@@ -1,0 +1,31 @@
+DEFINITION MODULE MyMath;
+  (***************************************************************
+   *      Daniel Leduc                     November, 1986        *
+   *      301 W. Union Ave., #9                                  *
+   *      Monticello, AR  71655                                  *
+   *      Converted to Logitech:  January 17, 1987               *
+   * Copyright 1987   by Daniel J. Leduc                         *
+   * This module is released to whomever can make good use of    *
+   * it, though I reserve the right to alter and use it in my    *
+   * commercial and noncommercial projects as I desire.  If      *
+   * you use it please mention in your program and documentation *
+   * from whom you got it, and I'd appreciate a postcard letting *
+   * me know who is using it.                                    *
+   ***************************************************************)
+  EXPORT QUALIFIED ProbT, Round, Stats, TProb;
+  PROCEDURE ProbT(T : REAL; df : CARDINAL) : REAL;
+  (* This function procedure returns the area of the lower
+    tail of a T distribution from -infinity to T when there
+    are df degrees of freedom.                                   *)
+  PROCEDURE Round(x : REAL; decimals : CARDINAL) : REAL;
+  (* This function procedure returns x rounded to decimals decimal
+     places                                                       *)
+  PROCEDURE Stats(VAR Nprime, X, Y, SumX, SumY, VarX, VarY, Cov : REAL);
+  (* This procedure calculates a running covariance, and sums and
+     variances for both X and Y  by a stable one-pass algorithm.     *)
+  PROCEDURE TProb(P : REAL; df : CARDINAL) : REAL;
+  (* This function procedure returns the value of T which represents
+    the probability P to its left and degrees of freedom df. It
+    returns -999.0 if convergence on a value was not achieved.  *)
+  END MyMath.
+

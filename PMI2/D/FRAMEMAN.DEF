@@ -1,0 +1,35 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl2*)
+  End of JPI directives*)
+
+DEFINITION MODULE FrameManager;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+  December 13, 1994 - eliminate VWindows.WindowHandle
+ *)
+
+FROM ScrnTypes IMPORT DisplayFrame;
+
+  PROCEDURE AddWindow();
+
+  PROCEDURE FrameActivated( TheFrame: DisplayFrame );
+
+  PROCEDURE FrameDeactivated( TheFrame: DisplayFrame );
+
+  PROCEDURE FrameIsInForeGround( TheFrame: DisplayFrame );
+
+  PROCEDURE EraseFrame( TheFrame: DisplayFrame );
+
+  PROCEDURE IsFrameObscured( TheFrame: DisplayFrame ) : BOOLEAN;
+
+END FrameManager.
+(* CRC = 08632; 94 12 13 09 16 12 *)

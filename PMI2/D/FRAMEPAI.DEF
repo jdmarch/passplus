@@ -1,0 +1,26 @@
+DEFINITION MODULE FramePainter;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+    December 13, 1994 - eliminate VWindows.AWindowHandle.
+ *)
+
+FROM ScrnTypes IMPORT DisplayFrame;
+
+  PROCEDURE RedrawArea( TheFrame: DisplayFrame; col1,
+      row1, col2, row2: CARDINAL );
+
+  PROCEDURE RedrawField( TheFrame: DisplayFrame;
+      TheField: CARDINAL; Selected: BOOLEAN );
+
+  PROCEDURE ShowDisplayFrame(VAR FrameRec :
+      DisplayFrame; Col1, Row1, ColX, RowX : CARDINAL);
+
+END FramePainter.
+(* CRC = 11418; 94 12 13 08 35 44 *)

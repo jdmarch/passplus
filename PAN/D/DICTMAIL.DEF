@@ -1,0 +1,36 @@
+DEFINITION MODULE DictMail;
+(*
+System:     Repertoire extension
+Last Edit:  April 8, 1991 12:34 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Save and restore data dictionary structures to/from mailbox.
+
+Revision History:
+  April 7-8, 1991 - new
+*)
+IMPORT DbaseDictionary;
+
+PROCEDURE SaveDict
+          ( dict         : DbaseDictionary.DataDictionary;
+            dictName     : ARRAY OF CHAR;        (* no path, no extension *)
+            dbfEnviron   : ARRAY OF CHAR;        (* if defined, holds path *)
+            subDict      : ARRAY OF CHAR
+          );
+  (* Saves the current dictionary to the mailbox; within the mailbox, *)
+  (* this particular dictionary will be uniquely identified by the *)
+  (* subdictionary value (not case-sensitive. *)
+
+PROCEDURE RestoreDict
+          ( VAR dict         : DbaseDictionary.DataDictionary;
+                dictName     : ARRAY OF CHAR;        (* no path, no extension *)
+                dbfEnviron   : ARRAY OF CHAR;
+                subDict      : ARRAY OF CHAR
+          )                  : BOOLEAN;
+  (* Restore the specified subdictionary from the mailbox. *)
+  (* The dbase files will be found in the path specified in dbfEnviron. *)
+
+END DictMail. (* definition module *)
+(* CRC = 17301; 91 04 08 12 34 54 *)

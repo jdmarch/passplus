@@ -1,0 +1,21 @@
+DEFINITION MODULE TimerIO;
+(*
+System:			Development utility
+Last Edit:  April 21, 1988 5:06 PM 
+Author:			Jonathan March
+Language:		Logitech Modula-2/86 Version 2
+
+Description:	Procedures for simple timing of draft procs.
+
+Revision History:
+  April 21, 1988 - add GetTimer, and change WriteTimer to have an argument.
+*)
+  PROCEDURE ResetTimer();
+
+  PROCEDURE GetTimer() : REAL;
+
+  PROCEDURE WriteTimer( seconds : REAL);
+  	(* # seconds to Terminal, as a real number.	*)
+
+END  TimerIO. (* definition module *)
+

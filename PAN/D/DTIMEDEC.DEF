@@ -1,0 +1,25 @@
+DEFINITION MODULE DTimeDecode;
+(*
+System:     Pass
+Last Edit:  March 11, 1991 8:19 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Given a digitized time code signal (BCD or binary), try to decode it.
+  Records the code and the time at which it was finished (this is the
+  time at which it is considered to have occurred.)
+
+Revision History:
+  March 11, 1991 - new.
+*)
+FROM PassTypes IMPORT PSamples;
+
+PROCEDURE Init;
+
+PROCEDURE Analyze( pData : PSamples; nSamples : CARDINAL);
+  (* Analyze a series of samples for the time code channel. *)
+
+END DTimeDecode. (* definition module *)
+
+(* CRC = 03114; 91 03 11 08 19 40 *)

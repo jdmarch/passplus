@@ -1,0 +1,88 @@
+DEFINITION MODULE StringIO;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+  November 14, 1994 - add error codes for critical errors and for dos v3,4.
+  February 15, 1995 - add NoRoomToWrite ErrorMessage.
+ *)
+
+  CONST
+    inp = 0;
+    outp = 1;
+    ErrorOutp = 2;
+    StdAux = 3;
+    StdPrn = 4;
+    BufSize = 255;
+
+  TYPE
+    BufType = ARRAY [0..BufSize-1] OF CHAR;
+    BufferPtr = POINTER TO FileBuff;
+
+    FileBuff =
+      RECORD
+        buf : BufType;
+        prev, next : BufferPtr;
+        ndx, handle, size : CARDINAL;
+        eof : BOOLEAN;
+      END;
+
+  ErrorMessage = (NoError, BadFunction, FileNotFound,
+      PathNotFound, NoHandlesLeft, AccessDenied,
+      BadHandle, MCBsDestroyed, TooLittleMemory,
+      BadMemBlockAddr, BadEnvironment, BadFormat,
+      BadAccessCode, BadData, Err14,
+      InvalidDrive, CurrentDirErase, DifferentDevice,
+      NoMoreFiles, 
+
+      WriteProtect, 
+      UnknownDisk, DriveNotReady, UnknownCommand, CRCError, BadReqStruc,
+      SeekError, UnknownMediaType, SectorNotFound, OutOfPaper, WriteFault,
+      ReadFault, GeneralFailure, ShareViolation, LockViolation, BadDiskChange,
+      FCBUnavailable, ShareBufOverflow, Err37, CantComplete, Err39,
+      Err40,Err41,Err42,Err43,Err44,Err45,Err46,Err47,Err48,Err49,
+      NetworkRQUnsupp, NotListening, DupeNetName, NetNameNotFound, NetBusy,
+      NetDeviceNotExist, NetBIOSLimit, NetAdaptErr, BadNetResp, UnexpectNet,
+      IncompatRemote, PrintQFull, NoSpaceForPrint, PrintDeleted, NetNameDeleted,
+      AccessDenied2, BadNetDeviceType, NetNameLim, NetSessLimit, SharePaused,
+      NetReqNotAccept, RedirectPause, Err73, Err74,
+      Err75, Err76, Err77, Err78, Err79,
+      FileExistsErr, Err81, CantMakeDir, CriticalFail, TooManyRedirect,
+      DupeRedirect, InvalidPW, InvalidParam, NetDataFault, FunctNotOnNet,
+      ComponentNotInstalled,
+
+      (* Note that these final error codes are PMI-defined, not DOS codes: *)
+      EndOfFile, PartialRead, NoRoomToWrite);
+
+  VAR
+    CrLf : ARRAY [0..1] OF CHAR;
+    BufLstBase : BufferPtr;
+
+(***
+  PROCEDURE ReadStr(FileHandle : CARDINAL; VAR TheStr :
+      ARRAY OF CHAR);
+***)
+
+  PROCEDURE WriteStr(FileHandle : CARDINAL; TheStr :
+      ARRAY OF CHAR);
+
+  PROCEDURE WriteEol(FileHandle : CARDINAL; TheStr :
+      ARRAY OF CHAR);
+
+  PROCEDURE MessageType(FunctionResult : CHAR) :
+      ErrorMessage;
+
+  PROCEDURE ErrorMsgToStr( TheMessage: ErrorMessage;
+      VAR TheStr: ARRAY OF CHAR);
+
+  PROCEDURE PrintMessage(functionresult :
+      ErrorMessage);
+
+END StringIO.
+(* CRC = 56979; 95 02 15 12 05 02 *)

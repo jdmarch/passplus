@@ -1,0 +1,58 @@
+DEFINITION MODULE DTimeCode;
+(*
+System:     PASS
+Last Edit:  March 12, 1991 3:39 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Holds specs for Time code decoding. Set in PassDigS, used in PassDigi.
+  Time code may be either generated (new TC), or decoded (existing TC).
+  The specs for these are much the same, however.
+
+Revision History:
+  February 26, 1990 - first draft, in haste
+  August 30, 1990 - put all vars in one record, for ease of saving.
+    Add Save, Restore.
+  September 3, 1990 - add params for generating time code.
+  October 18, 1990 - turn alignment off for data structure storage.
+  March 9-12, 1991 - add DAChanOut, ADChanIn, CurrentTC, CodeWidth, PauseWidth,
+    DmaPerPulse. Change PulseWidth to real secs.
+
+*)
+FROM NumTypes IMPORT Real8;
+(*$A-*)     (* alignment off, so stored data will match *)
+VAR TCI :
+  RECORD
+    Decoding    : BOOLEAN;   (* whether to read and decode time codes. *)
+    Generating  : BOOLEAN;   (* whether to generate new time codes. *)
+                             (*   Note: at present, these can't both be true *)
+    Interval    : CARDINAL;  (* seconds between time codes (start-to-start) *)
+    BCD         : BOOLEAN;   (* whether BCD codes, or binary. *)
+    NumBits     : CARDINAL;  (* # bits in time code (mul of 4 if BCD codes) *)
+    StartTC     : CARDINAL;  (* (expected) starting time code *)
+    PulseWidth  : Real8;     (* approx time (sec) per pulse, & between pulses *)
+                             (* Then adjusted to be exact. *)
+    DmaPerPulse : CARDINAL;  (* # of DMA buffers per pulse width *)
+    ExtraWhen   : CARDINAL;  (* if nonzero, adds extra space every # bits. *)
+    ExtraSpace  : CARDINAL;  (* number of pulsewidths of extra space. *)
+    PauseWidth  : Real8;     (* Calc'd length of inter-code gap (seconds). *)
+
+    NonPulse    : CARDINAL;  (* digital height of inter-pulse space *)
+    ZeroPulse   : CARDINAL;  (* digital height of 0 bit *)
+    OnePulse    : CARDINAL;  (* digital height of 1 bit *)
+
+    DAChanOut   : CARDINAL;  (* which channel is output code on? *)
+    ADChanIn    : CARDINAL;  (* which channel is input code on? *)
+    CurrentTC   : CARDINAL;  (* not part of specs; incremented from StartTC *)
+  END; (* record  *)
+
+
+PROCEDURE Save;
+  (* Save the time code information in the Mailbox. *)
+
+PROCEDURE Restore() : BOOLEAN;
+  (* Restore the time code information from the Mailbox, if possible. *)
+
+END DTimeCode. (* definition module *)
+(* CRC = 07427; 91 03 12 15 39 02 *)

@@ -1,0 +1,30 @@
+DEFINITION MODULE Params;
+(*
+System:     Repertoire extension
+Last Edit:  March 17, 1988 7:22 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Read various parameters from the command line.
+  Each procedure takes pnum, the parameter number starting at
+  1 (after the invocation name) and returns success or failure.
+
+Revision History:
+  March 17, 1988 - first draft.
+*)
+
+PROCEDURE GetCard( n : CARDINAL; VAR result : CARDINAL) : BOOLEAN;
+
+PROCEDURE GetInt( n : CARDINAL; VAR result : INTEGER) : BOOLEAN;
+
+PROCEDURE GetLongInt( n : CARDINAL; VAR result : LONGINT) : BOOLEAN;
+
+PROCEDURE GetString( n : CARDINAL; VAR result : ARRAY OF CHAR) : BOOLEAN;
+
+PROCEDURE GetOldFile( n : CARDINAL; VAR handle : CARDINAL) : BOOLEAN;
+
+PROCEDURE GetNewFile( n : CARDINAL; VAR handle : CARDINAL) : BOOLEAN;
+
+END Params. (* definition module *)
+

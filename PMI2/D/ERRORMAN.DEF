@@ -1,0 +1,43 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE ErrorManager;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+ *)
+
+TYPE
+  AnErrMsgHandler = PROCEDURE( ARRAY OF CHAR );
+  AConfirmProc = PROCEDURE( ARRAY OF CHAR ): BOOLEAN;
+  ATermProc = PROCEDURE();
+
+VAR
+  WARN: AnErrMsgHandler;
+  AbortConfirmed: AConfirmProc;
+
+  PROCEDURE AddTermProc( TheTermProc: ATermProc );
+
+  PROCEDURE CallHalt( TheMessage: ARRAY OF CHAR );
+
+  PROCEDURE DoTermProcs();
+
+(***
+  PROCEDURE RemoveTermProc();
+***)
+
+(***
+  PROCEDURE StraightToDOS( TheMessage: ARRAY OF CHAR );
+***)
+
+END ErrorManager.
+(* CRC = 48414; 92 12 03 11 57 18 *)

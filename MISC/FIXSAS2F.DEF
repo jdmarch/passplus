@@ -1,0 +1,37 @@
+(*
+Title:   FixSAS2f - File I/O module of FixSAS2
+History: 6/2/86, adapted from FixSAS
+Author:  jd march
+System:  PANAL Conversion
+Description:  TEESTING -- NOTE  IMPORT/EXPORTS NOT ALL WORKED OUT YET.
+*)
+
+DEFINITION MODULE FixSAS2f;
+EXPORT QUALIFIED 
+  LineNumber,
+  RecordNumber,
+  MissingOutputValue,
+  ProcessOneField,
+  BeginRecord,
+  EndRecord;
+
+CONST
+  MaxString = 100;                     (* Maximum string length *)
+
+TYPE
+  STRING = ARRAY[0..MaxString] OF CHAR;
+
+VAR
+  LineNumber,                          (* Counts lines in input file *)
+  RecordNumber  : CARDINAL;            (* Counts records in input/output *)
+  MissingOutputValue : STRING;         (* User parameter *)
+
+PROCEDURE ProcessOneField ;
+
+PROCEDURE BeginRecord;
+
+(* Check input EOL, put output EOL; returns TRUE when EOF on input *)
+PROCEDURE EndRecord() : BOOLEAN;
+
+END FixSAS2f.
+

@@ -1,0 +1,57 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE EnvironUtils;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+  January 28, 1995 - jdm - change GetDate and GetTime to return only
+    numeric, not string results. Add GetDateTimeStr which returns
+    a date and time string with an optional weekday.
+ *)
+
+  PROCEDURE GetProgParams(VAR ParamStr : ARRAY OF
+      CHAR);
+
+  PROCEDURE ParsedParam( ParamNum: CARDINAL; VAR
+      Result: ARRAY OF CHAR ): BOOLEAN;
+
+  PROCEDURE GetDosVersion(VAR major, minor : CARDINAL);
+
+  PROCEDURE GetExeName( VAR ExeName: ARRAY OF CHAR );
+
+  PROCEDURE GetPSP() : CARDINAL;
+
+  PROCEDURE ReadEnvironment(name : ARRAY OF CHAR; VAR
+      parameter : ARRAY OF CHAR);
+
+  PROCEDURE GetDate(VAR month, day, year : CARDINAL);
+
+  PROCEDURE GetDateTimeStr( weekday : BOOLEAN; VAR dateTime : ARRAY OF CHAR);
+
+(***
+  PROCEDURE SetDate(month, day, year : CARDINAL):
+      BOOLEAN;
+***)
+
+  PROCEDURE GetTime(VAR hours, minutes, seconds,
+      hundredths : CARDINAL);
+
+(***
+  PROCEDURE SetTime(hours, minutes, seconds, hundredths
+      : CARDINAL);
+***)
+
+  PROCEDURE MemAvail(within: CARDINAL) : CARDINAL;
+
+END EnvironUtils.
+(* CRC = 03695; 95 01 28 07 39 58 *)

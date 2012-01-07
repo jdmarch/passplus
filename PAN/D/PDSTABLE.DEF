@@ -1,0 +1,151 @@
+DEFINITION MODULE PDSTable;
+(*
+Copyright (c) Delta Software, 1989-1993. All rights reserved.
+System:     PASS PLUS
+Last Edit:  November 12, 1993 10:51 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  PASS Digitization Setup Table - this is the interface between Passdigs 
+  and DbaseTable.  Most of the table bookkeeping for keeping track of the
+  various rows (channels) in the table is managed here.  
+
+Revision History:
+  November 9, 1989 - mbc.  Created.
+  December 7, 1989 - mbc.  Add RowChanged.
+  December 8, 1989 - mbc.  Add AnyChangesInTable, VerifyTableRowChanged.
+  January 10, 1990 - mbc.  Add FrameRowForRowID.
+  June 6, 1990 - mbc.  Make VerifyTableRowChanged return BOOLEAN.
+  November 15, 1992 - remove SetTableIDs (gives a false sense of generality).
+  November 12, 1993 - PDBX now from DBMisc2 not DBMisc.
+*)
+FROM ScrnTypes IMPORT DisplayFrame;
+
+FROM DbaseDictionary IMPORT AnyFieldType, DataDictionary, FieldSeqNum, 
+  FileHeader, FieldHeader;
+FROM DbaseTable IMPORT DictionaryTable;
+FROM DBMisc IMPORT PDBF;
+FROM DBMisc2 IMPORT PDBX;
+
+VAR nRowsInTable  : CARDINAL;  (* Number of valid rows in the table *)
+
+(*
+  The following procedures are designed to provide access to table
+  variables by higher-level procedures (i.e. PassDigs).  Row IDs
+  are sequential CARDINAL indices to the table array.
+*)
+
+PROCEDURE RowChanged( rowIDToCheck : CARDINAL ) : BOOLEAN;
+  (* Allow higher-level acces to RowData.changed *)
+  (* returns the changed element of RowData; accessed by row ID *)
+
+PROCEDURE InFile( rowIDToCheck : CARDINAL ) : BOOLEAN;
+  (* Allow higher-level acces to RowData.inFile *)
+  (* returns the inFile element of RowData; accessed by row ID *)
+
+PROCEDURE InTable( rowIDToCheck : CARDINAL ) : BOOLEAN;
+  (* Allow higher-level acces to RowData.inTable *)
+  (* returns the inTable element of RowData; accessed by row ID *)
+
+PROCEDURE FileRec( rowIDToCheck : CARDINAL ) : LONGINT;
+  (* Allow higher-level access to RowData.fileRec *)
+  (* returns the fileRec element of RowData; accessed by row ID *)
+
+PROCEDURE TableFieldReplace
+          (    rowIDtoChange : CARDINAL;         (* in - which row *)
+               fieldSeq      : FieldSeqNum;      (* in - seq. to replace *)
+               string        : ARRAY OF CHAR     (* in - value to replace *)
+          );
+  (* change a string field value in the listReflectsTable list of RowData. *)
+  (* RowData is indexed by row ID; the list is accessed by fieldSeq *)
+
+PROCEDURE TableFieldStr
+          (     rowID        : CARDINAL;         (* in - row for value *)  
+                fieldSeq     : FieldSeqNum;      (* in - seq. num of field *)
+            VAR string       : AnyFieldType      (* out - field value *)
+          );
+  (* allows access by row ID to the string value of a field indicated by *)
+  (* fieldSeq. *)
+
+PROCEDURE SetInFile
+          (     rowID        : CARDINAL;         (* in - row to set in *)
+                inFileVal    : BOOLEAN           (* in - value to set *)
+          );
+  (* change the value of the inFile field of specified row in table array *)
+  (* The table array is indexed by row ID *)
+
+PROCEDURE VerifyTableRowChanged( rowIDToCheck : CARDINAL ) : BOOLEAN;
+  (* Compares, if necessary, the table data list with the file data list *)
+  (* for the given table row to see if the table list, which changed *)
+  (* relative to the frame fields, REALLY changed relative to the file. *)
+  (* Returns TRUE if the table row changed; FALSE otherwise. *)
+  (* Affects "changed" table field *)
+
+PROCEDURE AnyChangesInTable() : BOOLEAN;    
+  (* Returns TRUE if there have been any detectable changes in the table *)
+  (* "changes" is interpreted rigorously: must differ from both frame and *)
+  (* file data for the row to be considered changed. *)
+
+PROCEDURE UpdateDataListsFromTable( table : DictionaryTable );
+  (* for all rows, change data list to reflect current contents of table. *)
+  (* Should only be called if the frame has changed. *)
+
+PROCEDURE ResetTableLists;
+  (* clear the lists which reflect the table and file records. *)
+  (* affects global table array fields *)
+
+PROCEDURE InitTableLists;
+  (* Initialize lists in the table *)
+
+PROCEDURE DisposeTableLists;
+  (* Release storage for lists associated with table rows *)
+
+PROCEDURE FillTableFrame
+          (    table : DictionaryTable;      (* in/out *)
+               frame : DisplayFrame          (* in/out - access to changed *)
+          );
+  (* empty the table frame data and refill it from the data list. *)
+
+PROCEDURE RefreshTable( table : DictionaryTable );
+
+PROCEDURE DeleteAllRowsOfTable( table : DictionaryTable );
+
+PROCEDURE LoadRow
+          (   rowIDtoLoad    : CARDINAL;          (* in - ID to load *)
+              rowFileHead    : FileHeader;        (* in - file w/data *)
+              recno          : LONGINT            (* in - record in file *)
+          );
+  (* Load a row of data from a data file into the table array *)
+  (* Allows row ID numbers to differ from table array indices *)
+
+PROCEDURE ChangeFieldAllRows
+          (   fieldStr   : ARRAY OF CHAR;        (* in - new value *)
+              fieldSeq   : FieldSeqNum;          (* in - position in file *)
+          VAR tableChanged  : BOOLEAN            (* out - change in table? *)
+          );
+  (* Change values of a field for all rows of the table array *)
+
+PROCEDURE DeleteOneRow( rowIDtoDel : CARDINAL );
+
+PROCEDURE FrameRowForRowID ( rowIDtoFind : CARDINAL ) : CARDINAL;
+  (* returns the frame row, numbered from 0, that the rowID is found *)
+  (* in (or would be in - may already have been marked as deleted). *)
+
+PROCEDURE AddEmptyRow
+          (    rowIDtoAdd : CARDINAL;            (* in - where to add row *)
+               nFields    : CARDINAL             (* in - # fields in rec *)
+          );
+  (* add channel to table, as part of current group. *)
+
+PROCEDURE UpdateFileFromList
+          (    rowID         : CARDINAL;         (* in - row to update *)
+               fileHead      : FileHeader;       (* in - file to update *)
+               fileDB        : PDBF;             (* in - modbase ptr *)
+               fileDBX       : PDBX              (* in - index file ptr *)
+          );
+  (* Copies table list for designated row into file structure *)
+  (* Only perform this operation if the row has changed *)
+
+END PDSTable. (* definition module *)
+(* CRC = 47311; 93 11 12 22 51 24 *)

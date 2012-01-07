@@ -1,0 +1,100 @@
+DEFINITION MODULE GraphText;
+(*
+Copyright (c) Delta Software, 1993-1994. All rights reserved.
+System:     Repertoire extension
+Last Edit:  December 17, 1994 6:23 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Permit some Repertoire screen operations when in graphics mode.
+
+Revision History:
+  August 8-11, 1993 - new
+  November 9, 1993 - change comments.
+  December 11, 1994 - export ClearCursor.
+  December 14, 1994 - add SetRestoreRequestProc;
+  December 17, 1994 - add GetCursorColor, GetEmphasisColor. Use new Colors.DEF.
+*)
+FROM ScrnTypes IMPORT DecimalPlaceType;
+IMPORT Colors;
+
+PROCEDURE SetCursorColor( cursColor : Colors.AColor);
+  (* Set the color of the cursor during input routines. *)
+  (* The cursor will be drawn as the xor of this color and the background. *)
+  (* Setting is retained until changed. *)
+
+PROCEDURE GetCursorColor() : Colors.AColor;
+  (* Return the color of the input cursor. *)
+
+PROCEDURE ClearCursor;
+  (* If the screen area containing the cursor is going to be changed
+    by some other part of the program, you must clear the cursor first.
+  *)
+
+PROCEDURE SetPixelOffset( x, y : CARDINAL);
+  (* Permits graphics text to be displayed not only on full character *)
+  (* boundaries. For example, to display text dropped one pixel, call *)
+  (* with x = 0, y = 1.  Setting is retained until changed. *)
+
+PROCEDURE SetGraphicText;
+  (* Set Repertoire to write text to graphics screen until RestoreTextText. *)
+
+PROCEDURE RestoreTextText;
+  (* Restore Repertoire's default text writing procs. *)
+
+PROCEDURE ReadNumeric
+          ( VAR TheStr       : ARRAY OF CHAR;   (* in/out - field contents *)
+                col1         : CARDINAL;        (* in - text column, 1+ *)
+                row1         : CARDINAL;        (* in - text row, 1+ *)
+                FieldWidth   : CARDINAL;        (* in - # chars. in field *)
+                DecimalPlaces: DecimalPlaceType (* in - # digits after . *)
+          )                  : BOOLEAN;          (* out - normal entry *)
+  (* Display a numeric string, and allow it to be edited. *)
+  (* Requires that SetGraphicText already have been called. *)
+  (* Returns false if escape pressed (so no change in TheStr). *)
+  (* Col1 and row1 will be adjusted by the number of pixels specified *)
+  (* in last call to SetPixelOffset. *)
+
+PROCEDURE ReadString
+          ( VAR TheStr       : ARRAY OF CHAR;   (* in/out - field contents *)
+                col1         : CARDINAL;        (* in - text column, 1+ *)
+                row1         : CARDINAL;        (* in - text row, 1+ *)
+                FieldWidth   : CARDINAL         (* in - # chars. in field *)
+          )                  : BOOLEAN;          (* out - normal entry *)
+  (* Display a string, and allow it to be edited. *)
+  (* Requires that SetGraphicText already have been called. *)
+  (* Returns false if escape pressed (so no change in TheStr). *)
+  (* Col1 and row1 will be adjusted by the number of pixels specified *)
+  (* in last call to SetPixelOffset. *)
+
+PROCEDURE SetEmphasisColor( color : Colors.AColor);
+  (* say what color should be used for emphasized chars when calling
+     WriteStringWithEmphasis. *)
+
+PROCEDURE GetEmphasisColor() : Colors.AColor;
+  (* Return the value of the emphasis color *)
+
+PROCEDURE WriteStringWithEmphasis
+          ( TheStr           : ARRAY OF CHAR;   (* in - string to write *)
+            col1             : CARDINAL;        (* in - text column, 1+ *)
+            row1             : CARDINAL         (* in - text row, 1+ *)
+          );
+  (* The first character in the string is noted and then removed from string.
+    Every subsequent time this char occurs in the string, it is removed and
+    the following character is written in the color specified by last call
+    to SetEmphasisColor.
+  *)
+
+PROCEDURE YesOrNo( prompt : ARRAY OF CHAR; col1, row1 : CARDINAL) : BOOLEAN;
+  (* Ask prompt, followed by "? (Respond Y or N)". Return answer. *)
+
+
+PROCEDURE SetRestoreRequestProc( restoreProc : PROC);
+  (* Allows user to specify a proc that will be called when Repertoire
+    wants to do restore screen but can't for some reason.
+    This proc should take action so screen is redrawn when appropriate.
+  *)
+
+END GraphText. (* definition module *)
+(* CRC = 18847; 94 12 17 18 23 04 *)

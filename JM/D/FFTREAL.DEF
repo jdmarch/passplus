@@ -1,0 +1,53 @@
+DEFINITION MODULE FFTReal;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  March 13, 1995 7:57 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  FFT
+
+Revision History:
+  March 12-13, 1995 - new.
+*)
+PROCEDURE FFT
+          ( VAR data         : ARRAY OF REAL;    (* reals in, cmplx pairs out *)
+                nn           : CARDINAL;         (* number real points *)
+                inversion    : BOOLEAN           (* TRUE -> IFFT * nn/2 *)
+          );
+  (* Real FFT. nn MUST be a power of 2. 
+    Complex output is in pairs: real0, imag0, real1, imag1, ...
+    The 1 + nn/2 frequency bands of output are centered at f=
+      0                       (DC component)
+      fsamp/nn
+      fsamp/nn * 2
+      fsamp/nn * 3
+      ...
+      fsamp/nn  * (nn/2-2)
+      fsamp/nn  * (nn/2-1)
+      fsamp/nn  * (nn/2)      (Nyquist freq component)
+
+    The first and last freq components are real; in order to squeeze them
+    both into the original array, the final (Nyquist freq) value is put into
+    the imaginary part (which is zero) of the first (0 freq) value.
+
+    Likewise, when doing an inverse, this procedure assumes that the input
+    values have been squeezed in this way.
+  *)
+
+PROCEDURE PSD
+          ( VAR data         : ARRAY OF REAL;    (* reals in, power out *)
+                nn           : CARDINAL          (* number real points *)
+          );
+  (* Input: nn real numbers. nn must be a power of 2.
+     Output: power in each of nn/2+1 freq bands (see proc FFT).
+      (the final nn/2-1 numbers in the output array are undefined.)
+     These power values must be normalized appropriately:
+       Multiply each by 2/nn for their sum to equal total input power.
+       Multiply by 2/(nn*fsamp) for their sum to equal time-integral power.
+
+  *)
+END FFTReal.
+(* CRC = 03121; 95 03 13 07 57 24 *)

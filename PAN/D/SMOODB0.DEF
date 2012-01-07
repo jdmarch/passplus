@@ -1,0 +1,72 @@
+DEFINITION MODULE SmooDb0;
+(*
+Copyright (c) Delta Software, 1987-1997. All rights reserved.
+System:     Smooth
+Last Edit:  August 29, 1997 5:34 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Serves as an interface to the overlay that contains
+  SmooDbase3, whose interface is almost identical to this.
+
+Revision History:
+  March 11, 1990 - new; initially copied from SmooDbase3.
+  November 27, 1990 - mbc.  Renamed to SmooDb0 from SmooDbo1.
+  February 1, 1995 - add (mustComplete) param to DbaseReadProcType.
+  March 21-25, 1996 - pass filename instead of fileInfo to DbaseOpen.
+    Qualify imports. Change Real8 to REAL. Add writeable param to DbaseRead.
+    Add DbaseWrite, NProcVars=4.
+  August 29, 1997 - remove fileInterval param from DbaseRead: poor
+    structure.
+*)
+IMPORT PassTypes;
+IMPORT SmooFileDefs, SmooArrays;
+
+TYPE
+  Dbase3Pointer;             (* opaque *)
+
+CONST
+  NProcVars = 4;
+
+TYPE  DbaseOpenProcType = PROCEDURE
+          ( VAR  PassTypes.LongFileName,         (* in/out *)
+                 BOOLEAN,                        (* in *)
+            VAR  Dbase3Pointer                   (* out *)
+          )    : BOOLEAN;                        (* out - success/failure *)
+
+VAR  DbaseOpen : DbaseOpenProcType;
+  (* Open the dBase3 file specified in fileInfo; fill in the identifier *)
+  (* information from the first record, into fileInfo. *)
+
+TYPE  DbaseReadProcType = PROCEDURE
+          (      Dbase3Pointer,        (* in *)
+                 CARDINAL,             (* in *)
+                 SmooFileDefs.FileDef, (* in *)
+                 BOOLEAN               (* in *)
+          )    : BOOLEAN;              (* out - success/failure *)
+
+VAR  DbaseRead : DbaseReadProcType;
+  (* Read the data for a specified number of records, into data array. *)
+
+TYPE DbaseWriteProcType = PROCEDURE
+          (     Dbase3Pointer,              (* in^out *)
+                CARDINAL,                   (* in *)
+                SmooFileDefs.FileDef,       (* in *)
+                SmooArrays.SaveStatusEnum,  (* in *)
+                SmooArrays.SaveStatusEnum   (* in *)
+          )                  : BOOLEAN;                    (* out *)
+
+VAR  DbaseWrite : DbaseWriteProcType;
+  (* Write changed or unsaved data for a specified number of records *)
+
+TYPE DbaseCloseProcType = PROCEDURE
+          (      Dbase3Pointer      (* in *)
+          )    : BOOLEAN;           (* out - success/failure *)
+
+VAR DbaseClose : DbaseCloseProcType;
+  (* Closes the file associated with dbPtr. *)
+
+END SmooDb0. (* definition module *)
+(* CRC = 62841; 97 08 29 05 34 44 *)
+

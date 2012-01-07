@@ -1,0 +1,61 @@
+DEFINITION MODULE DMA;
+(*
+System:     General library - low level
+Last Edit:  May 6, 1988 10:22 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Control AT DMA access - 16-bit transfer to/from DMA channels 5,6, or 7.
+
+Revision History:
+  April 20, 1988 - first draft (extracted from dt.mod)
+  April 29, 1988 - change nWords to wordHi (nWords-1).
+  May 6, 1988 - add allocAddr, so that odd addresses can be handled.. grrr.
+*)
+
+FROM SYSTEM IMPORT ADDRESS;
+
+TYPE
+  BufferHeader =
+    RECORD
+      (* The size and address of the buffer can be used by the client pgm: *)
+      wordHi : CARDINAL;     (*  size of buffer in words, minus 1 *)
+      addr   : ADDRESS;      (*  address of buffer  *)
+      allocAddr : ADDRESS;   (*  address of allocation. *)
+      (* The page and offset are normally for use only by this module: *)
+      page   : [0..255];     (*  2 * page #  *)
+      offset : CARDINAL;     (*  buffer start relative to page start  *)
+    END; (* record  *)
+
+  Channel = [5..7];
+  
+
+PROCEDURE InitBuffer
+          ( VAR header       : BufferHeader;     (* out *)
+                wordSize     : CARDINAL          (* in *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+  (* This must be called to allocate buffer storage and set up the header, *)
+  (* before other operations can be performed. *)
+
+PROCEDURE DiscardBuffer
+          ( VAR header       : BufferHeader);    (* in/out *)
+  (* deallocates the buffer storage *)
+
+(* Associate the predefined buffer with the specified channel, so that DMA *)
+(* writes to (reads from) memory on this channel will go to this buffer. *)
+(* autoInit is TRUE if DMA should cycle back to the start of the buffer. *)
+(* when it reaches the end: *)
+
+PROCEDURE PrepareWrite
+          ( VAR header       : BufferHeader;     (* in *)
+                channel      : Channel;          (* in - which channel *)
+                autoInit     : BOOLEAN);         (* in - use autoinit mode? *)
+
+PROCEDURE PrepareRead
+          ( VAR header       : BufferHeader;     (* in *)
+                channel      : Channel;          (* in - which channel *)
+                autoInit     : BOOLEAN);         (* in - use autoinit mode? *)
+
+END DMA. (* definition module *)
+

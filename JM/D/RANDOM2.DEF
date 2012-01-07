@@ -1,0 +1,21 @@
+DEFINITION MODULE Random2;
+(*
+System:     General library
+Last Edit:  October 30, 1987 1:42 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Additional random number generators
+Revision History:
+  October 30, 1987 - first draft
+*)
+EXPORT QUALIFIED RandomNormal;
+  
+PROCEDURE RandomNormal() : REAL;
+  (* Returns a normally distributed deviate with zero mean and variance 1. *)
+  (* See "Numerical Recipes", Press et al, 1986, Chapter 7.3. *)
+
+END  Random2. (* definition module *)
+
+

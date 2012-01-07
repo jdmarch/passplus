@@ -1,0 +1,286 @@
+DEFINITION MODULE DigScope;
+(*
+Copyright (c) Delta Software, 1990-2000. All rights reserved.
+System:     PASS Digitization
+Last Edit:  April 3, 2000 8:23PM
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description:
+  DigScope allows plotting of multi-channel raw digitized signals.  The
+  display consists of a series of horizontal, labeled channel graphs.  The
+  subsets of possible graphs that appear together on the screen at one time
+  are called montages.  In general, calling procedures must supply the
+  montage descriptions and the raw channel data.  These procedures are
+  meant to be used with either real-time or stored data.
+
+  Some Definitions:
+    Montage: See above.
+    Panel: The area within a montage which is occupied by one channel.
+    Chunk: The amount of data (measured in time) which is displayed on
+           the screen in one procedure call (from one input buffer).
+    Blank Section: The blank area which separates "old" data from new on
+                   the screen.  Does not appear until after screen is full.
+
+Revision History:
+  August 7, 1990 - mbc.  Created.
+  August 28, 1990 - mbc.  Added more comments.
+  September 19, 1990 - mbc.  Add OscClearScreen.
+  September 29, 1990 - mbc.  Eliminate montage index return value in
+    OscMontageInit, add OscAllocMont;
+  September 30, 1990 - mbc.  Change def of OscAllocMont.
+  October 28, 1990 - mbc. Change proc. parameters.  Add SetMontHorizLabel,
+    PutCursor.  OscMontageInit now uses mont seq number, not ptr.
+  October 29, 1990 - mbc.  Change param to OscVerticalScale.
+  November 1, 1990 - mbc.  Remove parameter to OscAllocMont.  Add OscTextMode.
+    Comments to provide general guidelines as to calling sequences.
+  November 12, 1990 - mbc.  Add OscSetHorizWidth.  Remove OscMontageInit.
+    Change OscAllocMont into OscAllocInitMont.  Add OscGetMaxScreenWidth.
+    Add OscVertScaleReset.  Add OscSetCurMont.
+  November 13, 1990 - jdm. add ResetVertAllMontages; change comments.
+  November 17, 1990 - mbc.  Relocate OscAllocInitMont to DigScop1.
+  November 25, 1990 - mbc.  Add OscAllocInitMont; this version actually just
+    calls a proc. var which gets set to actual proc in DigScop1.
+  June 8, 1991 - add procs NextChunkNumber, DrawVerticalBar, DrawOptionalLabel.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+  April 9, 1993 - remove proc VertScale from .DEF.
+    Eliminate unused bool return vals from OscSetCurMont, OscVerticalScale,
+    PutCursor.
+  April 11, 1993 - use new ScopMontage.MontChanRange instead of PassTypes.
+  April 12-13, 1993 - add OscClearCurrentChan, and add param allChans to
+    OscDisplayChunk. Make OscVerticalScale and DrawBaseline apply to
+    current channel only. Add procs ClearChunksAhead, TurnOffActiveChan,
+    LastChanInMontage, DigChanNum, ChanIsClearable.
+  April 15-18, 1993 - add ToggleTruncation, ToggleHiFilter, AdjustBaseline.
+    Change DrawBaseline to ToggleGrid. New proc ResetMontage, ChangeGain,
+    replacing OscVertScaleReset.
+    Add ReportCurrentMontage, ReportCurrentChannel, ReportMaxScreenWidth,
+    ReportCurrentWidth, ReportLastChan.
+  April 18, 1993 - add const NoChannel. Change ReportCurrentChannel to use it.
+    Add proc CycleGridColors.
+  April 21, 1993 - add proc ResumeGraphics.
+  July 23, 1993 - new procs SpecifyPanelBorders, PixelsPerTextRows.
+  July 24, 1993 - new proc DrawExtraLine.
+  August 8-11, 1993 - new procs SetPromptLineNum, ReadCardinal, ReadReal,
+    ReadString, WritePromptWithEmphasis, YesOrNo.
+  October 11, 1993 - new proc PromptMessage.
+  November 12, 1993 - Extract graphic text routines to new module DTMonText.
+  December 4, 1993 - new proc SpecifyGrossGrid.
+  October 12, 1994 - new proc NotifyNewSubjSeq.
+  November 19, 1994 - new procs ToggleAlarm, ToggleNoise, NotifyAlarmSleep.
+  November 21, 1994 - new proc TurnNoiseOff.
+  November 24-26, 1994 - Remove obsolete proc ResumeGraphics. In proc
+    OscTextMode, change comments (Because we don't switch between modes any
+    more.) New proc ReportNumChunksInBlankTime.
+  November 30, 1994 - eliminate OscRundown.
+  December 31, 1994 - OscDisplayChunk now specifies range of channels
+    to display (was either all, or current only).
+  3/9/97 - add promptLine param to proc SpecifyPanelBorders.
+  August 6, 1997 - add truncateOn param to proc ToggleTruncation,
+    filterOn param to proc ToggleHiFilter.
+  May 2, 1999 - modify OscDisplayChunk to say whether the first point on
+   each page is within the panel limits (for detection of display overlaps,
+   see PDDMain bug fix).
+  March 18-April 3, 2000, - Remove proc ToggleHiFilter. Add procs
+    TurnsFiltersOnOrOff, SetFilterLimitLo/Hi, and ReportFilterLimits.
+    Change comment for ToggleTruncation.
+*)
+IMPORT SYSTEM;
+IMPORT PassTypes, ScopMontage;
+
+CONST
+  (**** The following is MaxChansInMont if montage channel numbers start *)
+  (***  at 0, and is otherwise MinMontChan-1.   *)
+  NoChannel = (ScopMontage.MaxChansInMont + ScopMontage.MinMontChan) MOD
+              (ScopMontage.MaxChansInMont + 1);
+
+PROCEDURE SpecifyPanelBorders( top, bottom : CARDINAL; promptLine : INTEGER);
+  (* Specify the size, in pixels, of top and bottom border, in which labels, *)
+  (* menus, buttons, etc, can be placed (and the data panels cannot). *)
+  (* promptLine is 1 for top line, -1 for bottom line, etc. *)
+  (* Must be called first, before OscAllocInitMont. *)
+
+PROCEDURE SpecifyGrossGrid( grossGridSec : CARDINAL);
+  (* Specify number of seconds between gross (>1 sec) vertical gridlines.
+     Must be called during initialization; can be recalled at will, but
+     screen should be redrawn after this call.
+  *)
+
+PROCEDURE OscAllocInitMont( whichMont : ScopMontage.MontageRange ) : BOOLEAN;
+  (* Allocate the storage required by the montage specified *)
+  (* Returns FALSE if insufficient memory to allocate the montage. *)
+  (* MUST be called second (after SpecifyPanelBorders). *)
+
+PROCEDURE OscSetCurMont( whichMontage : ScopMontage.MontageRange );
+  (* set the current montage.  All subsequent calls affect this montage. *)
+  (* MUST be called right after OscAllocInitMont *)
+
+PROCEDURE OscDrawAndLabelAxes;
+  (* Switch to graphics mode if necessary. *)
+  (* Erase screen, draw labels and axes for channels in current montage *)
+  (* call AFTER OscMontageInit, OscSetCurMont and BEFORE OscDisplayChunk. *)
+  (* WARNING: display will be turned off on return. Call DisplayOn soon, *)
+  (* e.g. by calling OscDisplayChunk. *)
+
+PROCEDURE OscTextMode;
+  (* Change to text mode and clear the screen (if in graphics mode).
+    Only done at end of run, since DigScope is now used only in all-
+    graphic programs.
+  *)
+
+PROCEDURE DrawOptionalLabel( string : ARRAY OF CHAR);
+  (* in addition to the automatic labels, user can cause this to fit in. *)
+  (* Will not be redrawn with other labels; user must maintain this. *)
+
+PROCEDURE SetMontHorizLabel( label : ARRAY OF CHAR );
+  (* sets the horizontal label for the montage to the passed label *)
+  (* suggest calling after OscDrawAndLabelAxes; order not critical *)
+
+PROCEDURE OscSetHorizWidth( newPanelWidthSecs : CARDINAL );
+  (* Change the panel width specification before drawing a new screen. *)
+  (* Does not itself cause any change to screen; DrawAndLabelAxes must *)
+  (* be called afterwards, before any more data is displayed. *)
+
+PROCEDURE OscHorizScale( newPanelWidthSecs : CARDINAL );
+  (* Adjust the time axis to the indicated width.  The size of the blank *)
+  (* vertical section, if any, will also change.  Applies to all channels in *)
+  (* the current montage and all future montages. *)
+  (* Zero value for newPanelWidthSecs means return to original value. *)
+  (* Should only be called when there are no data points on the screen yet: *)
+  (* after DrawAndLabelAxes or ClearScreen. *)
+  (* Causes horizontal labels to be redrawn, no other direct screen effect. *)
+
+PROCEDURE ChangeGain( how : INTEGER);
+  (* For current panel only, increase (if > 0) or decrease (if < 0) or *)
+  (* reset to original (if = 0) the gain. *)
+
+PROCEDURE NextChunkNumber( nextChunkNum : PassTypes.ChunkNumber);
+  (* Usually called before starting or restarting a screenful of info. *)
+  (* Identifies the starting point of that screen, for use in labelling. *)
+  (* If the screen was strictly in sequence, should not be necessary. *)
+
+PROCEDURE ClearChunksAhead;
+  (* Clears out a section of the screen ahead of new data in order to *)
+  (* separate the old from the new. *)
+  (* Is designed to be called just before OscDisplayChunk(..,TRUE). *)
+
+PROCEDURE OscDisplayChunk
+          ( bufPtr           : SYSTEM.ADDRESS;
+            firstChan,
+            lastChan         : ScopMontage.MontChanRange; (* disp which chans? *)
+            VAR outOfBounds  : BOOLEAN
+          );
+  (* Displays a section of data in the current montage.
+    Any channels not in the montage are ignored.
+    Call repeatedly AFTER OscDrawAndLabelAxes.
+    If only redrawing some channels, first call OscClearCurrentChan.
+    Sets outOfBounds if first point on page displays in another chan's panel.
+  *)
+
+PROCEDURE DrawVerticalBar;
+  (* draw a vertical line between the prvevious and the next chunk of data. *)
+
+PROCEDURE ResetCurrentChan;
+  (* Reset current panel, but not width. Redraws panel labels and axes. *)
+  (* Leaves the channel active. *)
+
+PROCEDURE ResetMontage( allMontages : BOOLEAN);
+  (* Reset current/all montages to original settings. Doesn't redraw anything*)
+
+PROCEDURE OscClearScreen;
+  (* Clears the current montage screen of all displayed data. *)
+  (* Does not affect screen variables, labeling, or scaling. *)
+  (* call AFTER OscDrawAndLabelAxes; can be used before switching montages *)
+
+PROCEDURE ChanIsClearable(tolerance : CARDINAL) : BOOLEAN;
+  (* Returns FALSE when there appears to be overlap between this and an *)
+  (* adjacent channel's data, so that it is likely that OscClearCurrent *)
+  (* channel would not be completely successful. This is done by scanning *)
+  (* a horizontal line of pixels between adjacent channels, looking for *)
+  (* non-blank pixels. *)
+  (* tolerance is the largest number of non-blank pixels whose presence on *)
+  (* pixel row should be ignored. *)
+
+PROCEDURE OscClearCurrentChan;
+  (* Clear the panel containing the cursor, in the current montage. *)
+  (* Only for use when the entire screen has already been drawn, and one *)
+  (* channel is now about to be redrawn by OscDisplayChunk. *)
+
+PROCEDURE TurnOffActiveChan;
+  (* turn off any active cursor in current montage. *)
+
+PROCEDURE PutCursor( montChan : ScopMontage.MontChanRange);
+  (* turn on the active panel cursor on the given channel. *)
+  (* This defines the "current channel number" for the current montage. *)
+  (* montChan is the actual channel number. *)
+  (* call AFTER OscDrawAndLabelAxes. *)
+
+PROCEDURE ToggleGrid;
+  (* For the current panel in the current montage, toggle/rotate *)
+  (* grid request. (Does not draw anything.) *)
+
+PROCEDURE CycleGridColors( inc : INTEGER);
+  (* advance (forward or backward) through the cycle of possible grid colors. *)
+
+PROCEDURE ToggleTruncation( truncateOn : BOOLEAN);
+  (* for active channel if any, else for montage *)
+
+PROCEDURE TurnsFiltersOnOrOff( loFilterOn, hiFilterOn : BOOLEAN);
+  (* for active channel if any, else for montage. *)
+
+PROCEDURE SetFilterLimitLo( cut : REAL ) : BOOLEAN;
+  (* changes the low filter cutoff value for the active channel or all channels. *)
+
+PROCEDURE SetFilterLimitHi( cut : REAL ) : BOOLEAN;
+  (* changes the hi filter cutoff value for the active channel or all channels. *)
+
+PROCEDURE AdjustBaseline( where : INTEGER);
+  (* For active channel. If where < 0, moves signal down. If > 0, moves *)
+  (* signal up. If =0, resets baseline to default. *)
+
+(* The following procs report info about the current state of Digscope. *)
+
+PROCEDURE ReportCurrentMontage() : ScopMontage.MontageRange;
+
+PROCEDURE ReportCurrentChannel() : ScopMontage.MontChanCount;
+  (* returns NoChannel if no active channel set. *)
+
+PROCEDURE ReportMaxScreenWidth() : CARDINAL;
+  (* Returns the maximum screen width allowed in seconds. *)
+  (* Call after all montages have been initialized. *)
+
+PROCEDURE ReportCurrentWidth() : CARDINAL;
+  (* return current width of screens/panels in seconds. *)
+
+PROCEDURE ReportNumChunksInBlankTime() : CARDINAL;
+  (* return number of chunks (rounded up) in the pre-display blank interval. *)
+
+PROCEDURE ReportLastChan() : ScopMontage.MontChanCount;
+  (* return number of last panel/channel in current montage *)
+
+PROCEDURE ReportFilterLimits( VAR loFilterCut, hiFilterCut : REAL );
+  (* return the filter cutoff values for the active channel. *)
+
+PROCEDURE DigChanNum( montChan : ScopMontage.MontChanRange
+                    ) : PassTypes.ChannelRange;
+  (* Return the dig chan number of specified channel in current montage. *)
+
+PROCEDURE NotifyNewSubjSeq( subjSeqNum : CARDINAL);
+  (* Client should call this when the current (active) subject sequence
+     number changes. If subjSeqNum is 0, then there is no active ssn.
+  *)
+
+PROCEDURE ToggleAlarm;
+  (* Toggle alarm on/off, for current channel if any, else overall. *)
+
+PROCEDURE ToggleNoise;
+  (* Toggle noise for alarm on/off. *)
+
+PROCEDURE NotifyAlarmSleep;
+  (* Client calls this when alarm noise is put on sleep (silent pause). *)
+
+PROCEDURE TurnNoiseOff;
+  (* Turn noise physically off, though it may be restarted right away. *)
+
+END DigScope. (* definition module *)
+(* CRC = 04797;100 04 03 20 24 54 *)

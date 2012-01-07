@@ -1,0 +1,18 @@
+DEFINITION MODULE TestBeep;
+(*
+System:     
+Last Edit:  November 30, 1992 8:53 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  For debugging
+
+Revision History:
+  November 30, 1992 - new
+*)
+PROCEDURE Beeps( n : CARDINAL);
+
+END TestBeep. (* definition module *)
+
+(* CRC = 08424; 92 11 30 08 53 42 *)

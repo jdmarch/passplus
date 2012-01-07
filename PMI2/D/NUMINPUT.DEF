@@ -1,0 +1,53 @@
+DEFINITION MODULE NumInput;
+(*
+System:     PASS
+Last Edit:  December 13, 1994 9:23 AM 
+Author:     Mike Carter
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Enter or edit a numeric field.
+  Replacement for PMI StrInput.ReadNumeric.  Note that parameters are
+  slightly different:
+    1.  PMI FloatingPoint and InDecimals parameters have been removed.
+    They simply have no meaning the way real number input is now handled.
+    2.  minusOK has been added - see below.
+    3.  The meaning of DecimalPlaces has been changed - see below.
+
+  Notes on parameters:
+    * A new field was added in ScrnTypes.InputFieldRecord called 
+      "decimalPlace", with corresponding type DecimalPlaceType.  This was
+      designed to be passed to this routine: a -1 value indicates user-
+      specified decimal points (or none); a 0 means no digits after the
+      decimal point, a 1 one digit, etc.
+    * The value of minusOK determines whether negative numbers are allowed;
+      this can be set from rMin, iMin within UserOps.  Must be FALSE for
+      strings that are later to be interpreted as CARDINAL.
+
+Revision History:
+  Created March 14, 1990 - mbc.
+  March 16, 1990 - mbc.  Removed numberType parameter since Real vrs. Integer
+    is now determined by decimalPlace.
+  June 18, 1990 - mbc.  Comments.
+  December 13, 1994 - eliminate VWindows.AWindowHandle.
+*)
+IMPORT KbdInput;
+FROM ScrnTypes IMPORT DecimalPlaceType;
+
+PROCEDURE ReadNumericField
+          ( VAR TheStr       : ARRAY OF CHAR;   (* in/out - field contents *)
+                col1         : CARDINAL;        (* in - field loc *)
+                row1         : CARDINAL;        (* in - field loc *)
+                FieldWidth   : CARDINAL;        (* in - # chars. in field *)
+                DecimalPlaces: DecimalPlaceType; (* in - # digits after . *)
+                minusOK      : BOOLEAN;         (* in - "-" permitted *)
+            VAR LastKey      : CARDINAL;        (* in/out - last key hit *)
+            VAR ExitKeys     : KbdInput.KeyNumSet  (* in - keys to exit on *)       
+          );
+  (*
+  This is a general-purpose numeric input routine that replaces the PMI
+  StrInput.ReadNumeric procedure.  The parameters are slightly different.
+  *)
+
+END NumInput. (* definition module *)
+(* CRC = 19311; 94 12 13 09 23 34 *)

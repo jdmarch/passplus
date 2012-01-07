@@ -1,0 +1,16 @@
+DEFINITION MODULE ForISNT;
+(*
+System:     PASS PLUS
+Last Edit:  July 6, 1994 4:22 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Foreign Input - Sysnet (Bixler lab)
+
+Revision History:
+  July 6, 1994 - new
+*)
+
+END ForISNT. (* definition module *)
+(* CRC = 23463; 94 07 06 16 22 28 *)

@@ -1,0 +1,466 @@
+IMPLEMENTATION MODULE DT2821P2;
+(*
+System:     Hardware interface
+Last Edit:  August 1, 1994 11:21 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Interface handler for Data Translation 2821 board:
+  A/D, D/A conversion.
+  *** Now only does continuous dual-DMA A/D conversion.
+
+  *** NOTE- structure of term procs and ISR module needs some tidying.
+
+Revision History:
+  April 20-21, 1988 - first draft - adapted from dt.mod
+  April 22, 1988 - Initialize should not ClearSetupFlags.
+    have a test of it.
+  April 28, 1988 - termProc for StopDigitizing.
+  April 29-30, 1988 - modify to allow IRQs 10 or 15 (trial).
+  May 6, 1988 - fix bug - was digitizing one channel too high.
+  May 7, 1988 - fix bug - omitted {} around {PreloadMux}. Was adding channel.
+  June 28, 1988 - NoADChannels, SpecifyADChannel.
+  June 30, 1988 - round gains down that are not 1,2,4, or 8.
+  July 1, 1988 - add deallocation in term proc.
+  August 25, 1989 - replace Storage with VStorage
+    Make ISR workspace reserved during Initialize, rather than startup,
+  August 26, 1989 - make workspace static for now, since it doesn't
+    get deallocated anyway until run is over, and if we move the module
+    into a higher overlay later, it will be as if it were dynamic.
+      so that we can have memory issues resolved before the last minute.
+  August 28, 1989 - fix long irksome bug; IRQ 15 was masked out, because
+    in SetDeviceStatus, I cleared bit n, should have been bit n-8.
+    - Testing: don't halt when unexplained interrupt, to allow SWI.
+    also count explained & unexplained interrupts, as part of same test.
+  August 29, 1989 - extract module IntHandler from this, and
+    change Initialize to allocate memory and return boolean.
+  October 31, 1989 - support command line option /SIMULATE;
+  August 23, 1990 - add simulated parameter to InterfaceSettings.
+    When this is set, don't access AD board at all.
+  August 25, 1990 - add simple DA conversion. Streamline AD access to SupCSR.
+  July 31, 1994 - adapt to Pentium. Processor outraces the DT2821; we can
+    no longer assume that when ADDone is triggered (and an interrupt occurs),
+    that the Supervisory CSR (and in particular bit DMADone) is correct. We
+    have to wait for it it to settle a bit (in DTISR).
+  August 1, 1994 - Partial Polling version. Doesn't enable hardware interrupts,
+    but sets up interrupt handler, polls for ADDone or ADError, then does
+    SWI (software interrupt) when detected.
+    Also for clarity, we assume that ADError proc always returns false, i.e.
+    we stop after AD error.
+    Actually must poll for DMADone or ADError, not ADDone.
+*)
+FROM SYSTEM IMPORT OUTWORD, INWORD, WORD, CODE, SWI;
+IMPORT RTSMain;
+FROM LowLevel IMPORT ShiftLeft;
+FROM MathLib0 IMPORT ln, entier;
+FROM OsInterface IMPORT CheckCommandLine;
+
+FROM IntHandler IMPORT IRQRange,
+  DefineInterrupt, StartInterrupt, RemoveInterrupt, InterruptOff;
+IMPORT WriteOut;
+
+VAR
+  IRQNumber     : IRQRange;   (* interrupt configuration *)
+  (* register definitions: *)
+  ADCSR,                   (* A/D control register R/W *)
+  ChannelCSR,              (* A/D channel list control register *)
+  ADData,                  (* A/D data register R/O *)
+  DADIOCSR,                (* D/A and DIO CSR R/W *)
+  DAData,                  (* D/A data register R/W *)
+  DIOData,                 (* DIO data register R/W *)
+  SuperCSR,                (* DMA control register R/W *)
+  TimerCounter : CARDINAL; (* Timer/Counter register R/W *)
+
+
+CONST
+  MaxISRWait = 100L * 1000L; (* should be processor dependent. *)
+
+  (* bit assignments for ADCSR: *)
+  ADError           = 15;
+  ADClockEnable     = 9;
+  MuxBusy           = 8;
+  ADDone            = 7;
+  InterruptOnADDone = 6;
+
+  (* bit assignments for DACSR: *)
+  DAError            = 15;
+  YChanSelect        = 9;
+  SingleChanSelect   = 8;
+  DACReady           = 7;
+  InterruptOnDACReady= 6;
+  DAClockEnable      = 5;
+  DIOHiBitOutputEnable = 1;
+  DIOLoBitOutputEnable = 0;
+
+  (* bit assignment for Channel-Gain List Register *)
+  LoadListEnable  = CARDINAL({15});
+  LoadListDisable = 0;
+
+  (* bit assigments for SUPCSR: *)
+  DMADone         = 15;
+  InterruptOnError= 14;
+  ClearDMADone    = 13;
+  DualDMA         = 12;
+  NoDMA           = {};
+  ADClockDMA      = {10};
+  DAClockDMA      = {11};
+  ADTriggDMA      = {10,11};
+  BufferB         = 9;
+  ScanDone        = 8;
+  DACSingleConv   = 7;
+  ADCInitialize   = 6;
+  DACInitialize   = 5;
+  PreloadMux      = 4;
+  SoftwareTrigger = 3;
+  ExternalTrigger = 2;
+  ExternalClock   = 1;
+  BoardInitialize = 0;
+
+  (* Settings of SupCSR that remain throughout the run: *)
+  (* Note that BufferB must be written as 0 except at startup. *)
+  SupCSRNormalSettings = {DualDMA} + ADClockDMA;
+
+VAR
+  initialized   : BOOLEAN;  (* memory allocated & term proc installed *)
+
+  (* user-supplied data and error handlers: *)
+  BufferProc    : BufferHandler;
+  ADErrProc     : ADErrorHandler;
+
+  (* user-specified frequency yields clock speed parameters: *)
+  ClockSpeed    : CARDINAL;
+
+  (* user-specified channel and gain list: *)
+  NumberADChannels : CARDINAL;
+  ChannelList      : ARRAY ADChanCount OF CARDINAL;
+
+  simulate         : BOOLEAN;   (* Whether AD interrupts are being simulated;
+                                   set in proc InterfaceSettings.           *)
+  simulateBufferB  : BOOLEAN;   (* used when simulate, to toggle DMA bufs *)
+
+(*      doneCount, nothingCount : LONGINT;  (* ****************** temp *)*)
+
+
+PROCEDURE InterfaceSettings
+          (   base           : BaseAddress;      (* in *)
+              IRQ            : IRQRange;         (* in *)
+              simulated      : BOOLEAN           (* in - no board exists *)
+          )                  : BOOLEAN;          (* out - info is ok. *)
+(* Do this first, to define the board's interface. *)
+
+BEGIN (* procedure InterfaceSettings *)
+  simulate := simulated;     (* save  *)         (* save globally. *)
+  IF base MOD 16 # 0 THEN
+    RETURN FALSE;            (* base must be xx0H *)
+  END; (* if base *)
+  ADCSR       := base;     (* A/D control register R/W *)
+  ChannelCSR  := base+2;   (* A/D channel list control register *)
+  ADData      := base+4;   (* A/D data register R/O *)
+  DADIOCSR    := base+6;   (* D/A and DIO CSR R/W *)
+  DAData      := base+8;   (* D/A data register R/W *)
+  DIOData     := base+10;  (* DIO data register R/W *)
+  SuperCSR    := base+12;  (* DMA control register R/W *)
+  TimerCounter:= base+14;  (* Timer/Counter register R/W *)
+  CASE IRQ OF
+    3,5,7, 10, 15 :
+      IRQNumber := IRQ;
+      RETURN TRUE;
+    ELSE
+      RETURN FALSE;          (* not supported by DT2821. *)
+  END; (* case IRQ *)
+END InterfaceSettings; (* procedure *)
+
+
+PROCEDURE ClearSetupFlags();
+BEGIN (* procedure ClearSetupFlags *)
+  ClockSpeed := 0;
+  NumberADChannels := 0;
+END ClearSetupFlags; (* procedure *)
+
+
+(* main purpose of the following tiny routines is to enforce type checking. *)
+(* Also to intercept i/o register access in case of simulated AD board. *)
+
+PROCEDURE WordOut( port : CARDINAL; w : WORD);
+  (* Does nothing if simulate is true. *)
+BEGIN (* procedure WordOut *)
+  IF NOT simulate THEN
+    OUTWORD(port, w);
+  END; (* if not *)
+END WordOut; (* procedure *)
+
+PROCEDURE WordIn( port : CARDINAL; VAR w : WORD);
+  (* Returns zero if simulate is true. *)
+BEGIN (* procedure WordIn *)
+  IF simulate THEN
+    w := VAL(WORD,0);
+  ELSE
+    INWORD(port, w);
+  END; (* if not *)
+END WordIn; (* procedure *)
+
+
+PROCEDURE SuperCSROut( bits : BITSET);
+BEGIN (* procedure SuperCSROut *)
+  WordOut( SuperCSR, bits);
+END SuperCSROut; (* procedure *)
+
+PROCEDURE ADCSROut( bits : BITSET);
+BEGIN (* procedure ADCSROut *)
+  WordOut( ADCSR, bits);
+END ADCSROut; (* procedure *)
+
+PROCEDURE ChanCSROut( num : CARDINAL);
+BEGIN (* procedure ChanCSROut *)
+  WordOut( ChannelCSR, num);
+END ChanCSROut; (* procedure *)
+
+
+PROCEDURE Initialize() : BOOLEAN;
+  (* clear the 2821 board of any activity, and reserve interrupt memory. *)
+BEGIN (* procedure Initialize *)
+  SuperCSROut(  {BoardInitialize});
+  IF NOT initialized THEN
+    (* clear the 2821 board of any activity, and reserve interrupt memory. *)
+    initialized := DefineInterrupt( IRQNumber, 900); (**** testing. 900 ok. *)
+    IF initialized THEN
+      RTSMain.InstallTermProc( StopDigitizing);
+    END; (* if initialized *)
+  END; (* if NOT *)
+  RETURN initialized;
+END Initialize; (* procedure *)
+
+
+PROCEDURE NoADChannels;
+  (* prepare for repeated call to SpecifyADChannel: *)
+BEGIN (* procedure NoADChannels *)
+  NumberADChannels := 0;
+END NoADChannels; (* procedure *)
+
+
+PROCEDURE SpecifyADChannel
+          (   chan           : ADChannel;        (* in *)
+              gain           : ADGain);          (* in *)
+  (* Specify the next channel in channel-gain list. *)
+  (* Gain should be 1,2,4, or 8; if not, round down to prevent truncation. *)
+  VAR  
+    gainCode : [0..3];
+BEGIN (* procedure SpecifyADChannel *)
+  IF gain <= 4 THEN          (* gains 1,2-3,4-7,8+ ==> codes 0,1,2,3  *)
+    gainCode := gain DIV 2;
+  ELSIF gain < 8 THEN
+    gainCode := 2;
+  ELSE
+    gainCode := 3;
+  END; (* if gain *)
+  INC(NumberADChannels);
+  ChannelList[NumberADChannels] := chan MOD 10h + gainCode*10h;
+END SpecifyADChannel; (* procedure *)
+
+
+PROCEDURE SpecifySequentialADChannels
+          (   first          : ADChannel;        (* in *)
+              num            : ADChanCount;      (* in *)
+              gain           : ADGain);          (* in *)
+  (* Specify a simple setup, with some channels digitized in sequential *)
+  (* order (NB 14,15,0,1,2 is ok) and all at the same gain. *)
+  VAR  
+    channel  : ADChannel;
+BEGIN (* procedure SpecifySequentialADChannels *)
+  NoADChannels;
+  FOR channel := 0 TO num-1 DO
+    SpecifyADChannel( (channel+first) MOD (ADMaxChan+1), gain);
+  END; (* for channel *)
+END SpecifySequentialADChannels; (* procedure *)
+
+
+PROCEDURE SpecifyClockFrequency
+          (     freqWanted   : REAL;             (* in *)
+            VAR freqUsed     : REAL              (* out - approx of wanted *)
+          )                  : BOOLEAN;          (* out - freq is possible *)
+  PROCEDURE log2(x : REAL) : REAL;
+  BEGIN (* procedure log2 *)
+    RETURN ln(x) / ln(2.0);
+  END log2; (* procedure *)
+  CONST
+    BaseFreq    = 4.0E6;
+    MaxCounter  = 255;
+    MaxPrescale = 15;
+    SkippedPrescale = 1;     (* DT2821 has no useful prescale value of 1! *)
+    MinFreq = 0.50;           (* board minimum speed (approx). *)
+    MaxFreq = 70.0E3;        (* board maximum speed is 50K, per specs. *)
+  VAR
+    prescale : INTEGER;
+    prescaleDivisor, counter : CARDINAL;
+    approxPrescaleDivisor, prescaledFreq : REAL;
+BEGIN (* procedure SpecifyClockFrequency *)
+  IF (freqWanted < MinFreq) OR (freqWanted > MaxFreq) THEN
+    RETURN FALSE;
+  END; (* if freqWanted *)
+  (* The timer counter register contains a prescale value 0-15 (but not 1) *)
+  (* which determines a prescale frequency divisor of 2^prescale. *)
+  (* It also contains (the complement of) a counter value, 1-255. The *)
+  (* timer's base frequency is divided by the prescale divisor and by the *)
+  (* counter, to yield the clock frequency. *)
+  (* How do we choose prescale & counter, to achieve a desired frequency? *)
+  (* For maximum accuracy, we want to make counter as large as possible. *)
+  (* So we want to make prescale as small as possible. *)
+  (* So we compute the (non-integer) prescale which would produce the *)
+  (* rounded maximum counter; then round it up to integer (actual) prescale. *)
+
+  approxPrescaleDivisor := BaseFreq / (0.5+FLOAT(MaxCounter)) / freqWanted;
+  prescale := entier( log2(approxPrescaleDivisor) ) + 1;
+  IF prescale < 0 THEN
+    prescale := 0;
+  ELSIF prescale = SkippedPrescale THEN
+    INC(prescale);           (* can't get smaller, so must get bigger *)
+  ELSIF prescale > MaxPrescale THEN
+    HALT;                    (* should not be possible:  freq < MinFreq *)
+  END; (* if prescale *)
+  (* actual prescaleDivisor := 2^prescale *)
+  prescaleDivisor := 1;
+  ShiftLeft( prescaleDivisor, prescale);
+  prescaledFreq := BaseFreq/FLOAT(prescaleDivisor);
+  (* Non-rounded counter normally is in range 127.75+ to 255.50-. Round it. *)
+  counter := TRUNC( 0.5 + prescaledFreq/freqWanted);
+  IF (counter = 0) THEN
+    HALT;                    (* should not be possible: freq > MaxFreq *)
+  ELSIF counter > MaxCounter THEN
+    counter := MaxCounter;   (* in unlikely case of tiny rounding error. *)
+  END; (* if counter *)
+  freqUsed := prescaledFreq / FLOAT(counter);
+  ClockSpeed := CARDINAL(prescale)*100h + 255-counter;
+  RETURN TRUE;
+END SpecifyClockFrequency; (* procedure *)
+
+
+PROCEDURE BeginDigitizing
+          (   bufProc : BufferHandler;   (* called on each full buffer. *)
+              errProc : ADErrorHandler); (* called on each A/D error *)
+  (* Begin continuous performance Dual-DMA A-D conversion. *)
+  (* Channel list and clock speed must have been set up already. *)
+  (* DMA channels & buffers must have been set up already (module DMA).*)
+
+  (**** NOTE - DT2821.TUR sample program sets most of the registers, *)
+  (**** including DualDMA before initializing the DMA channels, *)
+  (**** then sets Software Trigger afterwards. But this way seems ok. *)
+
+  (* A buffer handler is called by the A-D ISR when a buffer has been *)
+  (* filled with data. It should operate quickly, and not have DOS calls. *)
+  (* Its parameter is whether BufferB is now filling (Buffer A ready).  *)
+  (* Its return is: whether to continue digitizing. *)
+
+  (* An AD error handler is called by the ISR when an AD error is detected *)
+  (* It should operate quickly. Its return is whether to continue. *)
+  VAR
+    csr : BITSET;
+    count : CARDINAL;
+    channel : ADChanCount;
+BEGIN (* procedure BeginDigitizing *)
+  IF (NumberADChannels = 0) OR (ClockSpeed = 0) THEN
+    HALT;                    (* programmer error, setup not done. *)
+  END; (* if NOT *)
+  BufferProc := bufProc;
+  ADErrProc  := errProc;
+  SuperCSROut(  {ADCInitialize, BufferB, ClearDMADone});
+
+  (* set clock speed and channel gain list: *)
+  WordOut( TimerCounter, ClockSpeed);
+  ChanCSROut( NumberADChannels - 1 + LoadListEnable);
+  FOR channel := 1 TO NumberADChannels DO
+    WordOut( ADCSR, ChannelList[channel]);
+  END; (* for channel *)
+  ChanCSROut( NumberADChannels-1 + LoadListDisable);
+
+  (* preload multiplexer with first A/D channel, wait for it to settle. *)
+  SuperCSROut( {PreloadMux});
+  LOOP   (* purpose of this loop is to provide an exit from FOR loop. *)
+    FOR count := 1 TO 1000 DO
+      WordIn( ADCSR, csr);
+      IF NOT (MuxBusy IN csr) THEN
+        EXIT;
+      END; (* if NOT *)
+    END; (* for count *)
+    HALT;                    (* Mux will not clear *)
+  END; (* loop  *)
+  StartInterrupt( DTISR);
+  ADCSROut( {ADClockEnable});
+  (* continuous clocked DMA mode, internal clock trigger: *)
+  SuperCSROut( SupCSRNormalSettings + {SoftwareTrigger});
+END BeginDigitizing; (* procedure *)
+
+
+PROCEDURE StopDigitizing();
+BEGIN (* procedure StopDigitizing *)
+  (* clear A/D conversions and pipeline, disable interrupts: *)
+  ADCSROut( {});
+  SuperCSROut(  {ADCInitialize});
+  InterruptOff;
+END StopDigitizing; (* procedure *)
+
+
+PROCEDURE IsADDoneOrError() : BOOLEAN;
+  (* If Ad board is ready, issue a s/w interrupt, and return true.
+     Else return false.
+  *)
+  VAR
+    supcsr, acsr : BITSET;
+BEGIN
+  WordIn(ADCSR, acsr);
+  WordIn(SuperCSR, supcsr);
+  IF (DMADone IN supcsr) OR (ADError IN acsr) THEN
+    CODE(55H); SWI(77H); CODE(5DH);      (* AD interrupt. *)
+    RETURN TRUE;
+  END;
+  RETURN FALSE;
+END IsADDoneOrError;
+
+
+PROCEDURE DTISR();
+  (* Interrupt Service Routine for DT2821 *)
+  (* called from the actual IntHandler.ISR, for each interrupt. *)
+  VAR
+    acsr, supcsr    : BITSET;
+    dumbool         : BOOLEAN;
+BEGIN
+  WordIn(ADCSR, acsr);
+  WordIn(SuperCSR, supcsr);
+  IF ADError IN acsr THEN
+    dumbool := ADErrProc();
+  ELSIF (DMADone IN supcsr) THEN
+    SuperCSROut(  SupCSRNormalSettings + {ClearDMADone});
+    IF BufferProc( BufferB IN supcsr) THEN
+      RETURN;
+    END;
+  ELSE
+    HALT;
+  END;
+  StopDigitizing;
+END DTISR;
+
+
+PROCEDURE DAconvert
+          (   chan           : DAChannel;        (* in - DA channel # *)
+              outValue       : CARDINAL);        (* in - value to convert *)
+  (* Send the specified value out to the DA converter. *)
+  (* Assumes Board has been initialized. *)
+BEGIN (* procedure DAconvert *)
+  WordOut( DADIOCSR, BITSET(chan*CARDINAL({YChanSelect})) + {SingleChanSelect});
+  WordOut( DAData, outValue);
+  (***** Don't know if I have to keep all the AD bits set in Super CSR: *)
+  SuperCSROut( SupCSRNormalSettings + {DACSingleConv});
+END DAconvert; (* procedure *)
+
+
+
+BEGIN  (* module DT2821 *)
+  (* Default interface settings: *)
+  IF NOT InterfaceSettings(240h, 15, TRUE) THEN
+    HALT;                    (* internal error; these settings should work!*)
+  END; (* if NOT *)
+  ClearSetupFlags;
+  initialized := FALSE;
+  simulateBufferB := TRUE;
+END DT2821P2. (* implementation module *)
+(* CRC = 19912; 90 08 26 00 06 16 *)

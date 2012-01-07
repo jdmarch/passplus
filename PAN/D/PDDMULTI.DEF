@@ -1,0 +1,88 @@
+DEFINITION MODULE PDDMulti;
+(*
+Copyright (c) Delta Software, 1993. All rights reserved.
+System:     PASS PLUS
+Last Edit:  October 12, 1994 1:46 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Permits multiple scoring files for one PASS digitization group.
+  Multiple subjects may be in the same group, and there may be multiple
+  scoring files for each subject.
+
+Revision History:
+  November 5-8, 1993 - new
+  April 2, 1994 - import ScoreCode from PassTypes.
+  October 11, 1994 - add subjSeqNum output param to proc GetScoreFileInfo.
+*)
+IMPORT PassTypes, DTChannels, PDDScore;
+
+PROCEDURE Init() : BOOLEAN;
+  (* sets to a subject (usually first), with no scoring file open. *)
+
+PROCEDURE GetScoreFileInfo
+          ( VAR scoredRec    : PDDScore.ScoredNight;       (* out *)
+            VAR subjectLabel : DTChannels.SubjectLabelType;(* out *)
+            VAR subjSeqNum   : CARDINAL;                   (* out (1+) *)
+            VAR scoreCode    : PassTypes.ScoreCode;        (* out *)
+            VAR scoreFileName: ARRAY OF CHAR               (* out *)
+          )                  : BOOLEAN;                    (* out - any? *)
+  (* returns identification info for current scoring file if any. 
+     subjectLabel & subjSeqNum are always defined even if no score file open.
+  *)
+
+PROCEDURE OpenScoreFile() : BOOLEAN;
+  (* Asks user to select from all score files for current subject.
+    If file selected is already open, just switches to it. 
+    Otherwise, opens the file as a new scored record, and switches to it
+    but does not close the currently opened score file. 
+    Returns false if no change.
+  *)
+
+PROCEDURE IsSaveDesired() : BOOLEAN;
+  (* Ask the user whether to save. If irrelevant or answer no, return false. *)
+
+PROCEDURE Save;
+  (* Saves the current record. *)
+
+PROCEDURE SaveAs() : BOOLEAN;
+  (* Asks user to pick a new name for the current scored record.
+    If successful, the old file is no longer open, though it is
+    still on the disk. Returns false if no change. 
+  *)
+
+PROCEDURE NewScoreFile() : BOOLEAN;
+  (* Opens a new scored record and asks user to name it as a new scored
+    file. (as in SaveAs). Returns false if no change.
+  *)
+
+PROCEDURE CloseScoreFile() : BOOLEAN;
+  (* Closes the current scoring file. If there are other open score files
+    for this subject, switches to one of them.
+    Otherwise, switches to no open file for this subject. 
+    Returns false if no file was open or command cancelled.
+  *)
+
+PROCEDURE ChangeScoreFile() : BOOLEAN;
+  (* Asks user to select which open score file is to be current for
+    this subject. Returns true if a new score file is selected.
+  *)
+
+PROCEDURE ChangeSubject() : BOOLEAN;
+  (* Asks user to select which subject (within the group) is to be scored 
+    next. Returns true if a new subject is selected. The same score file
+    (if any) will be visible as when the subject was last selected.
+  *)
+
+PROCEDURE PickFromOpenScoreFiles() : BOOLEAN;
+  (* Asks user to select from all open score files for all subjects.
+    Also permits user to "Save" or "Close" any open file.
+    Returns true if user selects a different one.
+  *)
+
+PROCEDURE ConfirmSaveAllFiles;
+  (* For each open file, asks the user whether to save it. *)
+
+END PDDMulti. (* definition module *)
+(* CRC = 18625; 94 10 12 13 46 18 *)

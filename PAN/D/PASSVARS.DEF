@@ -1,0 +1,199 @@
+DEFINITION MODULE PassVars;
+(*
+Copyright (c) Delta Software, 1991-1997. All rights reserved.
+System:     Pass Plus
+Last Edit:  September 22, 1998 4:57PM
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description:
+  PAN output specification variables and their constant names.
+
+Revision History:
+  March 16, 1991 - mbc.  Created.
+  March 20, 1991 - mbc.  Add bandBlockSizes.
+  March 21, 1991 - mbc.  Add MaxSpecLinesPerChan.
+  March 25, 1991 - mbc.  Add VarInfo and VarHeader records.
+  March 27, 1991 - mbc.  Make mailbox name a parameter.
+  March 29, 1991 - mbc.  Restore mailbox name const.
+  April 4, 1991 - mbc.   Add GetShortVarLabel, GetLongVarLabel.  Add type
+    OneVar.
+  April 9, 1991 - mbc.  Do away with SHORTCARD type.
+  May 9, 1991 - mbc.  Make long var type bigger.
+  May 29, 1991 - mbc.  Make short var label type bigger.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+  April 2, 1995 - Fix original design error: Remove Save and Restore
+    mailbox name parameter, and don't export OutputVarsMailboxName,
+    or bandBlockSizes. Add FFT variable definitions, sets, etc.
+  July 27, 1996 - add FFT ratios AMP and APO; change ACL to CLH, AIA to IAH.
+  September 17, 1997 - add type VarAbbrev, procs GetVarAbbrev, FindVarAbbrev,
+    GetNextVariableInSet.
+    Extract MaxSpecLinesPerChan to PDSLinks.MOD.
+    Remove header field totalVarCount; not useful.
+    Eliminated FQH and DFH, since they cannot be supported on an epoch-by-epoch
+    basis. Added new variables DAS, DIA, ZSA, DSA. Rename APO to APW.
+    Comment out proc GetLongVarLabel (not in use).
+ September 21, 1997 - APW and AMP order was reversed (esthetic).
+ September 21, 1998 - add DC variables.
+ September 22, 1998 - move MAX to front of DC list so will be first in autosmooth.
+*)
+IMPORT SYSTEM;
+IMPORT PassTypes, DTPanSpecs;
+
+CONST
+  ShortVarLabelMax = 12;     (* 12 chars as follows: VVV LLL-HHH *)
+  LongVarLabelMax = 30;      (* 30 chars - full name and range *)
+  VarAbbrevLength = 3;
+
+(* The constants are not normally accessed directly: they are here for
+  maintenance convenience (to match the enumerations).
+  9/97: Eliminated FQH and DFH, since they cannot be supported on an
+  epoch-by-epoch basis.
+*)
+TYPE  BaseLineVars = (BLX,TIM,IAM,CUL,ASA,IAH,CLH,SLP,FRQ,SHP,ZSA );
+CONST BaseLineAbbr = "BLX TIM IAM CUL ASA IAH CLH SLP FRQ SHP ZSA ";
+
+TYPE  DerivVars    = (DZX,DTM,DCL,DAC,DAS,DSL,DFQ,DIA,DSA);
+CONST DerivAbbr    = "DZX DTM DCL DAC DAS DSL DFQ DIA DSA ";
+
+TYPE  FFTVars      = (POW,APW,AMP);
+CONST FFTAbbr      = "POW APW AMP ";
+
+TYPE  DCVars       = (vMAX,vAVG,vMIN);
+CONST DCAbbr       = "MAX AVG MIN ";
+
+TYPE
+  (*$A-*)   (* don't align on word boundaries. *)
+  VarClass = (Baseline, Derivative, FFT, DC );
+  BaseLineSet  = SET OF BaseLineVars;
+  DerivSet     = SET OF DerivVars;
+  FFTSet       = SET OF FFTVars;
+	DCSet        = SET OF DCVars;
+  VarAbbrev    = ARRAY [0..VarAbbrevLength] OF CHAR;
+
+  WhichVars =                (* variables to output *)
+    RECORD
+      CASE class : VarClass OF
+        Baseline   : setBaseLine : BaseLineSet; |
+        Derivative : setDeriv    : DerivSet;    |
+        FFT        : setFFT      : FFTSet;      |
+				DC         : setDC       : DCSet;
+      END; (* case class *)
+    END; (* record  *)
+
+  OneVar =                   (* variable to process *)
+    RECORD
+      CASE class : VarClass OF
+        Baseline   : baseLineVar  : BaseLineVars; |
+        Derivative : derivVar     : DerivVars;    |
+        FFT        : fftVar       : FFTVars;      |
+				DC         : dcVar        : DCVars;
+      END; (* case class *)
+    END; (* record  *)
+
+  BandVariables =            (* Frequencies associated with variables *)
+    RECORD
+      vars : WhichVars;
+      loBand, hiBand : DTPanSpecs.BandsRange;
+    END; (* record  *)
+
+  BandVariableArray = ARRAY [0..999] OF BandVariables;
+  BandVariableArrayPtr = POINTER TO BandVariableArray;
+
+  VarHeaderType =
+    RECORD
+      bandVarRecCount : CARDINAL;      (* how many records for channel *)
+    END; (* record  *)
+
+  VariableInfoType =
+    RECORD
+      varHeader : VarHeaderType;
+      bandVarArray : BandVariableArray;
+    END; (* record  *)
+
+  VariableInfoPtr = POINTER TO VariableInfoType;
+
+  BandVarPtrArrayType =          (* Solely to handle type-matching problems *)
+    RECORD
+      CASE CARDINAL OF
+        0 : ptrArray     : ARRAY PassTypes.ChannelRange OF
+                           VariableInfoPtr;
+      | 1 : addrEquiv    : ARRAY PassTypes.ChannelRange OF SYSTEM.ADDRESS;
+      END; (* case CARDINAL *)
+    END; (* record  *)
+
+  ShortVarLabelType = ARRAY [0..ShortVarLabelMax] OF CHAR;
+  LongVarLabelType  = ARRAY [0..LongVarLabelMax] OF CHAR;
+
+
+VAR
+  pBandVars : BandVarPtrArrayType;
+  (* only as much memory as is actually needed will be allocated. *)
+
+(*$A=*)
+
+PROCEDURE AllocPassVars
+          (     nVars   : CARDINAL;              (* in - # of vars in chan *)
+                chanNum : PassTypes.ChannelRange     (* in - channel *)
+          );
+  (* Allocate memory for variable storage in one channel. *)
+
+PROCEDURE DisposePassVars;
+  (* Release storage allocated by AllocPassVars *)
+  (* Call once after mailbox write or overlay exit *)
+
+PROCEDURE FindVarAbbrev
+          (     abbrev    : ARRAY OF CHAR;            (* in*)
+            VAR whichVar  : OneVar                    (* out if found*)
+           )              : BOOLEAN;                  (* out - found? *)
+  (* searches for this abbreviation. If found, returns its coordinates.
+    Assumes that abbrev has no blanks, and has been capitalized.
+  *)
+
+PROCEDURE GetVarAbbrev
+          (    whichVar : OneVar;                 (* in - which variable *)
+           VAR abbrev : VarAbbrev                 (* out *)
+          );
+  (* generates a (3-character) variable abbreviation. *)
+
+PROCEDURE GetShortVarLabel
+          (    chan   : PassTypes.ChannelRange;    (* in - channel *)
+               loBand : DTPanSpecs.BandsRange;     (* in - lower band index *)
+               hiBand : DTPanSpecs.BandsRange;     (* in - upper band index *)
+               whichVar : OneVar;                  (* in - which variable *)
+           VAR varLabel : ShortVarLabelType        (* out - result str *)
+          );
+  (* generates a short variable label for the given PAN output variable *)
+
+(** **
+PROCEDURE GetLongVarLabel
+          (    chan : PassTypes.ChannelRange;     (* in - channel *)
+               loBand : DTPanSpecs.BandsRange;     (* in - lower band index *)
+               hiBand : DTPanSpecs.BandsRange;     (* in - upper band index *)
+               whichVar : OneVar;                  (* in - which variable *)
+           VAR varLabel : LongVarLabelType         (* out - result str *)
+          );
+  (* generates a long variable label for the given PAN output variable *)
+** **)
+
+PROCEDURE GetNextVariableInSet
+          (     varSet : WhichVars;   (* in *)
+                allVars : BOOLEAN;    (* in *)
+            VAR index : CARDINAL;     (* in/out - set to 0 before first call  *)
+            VAR oneVar : OneVar       (* out *)
+          )           : BOOLEAN;
+  (* Called repeatedly, returns all variables in varSet (or all variables
+    in the class of varSet, if allVars is true. *)
+
+PROCEDURE InitPassVarStorage;
+  (* Call this proc BEFORE AllocPassVars or you will wipe out pointers *)
+  (* and cause memory LEAK. *)
+
+PROCEDURE Restore() : BOOLEAN;
+  (* Restore the output variable information from the Mailbox, if possible. *)
+
+PROCEDURE Save;
+  (* Save the output variable information in the Mailbox. *)
+
+END PassVars. (* definition module *)
+(* CRC = 06333; 98 09 22 16 57 34 *)

@@ -1,0 +1,50 @@
+DEFINITION MODULE EMSFreeList;
+(*
+Copyright (c) Delta Software, 2007. All rights reserved.
+System:     PASS PLUS
+Last Edit:  September 9, 2007
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Manage the list of free blocks of memory used in EMS.MOD
+
+Revision History:
+  August 30, 2007 - extracted from EMS.MOD as part of converting it to XMS.
+  September 9, 2007 - modify proc Avail to also return the largest
+    contiguous block available.
+*)
+TYPE
+  MemStoreOffset = LONGINT;
+  TMovePackProc =
+    PROCEDURE( VAR MemStoreOffset, VAR MemStoreOffset, VAR CARDINAL);
+
+PROCEDURE Init(totalSizeKB : CARDINAL);
+  (* specify total size of initial free space. *)
+
+PROCEDURE FindFreeBlock(thesize : CARDINAL; VAR emsize : MemStoreOffset) : BOOLEAN;
+(* find a free block of memory big enough for [thesize],
+   and set FreeList pointing to the block.
+ *)
+
+PROCEDURE AllocFreeBlock(thesize : CARDINAL; VAR theaddr : MemStoreOffset) :
+    BOOLEAN;
+(* find a free block of memory big enough for [thesize], take
+   it out of the free list, and return the EMS address of the
+   block *)
+
+PROCEDURE DeallocBlock( addrToFree : MemStoreOffset; sizeToFree : CARDINAL );
+(* Add this space back to the FreeList *)
+
+PROCEDURE FreeAll;
+(* free all the memory this system used *)
+
+PROCEDURE Avail(VAR largest, total : MemStoreOffset);
+(* Number of Bytes currently available *)
+
+PROCEDURE Pack( MovePack : TMovePackProc);
+  (* MovePack is a callback proc used to actually move the the memory
+     and adjust the structures which point to it *)
+
+END EMSFreeList.
+(* CRC = 14875;107 09 09 18 51 34 *)

@@ -1,0 +1,6 @@
+MODULE FORDAura;
+FROM PddFor IMPORT Run;
+IMPORT ForIAura;
+BEGIN
+Run;
+END FORDAura.

@@ -1,0 +1,29 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ModBase*)
+End of JPI directives*)
+
+DEFINITION MODULE Scrn2DBF;
+(*
+ *  ModBase
+ *  Release 2.1
+ *  By Don Fletcher & John McMonagle
+ *  (c) Copyright 1986, 1987, 1988 PMI
+ *  4536 SE 50th
+ *  Portland, Oregon  97206
+ *  All Rights Reserved
+ *
+ *)
+
+FROM ModBase3 IMPORT DBFile;
+
+FROM ScrnTypes IMPORT DisplayFrame;
+
+  PROCEDURE FrameToDBF(VAR DBF: DBFile; VAR TheFrame:
+      DisplayFrame): BOOLEAN;
+
+  PROCEDURE DBFToFrame(VAR DBF: DBFile; VAR TheFrame:
+      DisplayFrame);
+
+END Scrn2DBF.
+(* CRC = 16931; 88 11 13 17 32 02 *)

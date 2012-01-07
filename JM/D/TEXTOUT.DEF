@@ -1,0 +1,40 @@
+DEFINITION MODULE TextOut;
+(*
+System:     General purpose
+Last Edit:  November 16, 1991 10:05 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Rudimentary text file output routines.
+
+Revision History:
+  November 16, 1991 - extracted from SmooPeaks
+*)
+
+PROCEDURE SetFixedFormat( width, dec : CARDINAL) : BOOLEAN;
+  (* Set the format for fixed point real output. *)
+  
+
+PROCEDURE OpenFile( VAR filename : ARRAY OF CHAR) : BOOLEAN;
+  (* Opens for appending. Displays message box if unsuccessful. *)
+
+PROCEDURE CloseFile;
+  
+
+PROCEDURE StringOut( s : ARRAY OF CHAR);
+
+
+PROCEDURE NewLine;
+
+
+PROCEDURE FloatOut( x : REAL);         
+  (* Uses the format established by call to SetFixedFormat. *)
+
+
+PROCEDURE CardOut( c : CARDINAL);
+
+
+END TextOut. (* definition module *)
+
+(* CRC = 47982; 91 11 16 10 05 32 *)

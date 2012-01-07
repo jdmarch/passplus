@@ -1,0 +1,20 @@
+DEFINITION MODULE PDDTypes;
+(*
+Copyright (c) Delta Software, 1993
+System:     PASS PLUS
+Last Edit:  October 31, 1993 12:37 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Define types for use in PassDisp.
+
+Revision History:
+  October 31, 1993 - new
+*)
+TYPE
+  ScoreFieldType = (Stage, Artifact, EMCount, Event, Comment);
+
+END PDDTypes. (* definition module *)
+(* CRC = 58165; 93 10 31 12 37 00 *)
+

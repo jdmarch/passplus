@@ -1,0 +1,222 @@
+DEFINITION MODULE DbaseTable;
+(*
+System:     General-purpose.
+Last Edit:  December 27, 1992 12:55 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Builds on DbaseDictionary and PMI's screen frames to define a 
+  data table on screen, with zoom links to other files.
+
+Revision History:
+  June 7, 1988 - extracted from DbaseDict.
+  June 11, 1988 - add ResetTable;
+  June 16, 1988 - Remove TableRowHasData.
+  June 24, 1988 - change ControlTable to validate for valid zooms.
+    ZoomOnTableField.
+  June 26, 1988 - remove FollowLinksToField. Add TableLink, MakeTableLink,
+    DisposeTableLink, GetLinkedData.
+  October 27, 1989 - mbc.  Add RowDataChanged (orig. ChanDataChanged)
+  December 7, 1989 - mbc.  Add parameter to ControlTable to pass back the
+    FrameChanged frame variable.  Added ResetFrameChanged.
+  January 10, 1990 - mbc.  Add ChangeTableColumn, ScrollTableUp.
+  January 18, 1990 - mbc.  Remove AdjFrameFields to Frames2.
+  January 24, 1990 - mbc.  Removed FrameFieldReplace
+    to Frames2, reduced parameters to AddRowToFrame, ChangeTableColumn,
+    and DelRowInFrame.
+  March 6, 1990 - mbc.  Add param for "newRecord" to AddFieldToFrame calls.    
+  September 9, 1990 - add GetAndValidateLinkedData. Add fieldHead param
+    to GetLinkedData. Add forcedTypeParam to MakeTableLink.
+  September 18, 1990 - change comment.
+  April 5, 1991 - mbc.  Add errMsg param to DumpRowToFile.
+  December 27, 1992 - change ControlTable so that user can say whether
+    wants to abandon table when ESCAPE from editing it.
+*)
+FROM SYSTEM          IMPORT BYTE;
+FROM Frames2         IMPORT DirectionType;
+FROM GenLists        IMPORT GenList;
+FROM ScrnTypes       IMPORT DisplayFrame;
+FROM DbaseDictionary IMPORT DataDictionary, FieldSeqNum, FieldHeader;
+
+TYPE
+  DictionaryTable;
+  TableLink;
+
+PROCEDURE SetupTableFromDict
+          ( VAR table        : DictionaryTable;  (* out *)
+                frame        : DisplayFrame;     (* in - frame to hold it *)
+                dict         : DataDictionary;   (* in - file listed here *)
+                filename     : ARRAY OF CHAR     (* in - no path, extension *)
+          )                  : BOOLEAN;          (* out - success. *)
+  (* Set up a data display table from a file which is listed in the *)
+  (* dictionary. This call defines the table, its fields and headings, *)
+  (* and the frame where it will be displayed. *)
+  (* Currently, table contains all fields, in the order they appear in dict.*)
+  (* Program should previously have confirmed that filename is in dict. *)
+
+
+PROCEDURE DisposeTable( VAR table : DictionaryTable);
+
+
+PROCEDURE ResetTable( table : DictionaryTable);
+  (* returns table to the state it was in after SetupTableFromDict, *)
+  (* and before any rows were added to the table. *)
+
+PROCEDURE MarkRowInFrame
+          ( table : DictionaryTable;             (* in - current table *)
+            row   : CARDINAL                     (* in - row to look for *)
+          );
+  (* Finds the row in the table frame and marks it so that ControlTable *)
+  (* in DbaseTable can land on that field on an "edit" after an "add" *)
+  (* Changes table^.lastRowHeadAdded *)
+
+PROCEDURE AddRowToTable
+          (     table        : DictionaryTable;  (* in^out *)
+                data         : GenList           (* in *)
+          );
+  (* The data list must contain a list of field contents, in same order *)
+  (* as the table definition. These strings are added to the table frame, *)
+  (* as input fields. *)
+
+PROCEDURE AddRowToFrame
+          (    table         : DictionaryTable;  (* in - table holding data *)
+               startRow      : CARDINAL;         (* in - where to insert row *)
+               newRecord     : BOOLEAN;          (* in - TRUE if new record *)
+           VAR startSeqField : CARDINAL          (* out - field where add started *)
+          );
+  (* inserts a row of data into the frame lists of the given table at row *)
+  (* startRow, which begins with row 0. *)
+  (* this is done to avoid reloading the entire frame after an add *)
+
+PROCEDURE ChangeTableColumn
+          (    table         : DictionaryTable;  (* in - table to use *)
+               string        : ARRAY OF CHAR;    (* in - has new data *)
+               colNum        : CARDINAL          (* in - column to change *)
+          );
+  (* replaces the column indicated by colNum with the value in string *)
+  (* for all rows of the table. *)
+
+
+PROCEDURE DelRowInFrame
+          (    table         : DictionaryTable;  (* in - table with data *)
+               startRow      : CARDINAL          (* in - row to remove *)
+          );
+  (* Moves rows in frame up after startRow has been deleted.  Meant to *)
+  (* save time by avoiding total re-creation of the frame *)
+  (* startRow is numbered from 0, not 1 *)
+
+
+PROCEDURE UpdateFromTableRow
+          (     table        : DictionaryTable;  (* in *)
+                rowNum       : CARDINAL;         (* in *)
+                data         : GenList           (* in^out *)
+          ) : BOOLEAN;
+  (* Opposite of AddRowToTable. Updates strings in data list, from table. *)
+  (* Returns TRUE if the table row changed *)
+
+PROCEDURE RowDataChanged
+          (   table          : DictionaryTable;  (* in *)
+              tableRow       : CARDINAL          (* in - row to test *)
+          ) : BOOLEAN;
+(* Have any of the fields for this row been modified? *)
+
+PROCEDURE DisplayTable( table : DictionaryTable);
+  (* Displays the table on the screen. *)
+
+
+PROCEDURE ControlTable
+          (     table        : DictionaryTable;  (* in/out *)
+                doEdit       : BOOLEAN;          (* in - edit before validt *)
+            VAR frameChanged : BOOLEAN;          (* out - user did something? *)
+            VAR abandon      : BOOLEAN           (* out = pls cancel changes *)
+          )                  : BOOLEAN;          (* out - validated. *)
+  (* Allows user to edit the table contents, including zooming to linked *)
+  (* databases and editing them, via the TableKeyHandler. *)
+  (* if doEdit is FALSE, table will only be edited if validation fails. *)
+  (* If user submits table frame, it is checked for validity of zooms. *)
+  (* If abandon true, caller should not keep changes which are now in table. *)
+
+PROCEDURE ResetFrameChanged( table : DictionaryTable );
+  (* Allow higher-level procs access to this frame variable so that it can *)
+  (* be cleared at will.  Helps tell when lists need updating. *)
+
+
+PROCEDURE ZoomOnTableField
+          (     table        : DictionaryTable;  (* in *)
+                rowNum       : CARDINAL;         (* in *)
+                fieldSeq     : FieldSeqNum       (* in *)
+          );
+  (* Assuming the table's frame is active, zoom on a field in a row. *)
+
+
+PROCEDURE MakeTableLink
+          (     table        : DictionaryTable;  (* in *)
+                goal         : ARRAY OF CHAR;    (* in - field to find. *)
+                forcedType   : CHAR;             (* in - constrains fieldtype *)
+            VAR link         : TableLink         (* out - how to find it. *)
+          )                  : BOOLEAN;          (* out - link made ok. *)
+  (* Given a (possibly qualified) fieldname as a goal, return a table link *)
+  (* which will permit that field's contents to be retrieved later. *)
+  (* Qualified fieldname must be of the form "linkfield ... goalfield" *)
+  (* If fieldtype is blank, there is no check on the type of the field *)
+  (* linked to. If it is "C" or "N", then this must match the type of the *)
+  (* field. If it is "I", then the type must be numeric, and the number *)
+  (* of decimal places must be 0 (integer/cardinal field). *)
+
+PROCEDURE DisposeTableLink( VAR link : TableLink);
+  (* Use this when done with link, to recover storage. *)
+
+
+PROCEDURE GetLinkedData
+          (     table        : DictionaryTable;  (* in *)
+                rowNum       : CARDINAL;         (* in *)
+                link         : TableLink;        (* in - how to find . *)
+            VAR fieldHead    : FieldHeader;      (* out -info re result field*)
+            VAR string       : ARRAY OF CHAR     (* out - field contents. *)
+          )                  : BOOLEAN;          (* out - field found. *)
+  (* Gets the actual contents of linked field, starting with current *)
+  (* contents of the table. Also returns the fieldHeader for this field. *)
+
+
+PROCEDURE GetAndValidateLinkedData
+          (     table        : DictionaryTable;  (* in *)
+                rowNum       : CARDINAL;         (* in *)
+                link         : TableLink;        (* in - how to find . *)
+                fieldLocMsg  : ARRAY OF CHAR;    (* in - help user find it. *)
+            VAR result       : ARRAY OF BYTE     (* out - field contents.   *)
+          )                  : BOOLEAN;          (* out - field ok.         *)
+  (* Gets the actual contents of linked field, starting with current
+    contents of the table (by calling GetLinkedData).
+    Error message and FALSE return if can't link to the field. Otherwise:
+
+    If the field is string type, returns it.
+    If the field is numeric type, presumes the result to be either cardinal
+    or real depending on the size of result. (If cardinal, there must be
+    zero decimal places specified in the dictionary.)
+
+    If the field def and the result size do not match, the program halts;
+    thus the database field types must have been validated when the link
+    was created.
+    
+    If the result does not fall in the range for this field,
+    error message and FALSE return.
+
+    fieldLocMsg should be "in chan xx", or "in group record", etc.
+    so that together with the long field name, the user can locate the field
+    by the error message.
+   *)
+
+
+PROCEDURE DumpRowToFile
+          (     table        : DictionaryTable;  (* in *)
+                rowNum       : CARDINAL;         (* in *)
+                handle       : CARDINAL;         (* in *)
+                errMsg       : ARRAY OF CHAR     (* in - has channel *)
+          )                  : BOOLEAN;          (* out - success. *)
+  (* Copies all data from this row of the table (including linked data  *)
+  (* indented) to the specified file, which must be opened. *)
+
+END DbaseTable. (* definition module *)
+
+(* CRC = 09149; 92 12 27 00 55 24 *)

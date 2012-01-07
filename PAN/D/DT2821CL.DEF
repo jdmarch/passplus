@@ -1,0 +1,28 @@
+DEFINITION MODULE DT2821Clock;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  March 8, 1995 9:30 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Validates clock speed for DT2821 A/D converter.
+
+Revision History:
+  March 8, 1995 - extracted from DT2821.
+*)
+
+PROCEDURE CheckFrequency
+          (     freqWanted   : REAL;    (* in *)
+            VAR freqUsed     : REAL;    (* out - approx of wanted *)
+            VAR clockReg     : CARDINAL (* out - clock to make this freq. *)
+          )                  : BOOLEAN; (* out - is freq possible? *)
+  (* Validate the desired sample frequency; return the actual possible sample
+    frequency. Also return the clock register value which would create
+    this frequency.
+  *)
+
+END DT2821Clock.
+(* CRC = 11132; 95 03 08 21 30 34 *)
+

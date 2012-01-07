@@ -1,0 +1,75 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE Rectangles;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *
+ *  Adapted from a version written and contributed by
+ *  Martin Johnston of GTJ Consultants, New York, NY.
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+ *)
+
+  TYPE
+    APoint =
+      RECORD
+        col, row : INTEGER;
+      END;
+
+    ALine =
+      RECORD
+        p1, p2 : APoint;
+      END;
+
+    ARectangle =
+      RECORD
+        CASE : BOOLEAN OF
+          TRUE :
+          TopLeft, BottomRight : APoint;
+        | FALSE :
+          col1, row1, col2, row2 : INTEGER;
+        END;
+      END;
+
+(***
+  PROCEDURE PointInside(VAR p : APoint; VAR r :
+      ARectangle) : BOOLEAN;
+***)
+
+  PROCEDURE Distance(p1, p2 : APoint) : CARDINAL;
+
+  PROCEDURE RectsIntersect(VAR r1, r2, intersection :
+      ARectangle) : BOOLEAN;
+
+(***
+  PROCEDURE LineInside(TheLine : ALine; r : ARectangle;
+      VAR intersection : ALine) : BOOLEAN;
+***)
+
+  PROCEDURE DefineRectangle(VAR r : ARectangle; col1,
+      row1, col2, row2 : INTEGER);
+
+(***
+  PROCEDURE DefineByPoints(VAR r : ARectangle; TopLeft,
+      BottomRight : APoint);
+***)
+
+  PROCEDURE RectIsInside( VAR r1, r2 : ARectangle ):
+      BOOLEAN;
+
+  PROCEDURE ShrinkRect( VAR r : ARectangle );
+
+  PROCEDURE ExpandRect( VAR r : ARectangle );
+
+END Rectangles.
+(* CRC = 52066; 92 12 03 11 04 12 *)

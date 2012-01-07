@@ -1,0 +1,32 @@
+DEFINITION MODULE KbdInp2;
+(*
+Copyright (c) Delta Software, 1993
+System:     Repertoire extension
+Last Edit:  August 19, 1993 10:23 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Keyboard input routines.
+
+Revision History:
+  August 19, 1993 - new. Proc WaitForKeys.
+*)
+
+PROCEDURE WaitForKeys
+          ( keyChars: ARRAY OF CHAR;     (* in - keystrokes awaited. *)
+            keyNums : ARRAY OF CARDINAL; (* in - other keys awaited. *)
+            VAR indx: CARDINAL           (* out - indx of key hit, in array *)
+          )         : BOOLEAN;           (* out - indx is in keychars? *)
+  (* Waits for key to be pressed. (Transfers to main process while waiting). *)
+  (* If key is in keyChars, returns TRUE with index in keyChars.  *)
+  (* Otherwise, if key is in keyNums, returns FALSE with indx in keyNums. *)
+  (* Otherwise keeps waiting for another keystroke. *)
+  (* Not case sensitive. *)
+  (* The last valid entry in each input array must be followed by a zero *)
+  (* or must be the last entry in the array. *)
+
+
+END KbdInp2. (* definition module *)
+(* CRC = 39946; 93 08 19 22 23 46 *)
+

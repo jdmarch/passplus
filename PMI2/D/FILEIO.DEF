@@ -1,0 +1,90 @@
+DEFINITION MODULE FileIO;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+  November 14, 1994 - to support critical error handling, add proc
+    FailAllCriticalErrors.
+  November 16, 1994 - proc FailAllCriticalErros goes to Critical.DEF.
+ *)
+
+  FROM SYSTEM IMPORT ADDRESS;
+  FROM StringIO IMPORT ErrorMessage;
+
+  TYPE
+    FileOffSet = (FromStart, FromCurrent, FromEnd);
+
+  VAR
+    DefaultFileAttribute, DefaultFileMode: CHAR;
+
+
+  PROCEDURE BlockRead(FileHandle : CARDINAL; ptr :
+      ADDRESS; size : CARDINAL) : ErrorMessage;
+
+  PROCEDURE BlockWrite(FileHandle : CARDINAL; ptr :
+      ADDRESS; size : CARDINAL) : ErrorMessage;
+
+  PROCEDURE CloseHandle(FileHandle : CARDINAL) :
+      ErrorMessage;
+
+  PROCEDURE CreateFile(VAR FileHandle : CARDINAL;
+      fname : ARRAY OF CHAR): ErrorMessage;
+
+(***
+  PROCEDURE CreateUniqueFile(VAR FileHandle :
+      CARDINAL; VAR fname : ARRAY OF CHAR) :
+      ErrorMessage;
+***)
+
+(***
+  PROCEDURE EndReached(FileHandle : CARDINAL) :
+      BOOLEAN;
+***)
+
+  PROCEDURE FileExists(fname : ARRAY OF CHAR) :
+      BOOLEAN;
+
+  PROCEDURE FileLength(FileHandle : CARDINAL) :
+      LONGINT;
+
+  PROCEDURE FillFile( FileHandle: CARDINAL;
+      NumberOfBytes: CARDINAL; TheByte: CHAR ):
+      ErrorMessage;
+
+  PROCEDURE FindFile(VAR FileHandle : CARDINAL; VAR
+      fname: ARRAY OF CHAR; EnvironVariable : ARRAY OF
+      CHAR) : ErrorMessage;
+
+(***
+  PROCEDURE ForceHandleCopy( OldHandle, NewHandle:
+      CARDINAL): ErrorMessage;
+***)
+
+  PROCEDURE GetFilePtr(FileHandle : CARDINAL) :
+      LONGINT;
+
+  PROCEDURE NewHandleCopy( OldHandle: CARDINAL; VAR
+      NewHandle: CARDINAL ): ErrorMessage;
+
+  PROCEDURE OpenFile(VAR FileHandle : CARDINAL; fname
+      : ARRAY OF CHAR) : ErrorMessage;
+
+  PROCEDURE SetFilePtr(FileHandle : CARDINAL; Origin :
+      FileOffSet; OffSet : LONGINT);
+
+(***
+  PROCEDURE SetFile( name : ARRAY OF CHAR; VAR handl :
+      CARDINAL);
+***)
+
+  PROCEDURE UpdateDisk( FileHandle: CARDINAL );
+
+END FileIO.
+(* CRC = 22622; 94 11 16 08 06 16 *)

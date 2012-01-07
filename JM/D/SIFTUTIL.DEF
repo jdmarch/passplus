@@ -1,0 +1,25 @@
+DEFINITION MODULE SiftUtil;
+(*
+System:     Software development aids.
+Last Edit:  July 28, 1988 9:37 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Interface to Code Sifter utility routines.
+
+Revision History:
+  July 28, 1988 - first draft.
+*)
+
+PROCEDURE Clear;
+  (* reset Code Sifter tables *)
+
+PROCEDURE Enable;
+  (* Enable Code Sifter sampling. *)
+
+PROCEDURE Disable;
+  (* Disable Code Sifter sampling. *)
+
+END SiftUtil. (* definition module *)
+

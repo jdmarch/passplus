@@ -1,0 +1,52 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M FileSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE NdxUtils;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM GenLists IMPORT GenList;
+FROM NdxTypes IMPORT NdxFileType;
+
+  PROCEDURE CopyMatchingFields( NdxF1: NdxFileType; VAR
+      NdxF2: NdxFileType; RecName: ARRAY OF CHAR;
+      MatchingFields: GenList );
+
+  PROCEDURE CopyRecord( RecName: ARRAY OF CHAR;
+      SourceFile, DestFile: NdxFileType ): BOOLEAN;
+
+  PROCEDURE CrunchNdxFile( VAR NdxFile: NdxFileType );
+
+  PROCEDURE ExportToFile( NdxFile: NdxFileType;
+      RecNameList: GenList; fhandle: CARDINAL );
+
+  PROCEDURE GarbageSize( VAR TheNdx: GenList; VAR
+      GbgSize: LONGINT; VAR NumDataRecs, NumGbgRecs:
+      CARDINAL);
+
+  PROCEDURE GetRecName( NdxFile: NdxFileType; Which:
+      CARDINAL; VAR RecName: ARRAY OF CHAR ): BOOLEAN;
+
+  PROCEDURE GetRecNames( NdxFile: NdxFileType;
+      VAR NameList: GenList );
+
+  PROCEDURE RebuildNdx( VAR NdxFile: NdxFileType );
+
+  PROCEDURE SizeInfo( VAR NdxFile: NdxFileType; VAR
+      TotlSize, GbgSize: LONGINT; VAR PctUsed,
+      NumDataRecs, NumGbgRecs: CARDINAL);
+
+  PROCEDURE TransferRecord( RecName: ARRAY OF CHAR;
+      SourceFile, DestFile: NdxFileType ): BOOLEAN;
+
+END NdxUtils.

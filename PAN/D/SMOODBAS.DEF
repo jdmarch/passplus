@@ -1,0 +1,59 @@
+DEFINITION MODULE SmooDbase3;
+(*
+Copyright (c) Delta Software, 1987-1997. All rights reserved.
+System:			Smooth - time series smoother
+Last Edit:  August 29, 1997 5:57 AM 
+Author:			Jonathan March
+Language:   Logitech Modula-2
+
+Description:	
+  Interface with dBase3 input files.
+
+Revision History:
+  May 8-9, 1987 - first draft
+  May 19, 1987 - more DbaseRead parameters.
+  December 21, 1988 - REAL --> Real8 for JPI.
+  February 1, 1995 - Add mustComplete param to DbaseRead.
+    Real8->REAL.
+  March 21-24, 1996 - Qualify imports. Pass filename and writeable to 
+    DbaseOpen instead of fileInfo.  Add DbaseWrite.
+  August 29, 1997 - remove fileInterval param from DbaseRead: poor
+    structure.
+*)
+IMPORT PassTypes;
+IMPORT SmooFileDefs, SmooArrays;
+
+TYPE
+  Dbase3Pointer;             (* opaque *)
+
+PROCEDURE DbaseOpen
+          ( VAR filename     : PassTypes.LongFileName ;    (* in/out *)
+                writeable     : BOOLEAN;                    (* in *)
+            VAR dbPtr        : Dbase3Pointer               (* out *)
+          )                  : BOOLEAN;                    (* out - success *)
+  (* Open the specified dBase file, which must already exist. *)
+
+PROCEDURE DbaseRead
+          (     dbPtr        : Dbase3Pointer;              (* in *)
+                MaxRecs      : CARDINAL;                   (* in *)
+                fileDef      : SmooFileDefs.FileDef;       (* in *)
+                mustComplete : BOOLEAN            (* in - partialread=error? *)
+          )                  : BOOLEAN;           (* out - success/failure *)
+  (* Read the data for a specified number of records, into data array. *)
+
+PROCEDURE DbaseWrite
+          (     dbPtr        : Dbase3Pointer;              (* in^out *)
+                numrecs      : CARDINAL;                   (* in *)
+                inFileDef    : SmooFileDefs.FileDef;       (* in *)
+                statusNow    : SmooArrays.SaveStatusEnum;  (* in *)
+                statusAfter  : SmooArrays.SaveStatusEnum   (* in *)
+          )                  : BOOLEAN;                    (* out *)
+  (* Write changed or unsaved data for a specified number of records *)
+
+PROCEDURE DbaseClose
+          (     dbPtr        : Dbase3Pointer      (* in *)
+          )                  : BOOLEAN;           (* out - success/failure *)
+  (* Closes the file associated with dbPtr. *)
+
+END  SmooDbase3. (* definition module *)
+(* CRC = 44649; 97 08 29 05 57 06 *)

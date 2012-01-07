@@ -1,0 +1,55 @@
+DEFINITION MODULE IntHandler;
+(*
+System:     PASS
+Last Edit:  August 29, 1989 1:37 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  General-purpose interrupt handling routine, which calls
+  a specified procedure variable on each interrupt. 
+
+  Not as efficient as having the handler do the work itself,
+  but its fine for something that only happens a few times per second.
+
+  Note: only supports one interrupt handler, but could easily be modified
+  to supprt several (possibly using an opaque type per handler defined.)
+  
+Revision History:
+  August 29, 1989 - extracted from DT2821.
+*)
+TYPE
+  IRQRange = [3..15];
+
+PROCEDURE DefineInterrupt
+          (   IRQ            : IRQRange; 
+              workspaceSize  : CARDINAL  (* c 500 bytes or more *)
+          )                  : BOOLEAN;  (* success or failure *)
+  (* Define an interrupt. Only one successful call to DefineInterrupt *)
+  (* may be made during the life of a given overlay. *)
+  
+
+PROCEDURE StartInterrupt( handlerWork : PROC);
+  (* Start the interrupt, specifying the the routine *)
+  (* which is to be called on each interrupt. At some point, this *)
+  (* routine will call DisableInterrupt. *)
+  (* Only one call to StartInterrupt for a given IRQ may be given *)
+  (* during the life of a given overlay. *)
+  
+PROCEDURE RemoveInterrupt;
+  (* Turn off the interrupt permanently. *)
+  (* It cannot be restarted in this overlay. *)
+  (* Note: this will be called automatically on overlay termination, *)
+  (* but may be called earlier if desired. *)
+
+
+PROCEDURE InterruptOff; 
+  (* Temporarily turn off the specified interrupt. *)
+  (* It can be restarted with InterruptOn, or acceessed with *)
+  (* a sofware interrupt call. *)
+
+PROCEDURE InterruptOn;
+  (* Turn interrupt back on after InterruptOff *)
+
+END IntHandler. (* definition module *)
+

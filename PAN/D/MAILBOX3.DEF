@@ -1,0 +1,36 @@
+DEFINITION MODULE MailBox3;
+(*
+System:     Repertoire supplement
+Last Edit:  March 25, 1991 11:45 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Extension of module MailBox. (Maybe merge into MailBox2 later?)
+
+Revision History:
+  March 24-25, 1991 - new
+*)
+IMPORT ScrnTypes;
+(* The purpose of the next 2 procedures is to save user entries to *)
+(* a display frame so that they can be used as the defaults next time. *)
+
+PROCEDURE SaveFrameFields( frame : ScrnTypes.DisplayFrame);
+  (* Write a message to the mailbox; the message name is the same *)
+  (* as the name of the current frame; the message contains the contents *)
+  (* of all the named display fields in the display frame. The internals *)
+  (* of the message are private, for use only by RestoreFrameFields. *)
+
+PROCEDURE RestoreFrameFields( frame : ScrnTypes.DisplayFrame);
+  (* Try to read a message from the mailbox; the message name is the same *)
+  (* as the name of the current frame. No action if message not found. *)
+  (* If found, then any named display fields included in the message, *)
+  (* which are also in the display frame, will be copied into the display *)
+  (* frame. Mismatches are not an error; they are simply ignored. *)
+
+PROCEDURE ReadFrameWithDefaults( VAR nextFrame : ScrnTypes.AFrameName);
+  (* Assumes MainFrame is active. Reads the specified frame, then *)
+  (* calls RestoreFrameFields and presents to user for input. *)
+
+END MailBox3. (* definition module *)
+(* CRC = 45044; 91 03 25 11 45 40 *)

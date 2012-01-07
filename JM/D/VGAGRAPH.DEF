@@ -1,0 +1,227 @@
+DEFINITION MODULE VGAGraphics;
+(*
+Copyright (c) Delta Software, 1993-2004. All rights reserved.
+System:     System Enhancements Library
+Last Edit:  January 26, 2004
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  XGA 1024 x 768 x 256 color graphics primitives.
+
+Revision History:
+  March 25-26, 1993 - modeled on Hercules.DEF. Temporarily comment out
+    VStorage-related stuff to keep test pgms slim.
+		(800 x 600 x 16 graphics mode).
+    Add ClearPixelRows. Remove LoadFont, TextVert. No TextHoriz return value.
+  March 29-April 1, 1993 - add DisplayOn. Remove param from TextMode.
+    Add GetPixelRow. Generalize VCursor to any line segment.
+    Rename ClearScreenBlock to ClearRectangle.
+    Change order of multiple x,y  coordinates.
+    Add Save/RestorePixelRows.
+  April 3, 1993 - add InvertPixelRows.
+  December 1, 1994 - new procs Init and ReleaseCursorHandle.
+  December 7, 1994 - new proc VertScrollCols.
+  December 17, 1994 - extract color constants and type to Colors.DEF.
+  February 15, 1995 - eliminate procs Save/RestoreGraphicsScreen.
+  April 12, 1996 - make str param of TextHoriz be VAR to save stack space.
+  3/19/97 - new proc GetByteCol (for landscape printing).
+    & add XPix, YPix, Col0Num, ByteCol.
+	November 7, 2003 - revising for XGA graphics.
+		NOTE: HorizBytes is no longer a valid surrogate for ScreenWidthChars
+		this will require immediate changes in most (all?) client modules.
+	January 22-25, 2004 - change comments, add BytesPerCharColPerPixRow = CharWidth.
+		Add proc SaveToBMP.
+	January 26, 2004 - add proc CountNonBlankPixels, move const hOrizBytes from DEF to MOD.
+	January 26, 2004 - remove proc SetModeNumber, and const XGAGraphicsMode.
+*)
+IMPORT Colors;
+
+CONST
+  BitsPerByte = 8;
+  Xmax = 1023;
+  Ymax = 767;
+  XPix = Xmax+1;
+  YPix = Ymax+1;
+  CharHeight = 14;                   (* Character height in pixels *)
+  MaxCharRow = YPix DIV CharHeight;        (* starting with 1. *)
+  CharWidth = 8;           (* Character width in pixels - but ambiguous phrasing. *)
+	BytesPerCharColPerPixRow = CharWidth;   (* preferable because unambiguous. *)
+	ScreenWidthChars = XPix DIV CharWidth;
+
+TYPE
+  Xcoord = [0..Xmax];
+  Ycoord = [0..Ymax];
+  Col0Num = [0..ScreenWidthChars-1];  (* Only used in VGAPrint. *)
+  PixelRow = ARRAY Col0Num OF CHAR;   (* Only used for monochrome projection. *)
+  ByteCol = ARRAY Ycoord OF CHAR;
+
+PROCEDURE Init;
+  (* Call once (again is ignored) in each main overlay that uses graphics. *)
+
+PROCEDURE SetBackground( color : Colors.AColor);
+  (* Applies to all clear operations. *)
+PROCEDURE GetBackground() : Colors.AColor;
+
+PROCEDURE SetForeground( color : Colors.AColor);
+  (* Applies to all pixel, line, and text writes. *)
+PROCEDURE GetForeground() : Colors.AColor;
+
+PROCEDURE DisplayOn( on : BOOLEAN);
+  (* Turn the display on or off. Must be used to turn on after mode change. *)
+  (* Leaving off minimizes settling flashes. Also makes for faster access *)
+  (* to display memory. *)
+
+PROCEDURE GraphicsMode( clear : BOOLEAN);
+  (* If in text mode, switch to graphics mode. Optionally, clears screen *)
+  (* to black; user must make separate call to ClearScreen to set backgnd. *)
+  (* Leaves the display off, to settle. *)
+  (* User must call DisplayOn(TRUE) before anything can be seen. *)
+  (* On first call, saves text mode and state. *)
+
+PROCEDURE TextMode;
+  (* Switch to the text mode that was in effect before GraphicsMode. *)
+  (* Always clears the screen, and leaves the display off (to settle). *)
+  (* User must call DisplayOn(TRUE) before anything can be seen. *)
+
+PROCEDURE ClearScreen;
+  (* If in graphics mode, clear screen: set all to background color. *)
+  (* This automatically includes a call to StartNewCurve. *)
+
+
+PROCEDURE ClearPixelRows
+          (    startY        : Ycoord;        (* First pixel row to clear *)
+               stopY         : Ycoord         (* Last pixel row to clear *)
+          );
+  (* Set the specified pixel rows (full width) to background color. *)
+
+PROCEDURE ClearRows
+          (    startRow      : CARDINAL;         (* First row to clear *)
+               nRows         : CARDINAL          (* Number of rows to clear *)
+          );
+  (* Set rows, from startRow to startRow+nrows+1, to background color. *)
+  (* These are text-sized rows, not pixel rows. *)
+
+PROCEDURE ClearRectangle
+          (    startCol      : CARDINAL;         (* First column to clear *)
+               stopCol       : CARDINAL;         (* Last column to clear *)
+               startY        : Ycoord;           (* First pixel row to clear *)
+               stopY         : Ycoord            (* Last pixel row to clear *)
+          );
+  (* Clears a block of graphics info from the screen.  Specified by columns
+    (8 pixels wide) in the x-dimension.  Y limits can be any pixel values.
+    All limits are INCLUSIVE - stopCol and stopY will both be cleared.
+    Column and pixels both numbered from 0.
+  *)
+
+PROCEDURE VertScrollCols
+          (    startCol      : CARDINAL;         (* First column *)
+               stopCol       : CARDINAL;         (* Last column *)
+               startY        : Ycoord;           (* First pixel row *)
+               stopY         : Ycoord;           (* Last pixel row *)
+               scrollPix     : INTEGER           (* # pixel rows to scroll *)
+          );
+  (* Scrolls a block of graphics info on the screen.  Specified by columns
+    (8 pixels wide) in the x-dimension.  Y limits can be any pixel values.
+    All limits are INCLUSIVE - stopCol and stopY will both be scrolled.
+    Column and pixels both numbered from 0.
+    scrollPix is the count of scrolling distance. If positive, scrolls up.
+    If negative, scrolls down. If zero, has no effect.
+  *)
+
+
+PROCEDURE StartNewCurve;
+  (* Called to indicate that the next DrawLineTo() will be the beginning *)
+  (* of a new line segment, so will actually just cause a single point *)
+  (* to be plotted, to prevent spurious segment drawing to the first *)
+  (* point of a curve. *)
+  (* The effect of this is undone when a point is displayed, via *)
+  (* DrawLineTo or SetPoint; the next DrawLineTo will actually draw a line. *)
+
+PROCEDURE SetPoint(x : Xcoord; y : Ycoord);
+ (* Turn on this point, using the current color. *)
+
+PROCEDURE VertLine( x : Xcoord; y1, y2 : Ycoord);
+
+PROCEDURE HorizLine( x1, x2 : Xcoord; y : Ycoord);
+
+PROCEDURE DrawLineTo(X : Xcoord; Y : Ycoord);
+  (* Draw line from last point set by SetPoint or by DrawLineTo, *)
+  (* unless StartNewCurve was just invoked; then just draw the point. *)
+
+PROCEDURE DrawLine(x1 : Xcoord; y1 : Ycoord; x2 : Xcoord; y2 : Ycoord);
+  (* Draw a line from  (x1,y1) to (x2,y2) *)
+
+
+PROCEDURE TextHoriz
+          (    x   : Xcoord;           (* x pixel coordinate, left 1st char *)
+               y   : Ycoord;           (* y pixel, bottom of 1st char *)
+           VAR str : ARRAY OF CHAR     (* string to display *)
+          );
+  (* Displays horizontally, in graphics mode, the string starting at the *)
+  (* pixel coordinates given.  Characters that will go off-screen are not *)
+  (* displayed *)
+  (* x,y is lower left corner of rectangle that receives text. *)
+
+
+PROCEDURE SavePixelRows
+          (    startY        : Ycoord;        (* First pixel row to clear *)
+               stopY         : Ycoord         (* Last pixel row to clear *)
+          );
+  (* Save the specified rows. No more than 14 pixel rows (1 char row) may be specified. *)
+  (* If rows are already saved, they will be restored before this is done. *)
+  (* If SaveGraphicsScreen is active, this is an error.  *)
+  (* Intended to permit small message window to overlay main graphic. *)
+
+PROCEDURE RestorePixelRows;
+  (* If SavePixelRows is active, restores those rows. *)
+
+
+PROCEDURE DrawCursor
+          (   handle: CARDINAL;
+              x1, x2 : Xcoord;
+              y1, y2 : Ycoord;
+              how    : Colors.AColor
+          );
+  (* Draws a color-inverted "cursor line" between the specified points, *)
+  (* associating it with the specified handle (numbered from 0). *)
+  (* "how" specifies which color bits are to be inverted. *)
+  (* Automatically clears this cursor handle from its prev location if any. *)
+  (* Note: if a cursor is written over, then ClearCursor won't work right. *)
+  (* However multiple cursors may cross without problem. *)
+
+PROCEDURE ClearCursor( handle : CARDINAL);
+  (* Removes a cursor (re-invert it), restoring the contents under it. *)
+
+PROCEDURE NewCursorHandle( VAR handle : CARDINAL) : BOOLEAN;
+  (* return an unused cursor handle. Returns handle 0 with FALSE if none. *)
+
+PROCEDURE ReleaseCursorHandle( VAR handle : CARDINAL);
+  (* Returns cursor handle for possible re-assignment. *)
+
+PROCEDURE GetPixelRow( row : Ycoord; VAR pix : PixelRow);
+  (* Get specified pixel row as monochrome: those bits are 1 which *)
+  (* are different than the current background color. *)
+
+PROCEDURE CountNonBlankPixels( y : Ycoord; startCol, stopCol : CARDINAL  ) : CARDINAL;
+	(* count the number of pixels which differ from the background color,
+	 on the specified horizontal scan line, between the specified text columns, inclusive.  *)
+
+PROCEDURE InvertPixelRows
+          (    startY        : Ycoord;        (* First pixel row to invert *)
+               stopY         : Ycoord;        (* Last pixel row to invert *)
+               how           : Colors.AColor  (* which colors to invert. *)
+          );
+  (* Invert the specified pixel rows. This is a self-reversing operation. *)
+
+PROCEDURE GetByteCol( col: Col0Num; VAR pix : ByteCol);
+  (* Get specified column of bytes as monochrome: those bits are 1 which *)
+  (* are different than the current background color. *)
+  (* Intended for printing color screen on black/white printer. *)
+
+PROCEDURE SaveToBMP( VAR filename : ARRAY OF CHAR ) : BOOLEAN;
+	(* Save screen to specified file in uncompressed BMP format.
+	 Default file extension is BMP. *)
+
+END  VGAGraphics. (* definition module *)
+(* CRC = 19405;104 01 26 23 13 12 *)

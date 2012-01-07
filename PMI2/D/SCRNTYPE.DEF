@@ -1,0 +1,132 @@
+DEFINITION MODULE ScrnTypes;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *  Modified  March 8, 1990 - mbc.  Decimal places for Reals.
+ *            June 18, 1990 - mbc.  DecimalPlaceType starts at -1.
+    December 13, 1994 - eliminate VWindows.AWindowHandle.
+      Decrease ImageElement.text HIGH from 255 to 100.
+      Eliminate EditorCode and editor fields
+    December 14, 1994 - eliminate attribute references, but leave placeholders
+      in PackedFrame and ImageElement, so not to mess up screen file alignment.
+ *)
+
+IMPORT GenLists;
+IMPORT MsColors;
+IMPORT NdxTypes;
+IMPORT NumTypes;
+IMPORT VWindows;
+
+  CONST
+    GotoCode = 'J';
+    StringCode = 'S';
+    IntCode = 'I';
+    RealCode = 'R';
+    GroupMember = 'C';
+    DispCode = 'D';
+
+    ProgramExit = '0';
+    ContinueInput = 'CONTINUE';
+    SubmitInput = 'SUBMIT';
+    CancelInput = 'CANCEL';
+
+    FieldTypeCode = 65532;
+    MaxDecPlaces = 20;                                     (* JDM/MBC *)
+
+  TYPE
+    DummyAttrib = CHAR;      (**** JDM 12/94 *)
+    FrameKey = INTEGER;
+    AFrameName = NdxTypes.RecNameStr;
+
+    DecimalPlaceType = [-1 .. MaxDecPlaces];        (* JDM/MBC *)
+
+    DisplayFile = NdxTypes.NdxFileType;
+
+    DisplayFrame = POINTER TO DisplayFrameRec;
+    DisplayFrameRec =
+      RECORD
+        ThisFrame, HelpFrame, parent,
+            normlnext : AFrameName;
+        PushedFrame : DisplayFrame;
+        CurrentField, VirtualWidth, VirtualHeight,
+            RowsScrolled, ColsScrolled, headline :
+            CARDINAL;
+        startcol, endcol, startrow, endrow: CARDINAL;
+        FromFile : DisplayFile;
+        self, LinkedFrames, DataList, PromptList,
+            HelpList, EdFieldList, FieldList,
+            ImageList: GenLists.GenList;
+        Caption: ARRAY [0..31] OF CHAR;
+        EntryBox, ExitBox: VWindows.BoxStr;
+        pbfor, pbbak, selfor, selbak, normfor, normbak,
+            bordfor, bordbak, msgfor, msgbak, promfor,
+            prombak : MsColors.AColor;
+        action : CHAR;
+        FrameChanged, ClearFirst, ClearAfter,
+            SelfSharedWithFile : BOOLEAN;
+      END;
+
+    PackedFrame = POINTER TO PackedFrameRec;
+    PackedFrameRec =
+      RECORD
+        VirtualWidth, VirtualHeight, headline :
+            CARDINAL;
+        startcol, endcol, startrow, endrow: CARDINAL;
+        Caption: ARRAY [0..31] OF CHAR;
+        EntryBox, ExitBox: VWindows.BoxStr;
+        pbfor, pbbak, selfor, selbak, normfor, normbak,
+            bordfor, bordbak, msgfor, msgbak, promfor,
+            prombak : MsColors.AColor;
+        pbatrX, selatrX, normatrX, bordatrX, msgatrX, promatrX : DummyAttrib;
+        box, action : CHAR;
+        ClearFirst, ClearAfter : BOOLEAN;
+      END;
+
+    InputFieldPtr = POINTER TO InputFieldRecord;
+    InputFieldRecord =
+      RECORD
+        fnam : ARRAY [0..15] OF CHAR;
+        ImageNum, PromptNum : CARDINAL;
+        ChangeMade, req : BOOLEAN;
+        HelpFrame : AFrameName;
+        CASE typ : CHAR OF
+          DispCode, StringCode:
+            (* no extra data for display fields and
+               string fields, but notice that you could
+               add an input mask here *)
+        | GotoCode:
+           MenuKey : CARDINAL;
+           ReturnVal: AFrameName;
+        | GroupMember:
+           ChoiceKey : CARDINAL;
+           GroupSize, GroupID : CARDINAL;
+           selected: BOOLEAN;
+        | IntCode:
+           iMax, iMin : LONGINT;
+        | RealCode:
+           rMax, rMin : NumTypes.Real8;
+           decimalPlace : DecimalPlaceType;      (* JDM/MBC *)
+        END;
+      END;
+
+    ImageElmtPtr = POINTER TO ImageElement;
+    ImageElement =
+      RECORD
+        row, col, field: CARDINAL;
+        foreg, backg: MsColors.AColor;
+        atrX: DummyAttrib;
+        text: ARRAY [0..100] OF CHAR;
+      END;
+
+  PROCEDURE InitDisplayFrame(VAR FrameRec: DisplayFrame );
+
+  PROCEDURE InitField(VAR TheField: InputFieldRecord);
+
+END ScrnTypes.
+(* CRC = 64682; 94 12 14 11 53 04 *)

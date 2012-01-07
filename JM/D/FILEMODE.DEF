@@ -1,0 +1,71 @@
+DEFINITION MODULE FileModes;
+(*
+Copyright (c) Delta Software, 1991-2000. All rights reserved.
+System:     Repertoire extension
+Last Edit:  May 26, 2000 7:27AM
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Define and set DOS file access and sharing modes.
+
+Revision History:
+  April 9, 1991 - new
+	May 26, 2000 - add OpenWithModeLFN for Long File Name support.
+*)
+IMPORT StringIO;
+TYPE FileMode = CARDINAL;    (* note only lower byte is used in DOS 5. *)
+
+CONST
+  ReadAccess =  0;
+  WriteAccess=  1;
+  RWAccess   =  2;
+
+  ShareNone  = 10H;
+  ShareRead  = 20H;
+  ShareWrite = 30H;
+  ShareRW    = 40H;
+
+  NoInherit  = 80H;
+
+PROCEDURE SetMode( mode : FileMode);
+  (* Saves the present file mode, and sets it as requested; *)
+  (* call before file is opened *)
+
+PROCEDURE RestoreMode;
+  (* Restore file mode to state before previous SetMode; may be called *)
+  (* after file is opened. *)
+
+PROCEDURE OpenWithMode
+          ( VAR handle       : CARDINAL;
+                name         : ARRAY OF CHAR;
+                mode         : FileMode
+          )                  : StringIO.ErrorMessage;
+  (* Same as FileIO.OpenFile, but with mode added. *)
+
+PROCEDURE OpenWithModeLFN
+          ( VAR handle       : CARDINAL;
+                name         : ARRAY OF CHAR;
+                mode         : FileMode
+          )                  : StringIO.ErrorMessage;
+  (* Supports Long File Names under DOS 6 or higher; reverts to OpenWithMode
+	 under DOS 5. *)
+
+
+PROCEDURE CreateWithMode
+          ( VAR handle       : CARDINAL;
+                name         : ARRAY OF CHAR;
+                mode         : FileMode
+          )                  : StringIO.ErrorMessage;
+  (* Same as FileIO.CreateFile, but with mode added. *)
+
+PROCEDURE FindWithMode
+          ( VAR handle       : CARDINAL;
+            VAR name         : ARRAY OF CHAR;
+                environ      : ARRAY OF CHAR;
+                mode         : FileMode
+          )                  : StringIO.ErrorMessage;
+  (* Same as FileIO.FindFile, but with mode added. *)
+
+END FileModes. (* definition module *)
+(* CRC = 44934;100 05 26 07 27 14 *)

@@ -1,0 +1,297 @@
+DEFINITION MODULE XYGraphs;
+(*
+Copyright (c) Delta Software, 1987-2002. All rights reserved.
+System:			Pass Plus
+Last Edit:  June 24, 2002 11:30PM
+Author:			Jonathan March
+Language:		Logitech Modula
+
+Description:
+  Interface with low-level display routines.
+Revision History:
+  July 6, 1990 - mbc.  New module cloned from SmooDraw.  Additions are
+    commented MBC.  Procedure names prefixed by XY to distinguish from
+    those in SmooDraw.
+  July 9, 1990 - mbc.  Change import of array pointer types.  Add procedures
+    from internal modules in xygraphs.mod.
+  July 12, 1990 - mbc.  Add XYGetYLow to supply YLow to higher level.
+  April 2, 1993 - remove DumpScreen, InitFont (not used).
+    Add XYSwitchToText, XYBackToGraphics, XYVertLine.
+    Use REAL instead of Real8.
+  April 6, 1993 - add XYSetColor, XYClearYLabels.
+  April 7, 1993 - remove NoChange from type NoneToMany.
+    Add XYSetTitleLine, and nTitle param to XYSetNumberWindows.
+  September 4, 1993 - reorder procedure defs to reflect calling order.
+    Update comments to procs. Simplify spec for XYYCoordinate.
+    Add proc XYDescribeGrid. Add enumeration VeryMany to NoneToMany.
+  March 15-16, 1994 - add enumeration RequestExact, and param exactRequest
+    to proc XYSetYNumericFormat, and new proc XYDrawYTextLabels.
+  March 20-21, 1994 - add param verticalConnect to XYDrawTrace.
+    Add type FirstDotLocation. Add param dotAligment to proc XYSetDrawXRange.
+    Add param centerCoords to proc XYInitXCoord.
+  March 21, 1994 - remove param matchValue from proc DrawMark (now uses
+    boolean array), and change data array from Char to Card pointer.
+    Add param missingPtr to proc XYDrawTrace.
+  March 24, 1994 - add nelemsMiss param to XYDrawTrace; reorder params.
+    Add proc XYReportGraphicMode.
+  January 17-18, 1995 - add thickness param to XYDrawTrace, and proc
+    ReportMaxThickness.
+  February 4, 1995 - add interruptible param to XYDrawTrace
+  February 15, 1995 - eliminate obsolete procs XYSwitchToText,
+    XYBackToGraphics;
+  April 12, 1996 - make title line and label be VAR, to save stack space.
+  May 10, 1996 - change params to XYDrawTrace; rename "missing" to "bool"
+    and add new omitBool & omitMiss params.
+  May 20, 1996 - add proc XYAdjustWindowSize.
+  September 1-2, 1997 - adapt to arrays with different startTimes;
+    changes in procs XYInitXCoord, XYDrawMark, and XYDrawTrace.
+  September 19, 1997 - support positive origin for graphed data in XYDrawTrace,
+    XYInitYCoord.
+  June 24, 2002 - add fillMissing param to XYDrawTrace. **** Needs more thought.
+  June 24, 2002 - change fillMissing from boolean to CARDINAL = 0,1, or 2.
+
+*)
+FROM ArrayPtrs IMPORT CardArrayPtr;
+
+TYPE
+  NoneToMany= (RequestExact, None, Few, Some, Many, VeryMany);
+  FirstDotLocation = (TimeZero, TimeHalf);
+
+CONST
+  MaxNumWindows = 10;         (* maximum # windows allowed. *)
+
+PROCEDURE XYSetNumberWindows( nWin, nTitle : CARDINAL);
+  (* say how many windows the screen will be divided into, *)
+  (* and how many title lines the screen will have. *)
+
+PROCEDURE XYAdjustWindowSize( wn : CARDINAL; size : CARDINAL);
+  (* For the specified window, set its size, if possible, to
+    size/MaxCard.
+  *)
+
+PROCEDURE XYSetTitleLine( n : CARDINAL; VAR str : ARRAY OF CHAR);
+  (* set the contents of title line n (starts with 1). *)
+  (* Ignored if n is out of range. *)
+
+PROCEDURE XYSetColor( color : CARDINAL);
+  (* sets the color for upcoming draw operations, until changed. *)
+
+PROCEDURE XYBeginGraphicsMode();
+  (* save screen and set it for graphics *)
+
+PROCEDURE XYEndGraphicsMode();
+  (* reset normal (text) mode and restore entry screen. *)
+
+PROCEDURE XYReportGraphicMode() : BOOLEAN;
+  (* Are we in graphics mode now? *)
+
+
+PROCEDURE XYSetYNumericFormat
+          ( nDigits          : CARDINAL;
+            spacing          : NoneToMany;
+            exactRequest     : CARDINAL    (* if spacing = RequestExact *)
+          );
+  (* Specify the width of the left margin of displays, into which Y-axis *)
+  (* numeric labels must be fit; also specify roughly how tightly spaced *)
+  (* these labels should be. *)
+
+PROCEDURE XYClearYLabels( wn : CARDINAL);
+  (* Clear the tick marks and labels to the left of this window's Y axis. *)
+
+PROCEDURE XYSetDrawXRange
+          ( xLow, xHigh, xInterval : REAL;
+            dotAlignment : FirstDotLocation
+          );
+  (* define range of graph to display, in user's arbitrary units.
+    xInterval is the interval between x tick marks.
+    This is also the interval between x numeric labels, unless there
+    are too many to fit evenly, in which case only some get included.
+    Param dotAligment determines where, in the interval 0 to 1 (interval
+    length), the first data point should be considered to fall.
+  *)
+
+
+PROCEDURE XYClearWindow( wn : CARDINAL);                 (* in *)
+  (* clear this window. If wn=0, clear the whole screen. *)
+
+PROCEDURE XYDescribeGrid( wn : CARDINAL; horizY, vertX : INTEGER);
+  (* If horizY is negative, this window will have no horizontal grid lines.
+    Otherwise, it represents the color of those lines.
+    Likewise for vertX. Grid lines are drawn at tick marks.
+    Default is no grid lines.
+  *)
+
+PROCEDURE XYDrawAxes( wn : CARDINAL);                    (* in *)
+  (* Draw a set of axes for this window. *)
+  (* Includes X-axis tick marks, that were computed in XYSetDrawXRange. *)
+  (* Includes vertical grid lines if specified in XYDescribeGrid. *)
+
+PROCEDURE XYDrawXLegend();
+  (* Draw the X legend, including low and high values, for the screen. *)
+  (* Also the titles underneath it, if any. *)
+
+PROCEDURE XYDrawYNumericLabels
+          ( wn               : CARDINAL;
+            lowRange,
+            highRange        : REAL);
+  (* Draw the numeric labels and tick marks on the Y axis for this window. *)
+  (* Includes horizontal grid lines if specified in XYDescribeGrid. *)
+
+PROCEDURE XYDrawYTextLabels
+          ( wn               : CARDINAL;         (* which window? *)
+            lowRange,
+            highRange        : REAL;
+            delim            : CHAR;             (* delimiter in labStr *)
+            VAR labStr       : ARRAY OF CHAR     (* in - label values. *)
+          );
+  (* Instead of numeric labels in this window, draw text labels at integer
+    y-coordinates (0, 1, 2...). The labels for each coordinate are
+    delimited in labStr by the character delim. A label will be truncated
+    if it is longer than the width specified in proc XYSetYNumericFormat.
+  *)
+
+PROCEDURE XYDrawLabel( wn : CARDINAL;                    (* in *)
+                     VAR label : ARRAY OF CHAR;          (* in *)
+                     pointerLabel : ARRAY OF CHAR);    (* in - curr/coord *)
+  (* Display the label in this window, and indicate if the window *)
+  (* is selected (current), and/or if the windows are coordinated *)
+
+
+PROCEDURE XYDrawTrace( wn : CARDINAL;              (* in - window to use *)
+                       interval : REAL;            (* in - units per point. *)
+                       startTime: REAL;            (* in - added 9/97 *)
+                       dataPtr : CardArrayPtr;     (* in - to data array. *)
+                       nelems : CARDINAL;          (* in - size of array. *)
+                       boolPtr    : CardArrayPtr;  (* in - array of "bool" *)
+                       omitBool   : BOOLEAN;       (* in - omit or use bool? *)
+                       dataPoint1 : CARDINAL; (* in - first usable index *)
+                       boolPoint1 : CARDINAL; (* in - first DATA index with bool *)
+                       boolPointN : CARDINAL; (* in - last DATA index with bool *)
+                       lagBool    : INTEGER;  (* in - DATA index at bool^[0] *)
+                       signedData : BOOLEAN;       (* in - TRUE if data Int *)
+                       scattered  : BOOLEAN;       (* in - or connected. *)
+                       verticalConnect : BOOLEAN;  (* in - if connected *)
+                       fillMissing : CARDINAL;     (* in - how fill near missing *)
+                       thickness       : CARDINAL; (* in - pixel thickness *)
+                       origin        : CARDINAL;   (* in - data value @ y-origin *)
+                       relativeScale : REAL;       (* in *)
+                       interruptible : BOOLEAN     (* in - stop if key? *)
+                    )                : BOOLEAN;    (* out - completed? *)
+  (* Draw the specified data in the specified window at the specified
+    y scales.  Assumes x-scale as implied by XYSetDrawXRange. Points
+    not in the current x-range will not be drawn.
+    If the array boolPtr is non-null, then it is used to determine
+    which data points are to be omitted or included, depending on the
+    sense of "omitBool".
+
+    The data and bool arrays may have different starting and ending times; the
+    difference is given in param "lagBool". Not all data points need be shown:
+    the first and last candidate's indices are dataPoint1" and "nelems". The
+    indices of the first and last data points with matching bool elements are
+    "boolPoint1" and "boolPointN". If boolPoint1 > dataPoint1 or boolPointN <
+    nelems, then the data points with no corresponding bool element are
+    considered non-missing (it is up to the caller to preadjust dataPoint1 and
+    nelems if that is not the desired behavior).
+
+     Points can be scattered or connected. If they are connected, then they may
+     be connected diagonally or vertically. If they are scattered and
+     verticalConnect, they will be drawn as horizontal bars without the
+     vertical lines.
+
+     If fillMissing > 0 and connected and not verticalConnect, then the line
+     before the first or after the last non-missing point will extend beyond
+     the non-missing point. The x-coordinate of the extension will be halfway
+     to the missing point. The y-coordinate of the extension will be equal to
+     the non-missing point (a horizontal segment) if fillMissing = 1, or will
+     be halfway to the missing point's value if fillMissing =2. (useful if even
+     missing points were used in the smoothed line.)
+
+     If relativeScale is 1.0, then the raw data value 32768 (internal
+     constant DefaultDataRange) will be mapped to the top of the Y-axis for
+     this window. If relativeScale is smaller/larger, then the same data will
+     be displayed smaller/larger.
+
+     origin is the raw data value which will be mapped to the bottom of
+     the Y-axis for this window.
+
+     If interruptible and key is struck, stops drawing and returns false.
+  *)
+
+PROCEDURE XYDrawMark
+          (     wn           : CARDINAL;          (* in *)
+                dataPtr      : CardArrayPtr;      (* in *)
+                interval     : REAL;              (* in *)
+                startTime    : REAL;              (* in - added 9/97 *)
+                nelems       : CARDINAL;          (* in *)
+                low, high    : CARDINAL           (* in *)
+          );
+  (* draw a mark on the graph for every x-value where the data in *)
+  (* matchData is TRUE. The mark goes from low to high. *)
+  (* Note **** this will be superceded by the definition of a Mark type. *)
+
+PROCEDURE XYInitXCoord
+          (     interval : REAL;                  (* in *)
+                startTime: REAL;                  (* in - added 9/97 *)
+                nelems : CARDINAL;                (* in *)
+                dataPoint1 : CARDINAL;             (* in - added 9/27 *)
+                centerCoords : BOOLEAN;           (* in  *)
+            VAR FirstPoint, LastPoint: CARDINAL;  (* out *)
+            VAR prevX : CARDINAL                  (* out *)
+          )                          : BOOLEAN;   (* success/failure *)
+  (* Initialize X coordinate estimation (mostly for internal use).
+    Given the interval between points (in user units) and the number
+    of points in an array, prepare to display whichever points are
+    visible. Param centerCoords is true if coordinates are desired
+    in the center of the data intervals (e.g. scattered, or connected
+    diagonally), are is false if coordinates are desired at the end
+    of the data intervals (e.g. for marks, or points connected vertically,
+    i.e. histograms.
+    Param dataPoint1 is the index of first data point which is not missing.
+
+    Returns FirstPoint and LastPoint, which are the indices (1+)
+    of the first and last visible points in the data array, and also
+    sets internal values to prepare for XYNextXCoordinate.
+
+    Also returns prevX, the value of the start of the interval of the
+    first point.
+  *)
+
+PROCEDURE XYNextXCoordinate() : CARDINAL;
+  (* Call repeatedly after XYInitXCoord. Returns the x pixel coordinate *)
+  (* of each point in order (from FirstPoint to LastPoint). *)
+
+
+PROCEDURE XYInitYCoord( wn, origin : CARDINAL;
+                        relativeScale : REAL );
+  (* Initialize Y coordinate estimation.Call before XYYCoordinate.
+    See XYDrawTrace for description of origin and relativeScale.
+    As of 9/97, not used externally at all, but exported to match
+    XYYCoordinate, which is used externally.
+  *)
+
+PROCEDURE XYYCoordinate( dataValue  : CARDINAL;(* in - point from array *)
+                         signedData : BOOLEAN  (* in - interpret dataValue signed? *)
+                       ) : CARDINAL;
+  (* Compute vertical pixel coordinate for this point.
+     Scales the value to the window size, and clip it if necessary.
+     XYInitYCoord must have been called beforehand (either explicitly
+     or implicitly by a prior call to XYDrawTrace.
+  *)
+
+PROCEDURE XYGetYLow( wn : CARDINAL ) : CARDINAL;
+  (* returns the y-coordinate of the x-axis for the given window. *)
+
+PROCEDURE XYDrawVCursor( xCursorLoc : REAL );
+  (* Draw a vertical cursor at x value given in data (not screen) units. *)
+
+PROCEDURE XYClearVCursor;
+  (* Remove the vertical cursor from the screen *)
+
+PROCEDURE XYVertLine( x, y1, y2 : CARDINAL);
+  (* These are pixel coordinates; this is a bit clumsy. *)
+
+PROCEDURE ReportMaxThickness( VAR points, lines : CARDINAL);
+  (* Tell the client what the max allowed values are for pen width. *)
+
+END  XYGraphs. (* definition module *)
+(* CRC = 21952;102 06 24 23 30 56 *)

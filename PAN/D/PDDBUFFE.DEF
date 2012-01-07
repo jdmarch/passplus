@@ -1,0 +1,90 @@
+DEFINITION MODULE PDDBuffers;
+(*
+Copyright (c) Delta Software, 1991-1995. All rights reserved.
+System:     Pass Plus
+Last Edit:  February 13, 1995 2:45 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  PassDigDisplay buffer interface.
+  Produces buffers of multi-channel digitized data from disk; also
+  tries to anticipate what buffers will be requested, and have
+  them ready ahead of time.
+  The night of data is considered to be divided into equal chunks,
+  for example, each of 1 second length. The chunks are numbered
+  starting at 1, and a chunk is retrieved by its chunk number.
+
+Revision History:
+  May 24-June 1, 1991 - new
+  June 10, 1991 - add return value from Init.
+  August 29, 1993 - new proc GetNumChunksAvail.
+  October 10, 1993 - Init no longer has return value.
+  February 13, 1995 - add proc AsynchronousTrigger.
+*)
+IMPORT SYSTEM;
+IMPORT PassTypes;
+
+TYPE
+  ChunkNumber = PassTypes.ChunkNumber;
+  StrategyType = ( MoveManual, MoveAutoForward, MoveAutoReverse);
+  LookAheadInfo =
+    (* Info to anticipate what buffs will be needed next. *)
+    RECORD
+      strategy     : StrategyType;
+      startChunk     : ChunkNumber;   (* 1st chunk in actual current display *)
+      widthChunks    : CARDINAL;      (* width of current display *)
+      chunksPerPage  : CARDINAL;      (* interval between displays *)
+      delayTicks   : CARDINAL;        (* pause duration in MoveAuto modes *)
+    END; (* record  *)
+  
+PROCEDURE GetNumChunksAvail() : ChunkNumber;
+  (* Returns the number of chunks available: a chunk is considered *)
+  (* available if ANY (doesn't have to be ALL) channel has data. *)
+  (* Can be called before Init. *)
+
+
+PROCEDURE Init;
+  (* Allocates and initializes the buffer pool. *)
+  (* Should be called after most other memory has been allocated, *)
+  (* because will take everything it can get. *)
+  (* In particular, all the input files should already have been *)
+  (* opened and initialized. *)
+  (* But note that module will release EMS when allocation request is made. *)
+  (* This is done transparently. *)
+
+PROCEDURE Dispose;
+  (* Release all memory in the buffer pool. *)
+
+
+PROCEDURE LockChunk
+          (     chunkNo      : ChunkNumber;      (* in *)
+            VAR addr         : SYSTEM.ADDRESS    (* out *)
+          )                  : BOOLEAN;          (* out - got it. *)    
+  (* Provides an address to a chunk of data. *)
+  (* The first chunk of the night is numbered 1. *)
+  (* If not found, chunk will be all zeroes, but will still be locked. *)
+  (* Must be followed by UnlockChunk. *)
+
+PROCEDURE UnlockChunk;
+  (* Makes the address, obtained by LockChunk, be undefined. *)
+
+
+PROCEDURE InitLookAhead( VAR info : LookAheadInfo (* in *) );
+  (* Must be called whenever display location or strategy changes, *)
+  (* after display is done, but before LookAhead itself is called, *)
+
+
+PROCEDURE LookAhead;
+  (* Call when no more data are needed for the moment, while
+     waiting for a user keystroke or a specified duration.
+     Looks ahead to the extent possible (mem and time), then returns. 
+     Will also be stopped by a call to AsynchronousTrigger (would
+     be called indirectly from a critical error handler).
+  *)
+
+PROCEDURE AsynchronousTrigger;
+  (* Causes LookAhead to terminate without timeout or keystroke. *)
+
+END PDDBuffers. (* definition module *)
+(* CRC = 43642; 95 02 13 14 45 44 *)

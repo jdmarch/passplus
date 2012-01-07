@@ -1,0 +1,29 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ScrnSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE FieldTypes;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+  FROM ScrnTypes IMPORT DisplayFile;
+
+  PROCEDURE TypeCode( DspFile: DisplayFile; TypeName:
+      ARRAY OF CHAR ): CHAR;
+
+  PROCEDURE GetDefaultPrompt( TypeCode: CHAR; VAR
+      TheStr: ARRAY OF CHAR );
+
+  PROCEDURE SetDefaultPrompt( TypeName: ARRAY OF CHAR;
+      TheStr: ARRAY OF CHAR );
+
+END FieldTypes.

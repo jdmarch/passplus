@@ -1,0 +1,42 @@
+DEFINITION MODULE PDDScFind;
+(*
+Copyright (c) Delta Software, 1993
+System:     PASS PLUS
+Last Edit:  November 1, 1993 10:13 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Search a scored record to find user-specified values.
+
+Revision History:
+  October 30-November 1, 1993 - new.
+*)
+IMPORT PDDScore, PDDTypes;
+
+TYPE
+  SearchWhere = (SearchNext, SearchPrev, SearchFirst, SearchLast);
+
+PROCEDURE FindWhat( whichField   : PDDTypes.ScoreFieldType) : BOOLEAN;
+  (* Asks user to enter search string for the specified field. Saves
+    that search field and string for next FindWhere.
+    Returns false if cancelled.
+    **** Note: this dependence on static data between the two procs
+    ***  is bad design. It is necessitated by PDDMenus limited
+    ***  parameter-passing capabilities to message handlers.
+  *)
+
+PROCEDURE FindWhere
+          ( VAR sNight       : PDDScore.ScoredNight;       (* in *)
+                where        : SearchWhere;                (* in *)
+                pageNow      : PDDScore.PageNumber;        (* in *)
+                maxPage      : PDDScore.PageNumber;        (* in - end of rec *)
+            VAR pageFound    : PDDScore.PageNumber         (* out *)
+          )                  : BOOLEAN;                    (* out - found? *)
+  (* Actually search at specified location of specified night,
+    using the field and string specified in the previous call to FindWhat.
+    Return location found if any.
+  *)
+
+END PDDScFind. (* definition module *)
+(* CRC = 52908; 93 11 01 22 13 40 *)

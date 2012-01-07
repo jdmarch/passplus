@@ -1,0 +1,144 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE Drectory;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+  November 7, 1993 - add back procs FindNextFile, FindFiles, MkDir
+    (and therefore also SaveDTA, RestoreDTA).
+ *
+ *)
+  FROM SYSTEM IMPORT ADDRESS;
+  FROM StringIO IMPORT ErrorMessage;
+
+  TYPE
+    DiskTypes = ( SSFloppy, DSFloppy, HCFloppy,
+        HardDisk, unknown );
+
+    FileMode = ( ReadOnlyFile, HiddenFile, SystemFile,
+        VolumeLabelFile, SubdirectoryFile,
+        ArchiveFile);
+
+    ModeSet = SET OF FileMode;
+
+    FileInfoRec =
+      RECORD
+        attribute: ModeSet;
+        hour, minute, second: CARDINAL;
+        month, day, year: CARDINAL;
+        size: LONGINT;
+        name: ARRAY [0..11] OF CHAR;
+      END;
+
+    FileInfoProc = PROCEDURE(FileInfoRec) : BOOLEAN;
+
+
+(***
+  PROCEDURE AddBlockToFile(FileName : ARRAY OF CHAR;
+      FileHandle : CARDINAL; BlockAdr: ADDRESS;
+      BlockSize: CARDINAL );
+***)
+
+(***
+  PROCEDURE AddToFile(FileName : ARRAY OF CHAR;
+      FileHandle : CARDINAL; message : ARRAY OF CHAR);
+***)
+
+(***
+  PROCEDURE ChDir(DirName : ARRAY OF CHAR) :
+      ErrorMessage;
+***)
+
+  PROCEDURE CopyFile(OldHandle : CARDINAL; NewFileName
+      : ARRAY OF CHAR) : ErrorMessage;
+
+  PROCEDURE DeleteFile(FileName : ARRAY OF CHAR) :
+      ErrorMessage;
+
+  PROCEDURE FindFirstFile(FileName : ARRAY OF CHAR; VAR
+      FileInfo : FileInfoRec) : ErrorMessage;
+
+  PROCEDURE FindNextFile(VAR FileInfo : FileInfoRec)
+      : ErrorMessage;
+
+  PROCEDURE FreeDiskSpace(DriveLetter : CHAR; VAR
+      FreeBytes : LONGINT) : ErrorMessage;
+
+  PROCEDURE GetCurrentDir(TheDrive : CHAR; VAR ThePath
+      : ARRAY OF CHAR) : ErrorMessage;
+
+  PROCEDURE GetDefaultDrive() : CHAR;
+
+(***
+  PROCEDURE GetDiskInfo( TheDrive: CHAR; VAR
+      BytesPerSector, SectorsPerCluster,
+      ClustersOnDisk: CARDINAL; VAR KindOfDisk:
+      DiskTypes );
+***)
+
+  PROCEDURE GetDrivePathAndName( FileSpec: ARRAY OF
+      CHAR; VAR DriveLetter: CHAR; VAR PathName,
+      FileName : ARRAY OF CHAR);
+
+  PROCEDURE GetFileDateAndTime(FileHandle : CARDINAL;
+      VAR month, day, year, hours, minutes, seconds :
+      CARDINAL);
+
+(***
+  PROCEDURE GetFileMode(FileName : ARRAY OF CHAR; VAR
+      TheSet : ModeSet) : ErrorMessage;
+***)
+
+  PROCEDURE MkDir(DirName : ARRAY OF CHAR) :
+      ErrorMessage;
+
+(***
+  PROCEDURE RmDir(DirName : ARRAY OF CHAR) :
+      ErrorMessage;
+***)
+
+  PROCEDURE RenameFile(OldFileName, NewFileName : ARRAY
+      OF CHAR): ErrorMessage;
+
+  PROCEDURE RestoreDTA();
+
+  PROCEDURE SaveDTA();
+
+(***
+  PROCEDURE SetDefaultDrive(DriveLetter : CHAR);
+***)
+
+  PROCEDURE SetFileDateAndTime(FileHandle, month, day,
+      year, hours, minutes, seconds : CARDINAL);
+
+(***
+  PROCEDURE SetFileMode(FileName : ARRAY OF CHAR;
+      TheSet : ModeSet) : ErrorMessage;
+***)
+
+  PROCEDURE TruncateFile( TheHandle: CARDINAL );
+
+(***
+  PROCEDURE ValidFile( fname: ARRAY OF CHAR ): BOOLEAN;
+***)
+
+(***
+  PROCEDURE VolumeLabel(TheDrive : CHAR; VAR TheLabel :
+      ARRAY OF CHAR);
+***)
+
+  PROCEDURE FindFiles(FileName : ARRAY OF CHAR;
+      FileProc : FileInfoProc) : ErrorMessage;
+
+END Drectory.
+(* CRC = 24248; 93 11 07 05 46 12 *)

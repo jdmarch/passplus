@@ -1,0 +1,56 @@
+DEFINITION MODULE KeyStuff;
+(*
+Copyright (c) Delta Software, 1994-1996. All rights reserved.
+System:     PASS PLUS
+Last Edit:  April 11, 1996 11:15 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Stuff keyboard buffer
+
+Revision History:
+  March 25, 1994 - new
+  January 26, 1995 - add procs Save, Restore.
+  April 11, 1996 - add proc BeginPrepend, remove PrependKey.
+*)
+
+PROCEDURE Clear;
+  (* Clear any unconsumed keystrokes, also any Saved buffer condition. *)
+
+PROCEDURE AppendCoded( VAR str : ARRAY OF CHAR) : BOOLEAN;
+  (* Append (FIFO) the coded characters to the keyboard stuff buffer. 
+     Characters that have already been consumed can be overwritten by 
+     future AppendCodeds, unless they were in the buffer when a Save was
+     done. Returns false if coding error or no room in buffer; in this case,
+     str will be truncated after the char where error was detected.
+   *)
+
+PROCEDURE BeginPrepend;
+  (* Makes subsequent appends precede what was already in the buffer,
+    until a Save, Restore, or Clear, or until these subsequent appends
+    are all consumed and the preceding contents begins to be consumed.
+    Has no effect if buffer is empty; otherwise, is only allowed if
+    the buffer was just saved or restored. 
+  *)
+
+PROCEDURE Available() : BOOLEAN;
+  (* any keys available? *)
+
+PROCEDURE Get( VAR key : CARDINAL) : BOOLEAN;
+  (* Get the extended key value of the next key, if any. *)
+
+PROCEDURE Save;
+  (* Save the current keyboard stuff buffer condition. This Save
+    only lasts as long as no Clear occurs. Prevents future AppendCodeds
+    from overwriting characters that are currently stuffed.
+  *)
+
+PROCEDURE Restore;
+  (* Restore the keyboard buffer condition as of the last Save.
+    If any Clear has occurred since the Save, then Restore re-clears
+    even if no other Save occurred.
+  *)
+END KeyStuff. (* definition module *)
+(* CRC = 10372; 96 04 11 11 15 28 *)
+

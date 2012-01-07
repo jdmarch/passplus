@@ -1,0 +1,60 @@
+DEFINITION MODULE StrEdit2;
+(*
+Copyright (c) Delta Software, 1986-2000. All rights reserved.
+System:			Repertoire Extensions
+Last Edit:  May 26, 2000  6:15PM
+Author:			Jonathan March
+Language:		Logitech Modula-2
+
+Description:	String editing functions
+
+Revision History:
+  November 5, 1986 - ExtractToDelimiter
+  May 3, 1987 - add IsAlpha, IsNumeric, IsAlphaNumeric.
+  June 5, 1988 - CountChar. Remove IsAlpha, IsNumeric (now in PosUtils).
+  June 21, 1988 - EqualCAP.
+  February 26, 1990 - CardinalToZeroStr;
+  September 18, 1990 - Concat4.
+	May 26, 2000 - ExtractNextToken.
+*)
+
+  PROCEDURE ExtractToDelimiter( VAR source : ARRAY OF CHAR;
+                                delim : ARRAY OF CHAR;
+                                VAR target : ARRAY OF CHAR)
+                              : BOOLEAN;
+  (* takes the portion of SOURCE that precedes DELIM (all of SOURCE if *)
+  (* not found), puts it in TARGET, and deletes it and the delimiter from *)
+  (* SOURCE *)
+
+	PROCEDURE ExtractNextToken( VAR source, target : ARRAY OF CHAR;
+                              switchCheck : BOOLEAN ) : BOOLEAN;
+		(* trims leading blanks, then extracts the next token. If the trimmed source
+		 	begins with a single or double quote, then the token extends to the next
+		 	occurence of the matching quote char (the enclosing quotes are removed).
+		 	If the trimmed source begins with a switch character, and switchCheck is
+		 	true, then the token is empty. Otherwise, the token is terminated by the
+		  next space.
+			The token will always be successfully terminated by end of the string.
+			The token and quotes, if any, are removed from the source string.
+      Returns false only if the token is missing (an empty quote pair
+      returns true with an empty target result).
+		*)
+
+  PROCEDURE IsAlphaNumeric( c : CHAR) : BOOLEAN;
+
+  PROCEDURE CountChar( c : CHAR; VAR str : ARRAY OF CHAR) : CARDINAL;
+    (* how many times does character occur in string? *)
+
+  PROCEDURE EqualCAP( str1, str2 : ARRAY OF CHAR) : BOOLEAN;
+    (* case-insensitive test of string equality. *)
+
+  PROCEDURE CardinalToZeroStr( num, width : CARDINAL;
+            VAR str : ARRAY OF CHAR);
+    (* Convert Cardinal to string with leftmost zero characters *)
+
+  PROCEDURE Concat4( s1, s2, s3, s4 : ARRAY OF CHAR; VAR dest : ARRAY OF CHAR);
+    (* Concatenate 4 strings, put result in dest. *)
+
+END  StrEdit2. (* definition module *)
+
+(* CRC = 44350;100 05 26 18 16 10 *)

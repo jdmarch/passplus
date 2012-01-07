@@ -1,0 +1,46 @@
+DEFINITION MODULE SmoConvert;
+(*
+Copyright (c) Delta Software, 1991-1995. All rights reserved.
+System:     PASS PLUS / Smooth
+Last Edit:  April 5, 1995 7:41 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Converts a DBF file to SHD (short data) format.
+  Particularly intended for use converting a PAN output file into
+  a file that can be used for smooth input.
+  Each input record is a single epoch, all variables, for one channel.
+  Each output record is a single variable, all epochs.
+
+Revision History:
+  May 5, 1991 - new
+  April 3-5, 1995 - adapting to be more generic (reason is to support
+    FFT Power variables, and make a greater variety of data ranges
+    possible. Eliminate type PanConversionInfo; instead, use var epochLength,
+    and procvar FieldRangeProc.
+*)
+TYPE
+  FieldRangeProcType =
+    PROCEDURE( VAR ARRAY OF CHAR, LONGINT) : REAL;
+      (* Given a fieldname (trimmed and capitalized), and the number of
+        records in the input database, return the desired truncation value
+        for that field in the output SHD database.
+      *)
+
+
+PROCEDURE DbaseToShort
+          (     dbFile       : ARRAY OF CHAR;    (* in - .DBF filename *)
+                shFile       : ARRAY OF CHAR;    (* in^out - .SHD filename *)
+                interval     : REAL;             (* in - SHD point interval *)
+                FieldRangeProc : FieldRangeProcType (* in *)
+          )                  : BOOLEAN;          (* out - sucess/failure *)
+  (* The dbFile is read; each variable is scaled to some kind of integer.
+    "interval" is the time interval in user units (minutes, for PASS PLUS)
+    between records (epochs) in the file.
+    Given the name of each variable in the dbFile, FieldRangeProc returns
+    its maximum (truncation) value, which is used to scale the integer data.
+  *)
+                
+END SmoConvert. (* definition module *)
+(* CRC = 48697; 95 04 05 07 41 18 *)

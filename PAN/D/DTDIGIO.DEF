@@ -1,0 +1,64 @@
+DEFINITION MODULE DTDigIO;
+(*
+System:     Pass Plus
+Last Edit:  January 10, 1993 11:32 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Read/write files of digitized data.
+  Procedure variables must be initialized to actual procedures.
+
+Revision History:
+  December 30, 1991 - new, adaped from old DTDigIO (now DTDigIO1) for
+    foreign file processing.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+  January 10, 1993 - new var ParallelAccess.
+*)
+
+IMPORT PassTypes;
+
+
+TYPE
+  InitType = PROCEDURE () : BOOLEAN;
+  (* Opens digitization files. *)
+  (* RETURNS FALSE if can't open a file; terminates if can't get mem. *)
+
+
+  NSamplesType = PROCEDURE ( PassTypes.ChannelRange) : PassTypes.SampleCount;
+  (* Before reading a pre-existing dig files, tells you how big the file *)
+  (* actually is. (Not required, but useful.) *)
+
+
+  ReadDataType = PROCEDURE
+          ( PassTypes.ChannelRange,  (* channel to read. *)
+            PassTypes.SampleCount,    (* samp # in file (0+)*)
+            VAR CARDINAL,             (* num samples to read. *)
+            PassTypes.PSamples        (* output pointer. *)
+          )                  : BOOLEAN;           (* data read ok. *)
+  (* Read samples from the digitization file. *)
+  (* If ReadData returns false, then count will be smaller upon return, *)
+  (* indicating the actual # samples that were obtained. *)
+
+
+  CloseType = PROC;
+ (* Close digitization files. Also done automatically on overlay termination *)
+
+
+VAR
+  (* This should really be in DTDMABuf, but to avoid importing that module *)
+  (* into a non-real time version, it is put here instead. *)
+  (* In non-real time, it is always true. In real time, it is false when *)
+  (* we are about to run out of critical time. *)
+  TimeAvailable  : BOOLEAN;
+
+  (* The following is used to optimize non-real-time access. It is true *)
+  (* when (as in many foreign formats) all channels are held in one file. *)
+  ParallelAccess : BOOLEAN;
+  InitDigFiles   : InitType;
+  NSamplesInFile : NSamplesType;
+  ReadData       : ReadDataType;
+  CloseDigFiles  : CloseType;
+
+END DTDigIO. (* definition module *)
+(* CRC = 47247; 93 01 10 23 32 20 *)

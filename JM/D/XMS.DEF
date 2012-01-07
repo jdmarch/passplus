@@ -1,0 +1,53 @@
+DEFINITION MODULE XMS;
+(*
+Copyright (c) Delta Software, 2007. All rights reserved.
+System:     PASS PLUS
+Last Edit:  August 22, 2007
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  XMS (Extended Memory Specification) access
+
+Revision History:
+  August 21-22, 2007 - new
+*)
+IMPORT SYSTEM;
+TYPE XMSHandle = CARDINAL;
+CONST
+  BadXMSHandle = MAX(CARDINAL);
+
+PROCEDURE Check( VAR maxAvail, totAvail : CARDINAL);
+(* Return max contiguous and total available XMS in KB *)
+
+PROCEDURE Alloc( sizeKB : CARDINAL; VAR handle : XMSHandle) : BOOLEAN;
+(* Allocate XMS and return handle. *)
+
+PROCEDURE Dealloc( handle : XMSHandle);
+
+PROCEDURE Resize( handle : XMSHandle; newSizeKB : CARDINAL) : BOOLEAN;
+
+PROCEDURE CopyToXMS(
+  sourceAddr : SYSTEM.ADDRESS;
+  destHandle : XMSHandle;
+  destOffset : LONGINT;
+  size : LONGINT);
+ (* size is in bytes and must be even. *)
+
+PROCEDURE CopyFromXMS(
+  sourceHandle : XMSHandle;
+  sourceOffset : LONGINT;
+  destAddr : SYSTEM.ADDRESS;
+  size : LONGINT);
+ (* size is in bytes and must be even. *)
+
+PROCEDURE CopyWithinXMS(
+  sourceHandle : XMSHandle;
+  sourceOffset : LONGINT;
+  destHandle : XMSHandle;
+  destOffset : LONGINT;
+  size : LONGINT);
+ (* size is in bytes and must be even. *)
+
+END XMS.
+(* CRC = 42614;107 08 30 11 42 36 *)

@@ -1,0 +1,74 @@
+DEFINITION MODULE PassBegEnd;
+(*
+Copyright (c) Delta Software, 1990-2008. All rights reserved.
+System:     Pass
+Last Edit:  July 31, 2008
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description:
+  Routines used at beginning and end of Pass top level (EXE) programs:
+
+Revision History:
+  November 26, 1990 - mbc.  Created by extraction from PASS.MOD via RunDigs.
+  November 29, 1990 - name changed from Standalone to PassBegEnd.
+    Initialization routines consolidated.
+  November 10-12, 1993 - add CheckForPirate, version, register1/2, serial.
+  April 22, 1996 - add var batchMode.
+  August 12, 1997 - New proc BackupMailbox.
+  July 22, 1999 - export new OpenScreenFile, SuddenStop.
+  July 31, 2008 - export DeleteNdxFiles, new DontRequirePassDbfs
+*)
+IMPORT ScrnTypes;
+TYPE
+  VersionString = ARRAY [0..15] OF CHAR;
+  RegisterString = ARRAY [0..79] OF CHAR;
+
+VAR
+  (* These variables are set in (overlaid) module PassRegister: *)
+  Version : VersionString;
+  register1, register2 : RegisterString;
+  serial : CARDINAL;
+  batchMode  : BOOLEAN;
+
+PROCEDURE CheckSwitches;
+  (* Detect and take action on permitted command line switches *)
+
+PROCEDURE DontRequirePassDbfs;
+  (* If this is called before CommonInit, then CommonInit won't fail
+     if environment variable PassDbfs is not defined. It would be
+     cleaner to add a param to CommonInit, but that would require
+     modifying many source files.
+   *)
+
+PROCEDURE CommonInit;
+  (* Initialization that is required by all PASS top-level programs. *)
+
+PROCEDURE DeleteNdxFiles;
+  (* Delete all .NDX files from passdbfs subdirectory. *)
+
+PROCEDURE BackupMailbox;
+  (* Can be called before potentially crashable operation, so that
+     when program is restarted, options will be recoverable. *)
+
+PROCEDURE ShutDownAtEnd;
+  (* Termination required by all PASS top-level programs. *)
+  (* Call just before exiting. *)
+  (* Note: installed termprocs will execute after this. *)
+
+PROCEDURE CheckForPirate() : BOOLEAN;
+  (* If program is relatively new, always returns false. As program
+    gets older, probability of returning true increases. Can be called
+    repeatedly in program. The purpose of this pseudo-random behavior
+    is to make it harder for pirate to trace the place in the program
+    that is producing undesirable behavior.
+  *)
+
+PROCEDURE SuddenStop( msg : ARRAY OF CHAR);
+
+PROCEDURE OpenScreenFile( shortName : ARRAY OF CHAR;
+                          VAR dspFile : ScrnTypes.DisplayFile);
+  (* Must be in same directory as EXE.  Halts pgm if unsuccessful. *)
+
+END PassBegEnd. (* definition module *)
+(* CRC = 41993;108 07 31 12 24 42 *)

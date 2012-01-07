@@ -1,0 +1,23 @@
+DEFINITION MODULE PSUCycTot;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     PASS PLUS
+Last Edit:  May 2, 1994 7:32 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Part of PSU (Parameter Summary specification) for cycle totalling.
+
+Revision History:
+  May 2, 1994 - new
+*)
+IMPORT DBMisc;
+
+PROCEDURE ReadParmsFromRec( pdbf : DBMisc.PDBF) : BOOLEAN;
+  (* Set contents of PCTSpec.CTS from current dbase record, and validate.
+  *)
+
+END PSUCycTot.
+(* CRC = 23321; 94 05 02 19 32 44 *)
+

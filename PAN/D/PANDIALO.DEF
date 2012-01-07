@@ -1,0 +1,27 @@
+DEFINITION MODULE PanDialog;
+(*
+System:     PASS PLUS
+Last Edit:  February 13, 1991 7:11 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Dialog Manager during off-line analysis. This is a concurrent process,
+  that permits user to modify the analysis etc while it proceeds.
+
+Revision History:
+  February 13, 1991 - new. Loosely modelled on DTDialog.
+*)
+VAR
+  StopRequested : BOOLEAN;
+  MonitorActive : BOOLEAN;
+
+PROCEDURE DialogManager;
+  (* Begin the display and user interaction of the dialog manager. *)
+  (* Never returns (part of a concurrent process). *)
+
+PROCEDURE EndDialogManager;
+  (* Unhooks the dialog process from the keyboard, clears the screen. *)
+
+END PanDialog. (* definition module *)
+(* CRC = 33764; 91 02 13 19 11 40 *)

@@ -1,0 +1,217 @@
+DEFINITION MODULE PDDScore;
+(*
+Copyright (c) Delta Software, 1993-1998. All rights reserved.
+System:     PASS PLUS
+Last Edit:  September 26, 1998 10:42PM
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Creates, modifies, saves, and retrieves epoch-by-epoch stage scoring
+  database.
+
+  A "ScoredNight" is a single subject-night's "sleep record", and is
+  composed of many pages (database records/rows) of uniform duration.
+
+Revision History:
+  July 25-26, 1993 - new, with transaction logging (temp file) to avoid
+    any lost data.
+  August 5-6, 1993 - simplify. No temp/transaction file. Just save when
+    commanded to, so changes can be lost if not saved.
+  October 6, 1993 - add SetPageNIL and SetNightNIL.
+  October 14, 1993 - add procs Revert, Undo, and PageOfLastChange.
+  October 19-20, 1993 - add type FirstPageNum, proc ConfirmPageScore.
+    Rename proc PageOfLastChange to PageOfRecentChange. Edit comments.
+    Remove nPages param from NewNight. Remove proc SetNumPages.
+  October 23, 1993  new proc NumberChangedPages replaces AllSaved.
+    new proc MinutesUnsaved.
+  October 25, 1993 - new proc ResetUnsavedTime.
+  October 27, 1993 - add commentFile param to NewNight and Open.
+  October 31, 1993 - add type SearchMode, proc Search
+  November 1-2, 1993 - add procs MaxPageNum, SearchForChange.
+  November 6-9, 1993 - add procs GetDescription, SaveAs. Remove CopyNight.
+    Change filename params to VAR to save stack space.
+  November 13, 1993 - change params of Open to handle errors better.
+  February 4, 1994 - add proc ComputeCycles.
+  September 26, 1998 - add output param "staged" to ConfirmPageScore.
+*)
+IMPORT PDDTypes;
+TYPE
+  PageNumber = CARDINAL;    (* first page of record is numbered 1. *)
+  ScoredPage;
+  ScoredNight;              (* contains ScoredPages *)
+  SearchMode = (SearchEmpty, SearchAny, SearchMatch);
+  OpenResult = (OpenOK, NoScoreFile, NoCommentFile, WrongFileStructure,
+               NoMemory);
+
+CONST
+  FirstPageNum = VAL(PageNumber, 1);
+
+PROCEDURE MaxPageNum() : PageNumber;
+  (* return the highest legal page number (does not change). *)
+
+PROCEDURE NewNight
+          ( VAR sNight       : ScoredNight;      (* out *)
+            VAR filename     : ARRAY OF CHAR;    (* in *)
+            VAR commentFile  : ARRAY OF CHAR     (* in *)
+          )                  : BOOLEAN;          (* out - success? *)
+  (* Create new scored night (internal object).
+   Also creates new (external) score file and comment file to hold the night.
+   Deletes existing files of same name if any.
+  *)
+
+PROCEDURE Open
+          ( VAR sNight       : ScoredNight;      (* out *)
+            VAR filename     : ARRAY OF CHAR;    (* in *)
+            VAR commentFile  : ARRAY OF CHAR;    (* in *)
+                createIfBad  : BOOLEAN           (* in *)
+          )                  : OpenResult;       (* out *)
+  (* Tries to open existing scoring and comment dbf files which define
+    a scored night. If not successful, creates files only if createIfBad.
+  *)
+
+PROCEDURE Save( sNight : ScoredNight);
+  (* Save changes to scoring database. *)
+
+PROCEDURE SaveAs
+          ( VAR sNight       : ScoredNight;          (* in/out *)
+            VAR filename     : ARRAY OF CHAR;    (* in *)
+            VAR commentFile  : ARRAY OF CHAR     (* in *)
+          )                  : BOOLEAN;          (* out - success? *)
+  (* Closes the scoring files of sNight, copies them to the new specified
+    files, then saves any outstanding changes to the new files.
+    After return, sNight henceforth refers to the new files, not the old ones.
+  *)
+
+PROCEDURE NumberChangedPages( sNight : ScoredNight) : CARDINAL;
+  (* How many pages have been changed but not yet written to the file? *)
+
+PROCEDURE CloseNight( VAR sNight : ScoredNight);
+  (* Dispose of scored night and its associated memory unless NIL.
+     Does not save changes if any.
+  *)
+
+PROCEDURE NewPage( VAR page : ScoredPage);
+  (* Create new page, whose format is defined elsewhere. *)
+
+PROCEDURE DisposePage( VAR page : ScoredPage);
+  (* Dispose of page unless it is NIL. *)
+
+PROCEDURE ConfirmPageScore
+          ( VAR page   : ScoredPage;
+            VAR staged : BOOLEAN        (* out - is page now staged? *)
+          )            : BOOLEAN;       (* out - was page changed? *)
+  (* If scoring is only tentative, indicate that it is no longer tentative. *)
+
+PROCEDURE PutPage
+          ( VAR sNight       : ScoredNight;      (* in^out *)
+                pageNum      : PageNumber;       (* in *)
+                page         : ScoredPage        (* in *)
+          );
+  (* Save contents of specified page to the scored night structures.
+    If the contents are no different than existing contents, does nothing.
+    Otherwise, sets changedFromFile true. Does does not affect file contents.
+    Does not change or dispose of the input page record.
+  *)
+
+PROCEDURE GetPage
+          ( VAR sNight       : ScoredNight;      (* in *)
+                pageNum      : PageNumber;       (* in *)
+            VAR page         : ScoredPage        (* in^out *)
+          );
+  (* Read the contents of the specified page into "page", which must have
+    previously been created by proc NewPage.
+    Returns empty page if this page was never Put.
+    If stage not set yet, sets it tentatatively to the stage of the previous
+    page, if any. Note that a tentative stage won't be saved later; it must
+    be confirmed (made non-tentative) first.
+  *)
+
+PROCEDURE GetFileName( sNight : ScoredNight; VAR fname : ARRAY OF CHAR);
+  (* what is the filename for this night? *)
+
+PROCEDURE GetNumPages( sNight : ScoredNight) : PageNumber;
+  (* Returns number of highest page which has been Put. *)
+
+PROCEDURE SetPageNIL( VAR page : ScoredPage);
+  (* set this page NIL so it can be handled by DisposePage w/o error. *)
+
+PROCEDURE SetNightNIL( VAR sNight : ScoredNight);
+  (* set this page NIL so it can be handled by DisposePage w/o error. *)
+
+PROCEDURE Revert
+          ( VAR sNight       : ScoredNight;      (* in *)
+                pageNum      : PageNumber        (* in *)
+          )                  : BOOLEAN;          (* true if changed. *)
+  (* Beeps and returns FALSE if this page has not been changed. Otherwise,
+    resets the contents of the specified page back to file contents
+    for that page, or to empty if this page is not in the file.
+  *)
+
+PROCEDURE PageOfRecentChange
+          (     sNight       : ScoredNight;      (* in *)
+            VAR lastPage     : PageNumber        (* out - page number if any. *)
+          )                  : BOOLEAN;          (* out - page found? *)
+  (* Return the page number which would be affected by an Undo operation,
+    if any.
+  *)
+
+PROCEDURE Undo
+          ( VAR sNight       : ScoredNight;      (* in *)
+                pageNum      : PageNumber        (* in *)
+          )                  : BOOLEAN;
+  (* If the specified page was the last one to be changed (whether by
+    Edit, Revert, or a previous Undo, then change it back to its state
+    before that change.
+  *)
+
+PROCEDURE MinutesUnsaved( VAR sNight : ScoredNight) : CARDINAL;
+  (* How many minutes since the first change following a save? *)
+
+PROCEDURE ResetUnsavedTime( VAR night : ScoredNight);
+  (* Reset the time of first change for this night to be right now,
+    so that calls to MinutesUnsaved will return lower values.
+  *)
+
+PROCEDURE Search
+          ( VAR sNight       : ScoredNight;      (* in *)
+                firstPage    : PageNumber;       (* in *)
+                lastPage     : PageNumber;       (* in *)
+                whichField   : PDDTypes.ScoreFieldType;   (* in *)
+                searchMode   : SearchMode;       (* in *)
+            VAR searchString : ARRAY OF CHAR;    (* in *)
+            VAR pageFound    : PageNumber        (* out - where found. *)
+          )                  : BOOLEAN;          (* whether found. *)
+  (* Search the specified range of pages for the first page for which
+    the specified scoring field meets the criteria specified in searchMode
+    and searchString. If found, sets pageFound and returns TRUE. Else returns
+    false. Note: if searchMode = SearchEmpty, and search direction is
+    forward, it will always succeed, if only on the page number following
+    the last scored page, so the client must determine if this is a valid
+    page number.
+  *)
+
+PROCEDURE SearchForChange
+          ( VAR sNight       : ScoredNight;      (* in *)
+                firstPage    : PageNumber;       (* in *)
+                lastPage     : PageNumber;       (* in *)
+            VAR pageFound    : PageNumber        (* out - where found. *)
+          )                  : BOOLEAN;          (* whether found. *)
+  (* Search the specified range of pages (not counting firstPage)
+    for the first page which has been changed and not saved to file.
+    If found, sets pageFound and returns TRUE. Else returns false.
+  *)
+
+PROCEDURE GetDescription
+          ( VAR sNight       : ScoredNight;      (* in *)
+            VAR str          : ARRAY OF CHAR     (* out *)
+          );
+  (* returns a score file description string. *)
+
+PROCEDURE ComputeCycles( VAR sNight : ScoredNight) : BOOLEAN;
+  (* Compute cycle numbers for each scored page of the night. 
+    Cannot be undone. Cycle numbers cannot be reverted.
+  *)
+  
+END PDDScore. (* definition module *)
+(* CRC = 19672; 98 09 26 22 42 34 *)

@@ -1,0 +1,104 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE Key;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+  CONST
+    Extended = 256;
+
+    Escape  = 27;
+    Tab     = 9;
+    Space   = 32;
+    Return  = 13;
+    BackSpace= 8;
+
+    F1 = 59 + Extended;
+    F2 = 60 + Extended;
+    F3 = 61 + Extended;
+    F4 = 62 + Extended;
+    F5 = 63 + Extended;
+    F6 = 64 + Extended;
+    F7 = 65 + Extended;
+    F8 = 66 + Extended;
+    F9 = 67 + Extended;
+    F10= 68 + Extended;
+
+    FShift = 84-59;
+    FCtrl  = 94-59;
+    FAlt   = 104-59;
+
+    Home  = 71 + Extended;
+    Up    = 72 + Extended;
+    PgUp  = 73 + Extended;
+    Left  = 75 + Extended;
+    Right = 77 + Extended;
+    End   = 79 + Extended;
+    Down  = 80 + Extended;
+    PgDn  = 81 + Extended;
+    Ins   = 82 + Extended;
+    Del   = 83 + Extended;
+
+    CtrlLeft  = 115 + Extended;
+    CtrlRight = 116 + Extended;
+    CtrlEnd   = 117 + Extended;
+    CtrlPgDn  = 118 + Extended;
+    CtrlHome  = 119 + Extended;
+    CtrlPgUp  = 132 + Extended;
+    CtrlUp    = 144 + Extended;
+    CtrlDown  = 150 + Extended;
+    CtrlDel   = 157 + Extended;
+
+    BackTab    = 15 + Extended;
+    ScrollLock = 76 + Extended;
+
+    Alt1 = 120 + Extended;
+    Alt2 = 121 + Extended;
+    Alt3 = 122 + Extended;
+    Alt4 = 123 + Extended;
+    Alt5 = 124 + Extended;
+    Alt6 = 125 + Extended;
+    Alt7 = 126 + Extended;
+    Alt8 = 127 + Extended;
+    Alt9 = 128 + Extended;
+    Alt0 = 129 + Extended;
+
+    AltQ = 16 + Extended;
+    AltW = 17 + Extended;
+    AltE = 18 + Extended;
+    AltR = 19 + Extended;
+    AltT = 20 + Extended;
+    AltY = 21 + Extended;
+    AltU = 22 + Extended;
+    AltI = 23 + Extended;
+    AltO = 24 + Extended;
+    AltP = 25 + Extended;
+    AltA = 30 + Extended;
+    AltS = 31 + Extended;
+    AltD = 32 + Extended;
+    AltF = 33 + Extended;
+    AltG = 34 + Extended;
+    AltH = 35 + Extended;
+    AltJ = 36 + Extended;
+    AltK = 37 + Extended;
+    AltL = 38 + Extended;
+    AltZ = 44 + Extended;
+    AltX = 45 + Extended;
+    AltC = 46 + Extended;
+    AltV = 47 + Extended;
+    AltB = 48 + Extended;
+    AltN = 49 + Extended;
+    AltM = 50 + Extended;
+
+END Key.

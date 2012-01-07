@@ -1,0 +1,47 @@
+DEFINITION MODULE DebugTimer;
+(*
+Copyright (c) Delta Software, 2007. All rights reserved.
+Last Edit:  November 6, 2007
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Hi-res timing for profiling.
+
+Revision History:
+  October 28-November 6, 2007 - initial revision
+*)
+TYPE
+  TTimer = RECORD
+    high : LONGINT;
+    low  : CARDINAL;
+  END;
+
+VAR
+  Timer1, Timer2 : TTimer; (* available for convenience *)
+
+PROCEDURE TimeNow(VAR now : TTimer);
+  (* returns absolute time now *)
+
+PROCEDURE TimerClear(VAR timer : TTimer);
+  (* zeroizes differential timer *)
+
+PROCEDURE TimerOn(VAR timer : TTimer);
+  (* subtracts time now from differential timer *)
+
+PROCEDURE TimerOff(VAR timer : TTimer);
+  (* adds time now to differential timer *)
+
+PROCEDURE Seconds(VAR timer : TTimer) : REAL;
+  (* converts time (either absolute or differential) to seconds. *)
+
+PROCEDURE SecondsNow() : REAL;
+  (* returns absolute time now, in seconds *)
+
+PROCEDURE TimerLog( str: ARRAY OF CHAR; VAR timer : TTimer);
+
+PROCEDURE SimpleStart;  (* clear and turn on  internal timer *)
+PROCEDURE SimpleMark( str : ARRAY OF CHAR); (* turn off, log, clear, and turn back on *)
+
+END DebugTimer.
+(* CRC = 01674;107 11 07 19 54 38 *)

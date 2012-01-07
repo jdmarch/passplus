@@ -1,0 +1,39 @@
+DEFINITION MODULE WriteOut;
+(*
+System:     General library
+Last Edit:  May 6, 1988 2:17 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Routines to write simple output to terminal, followed by EOL.
+
+Revision History:
+  May 6, 1988 - first draft
+*)
+
+PROCEDURE WriteSE( str : ARRAY OF CHAR);
+  (* write a string and EOL *)
+
+PROCEDURE WriteS2E( str1, str2 : ARRAY OF CHAR);
+  (* write 2 strings and EOL *)
+
+PROCEDURE WriteS3E( str1, str2, str3 : ARRAY OF CHAR);
+  (* write 3 strings and EOL *)
+
+PROCEDURE WriteSCE( str : ARRAY OF CHAR; num : CARDINAL; len : CARDINAL);
+  (* write a string, a Cardinal, and an End of Line *)
+
+PROCEDURE WriteSIE( str : ARRAY OF CHAR; num : INTEGER; len : CARDINAL);
+  (* write a string, an Integer, and an End of Line *)
+
+PROCEDURE WriteSLE( str : ARRAY OF CHAR; num : LONGINT; len : CARDINAL);
+  (* write a string, a LongInt, and an End of Line *)
+
+PROCEDURE WriteReal( r : REAL; width, digits : INTEGER);
+
+PROCEDURE WriteSRE( str : ARRAY OF CHAR; num : REAL; width, digits : INTEGER);
+  (* write a string, a Real, and and End of Line *)
+
+END WriteOut. (* definition module *)
+

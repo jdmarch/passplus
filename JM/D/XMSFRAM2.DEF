@@ -1,0 +1,23 @@
+DEFINITION MODULE XMSFram2;
+(*
+Copyright (c) Delta Software, 2007. All rights reserved.
+System:     PASS PLUS
+Last Edit:  September 7, 2007
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Page frame for accessing data stored in XMS - part 2
+
+Revision History:
+  August 22, 2007 - new
+  September 7, 2007 - add 16 bytes to ensure that we can fit frame into a segment.
+*)
+IMPORT SYSTEM;
+(* compiler won't permit a full 64K so break it in half
+ and be sure that linker makes them contiguous!
+ *)
+VAR Frame2 : ARRAY [1..8010H] OF SYSTEM.BYTE;
+
+END XMSFram2.
+(* CRC = 21492;107 09 07 16 51 46 *)

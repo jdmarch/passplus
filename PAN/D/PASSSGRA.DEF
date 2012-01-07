@@ -1,0 +1,18 @@
+DEFINITION MODULE PassSGraph;
+(*
+Copyright (c) Delta Software, 2004-2004. All rights reserved.
+System:     Pass Plus.
+Last Edit:  January 26, 2004
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Save Pass graphic screen to file.
+
+Revision History:
+	January 26, 2004 - new.
+*)
+PROCEDURE SaveScreen;
+
+END PassSGraph. (* definition module *)
+(* CRC = 17507;104 01 26 20 46 54 *)

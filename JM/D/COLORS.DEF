@@ -1,0 +1,39 @@
+DEFINITION MODULE Colors;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     PASS PLUS
+Last Edit:  December 17, 1994 5:56 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Defines color constants
+
+Revision History:
+  December 17, 1994 - new, extracted from VGAGraphics.
+*)
+CONST
+  Black         = 00C;
+  Blue          = 01C;
+  Green         = 02C;
+  Cyan          = 03C;
+  Red           = 04C;
+  Magenta       = 05C;
+  Brown         = 06C;
+  LightGrey     = 07C;
+
+  DarkGrey      = 10C;
+  LightBlack    = 10C;       (* alias *)
+  LightBlue     = 11C;
+  LightGreen    = 12C;
+  LightCyan     = 13C;
+  LightRed      = 14C;
+  LightMagenta  = 15C;
+  Yellow        = 16C;
+  BrightWhite   = 17C;
+
+TYPE 
+  AColor = [Black..BrightWhite];
+
+END Colors.
+(* CRC = 10433; 94 12 17 17 56 30 *)

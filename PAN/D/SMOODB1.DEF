@@ -1,0 +1,20 @@
+DEFINITION MODULE SmooDb1;
+(*
+System:     Smooth
+Last Edit:  November 28, 1990 11:16 AM 
+Author:     Mike Carter
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Contains code from overlay module SmooDbov.  Purpose is to allow stand-
+  alone version of Smooth, Smooth2, to link in this code.
+
+Revision History:
+  November 28, 1990 - mbc.  Created. 
+
+*)
+
+
+END SmooDb1. (* definition module *)
+
+(* CRC = 39805; 90 11 28 11 15 56 *)

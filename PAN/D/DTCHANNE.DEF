@@ -1,0 +1,181 @@
+DEFINITION MODULE DTChannels;
+(*
+Copyright (c) Delta Software, 1988-2008. All rights reserved.
+System:     PASS Digitization
+Last Edit:  July 30, 2008
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  A/D Channel definitions, descriptions, and operations.
+  This module is common to both overlays PassDigSetup and PassDigitization;
+  as such, it serves as a conduit for information between them. The data
+  are filled during setup, and used during digitization.
+
+  Since the info is routed via the Mailbox file, digitization can be
+  done in a different PASS run than setup.
+
+Revision History:
+  May 7-9, 1988 - first draft, extracted from DTF.MOD
+  May 31, 1988 - add MaxChanNum.
+  June 28, 1988 - revise for non-consecutive, different-freq channels.
+  June 30, 1988 - add channelLabel, range.
+  July 6, 1988 - add digfile, analfile paths. Increase label size.
+  July 7, 1988 - use file names, not just paths
+  July 10, 1988 - calibrateScale.
+  January 12, 1990 - mbc.  Add panspecs and panbands variables.
+  January 25, 1990 - mbc.  Add band count field to panSpecs. NOT from
+    database - calculated dynamically.
+  January 26-27, 1990 - Separate counts for number of zc and dz freq bands.
+    Remove pan specs comment from panSpecs record.
+    Make pan specs be temp global array: add Init/DisposePanSpecs.
+    Change Bands range back to begin with 1 (0 value was not being used.)
+  February 11, 1990 - add saveDigData to ChannelInfo
+  February 12, 1990 - add SpeedupFactor and speedup param to InitChannelInfo.
+  February 26, 1990 - add outFormat to PanSpecs.
+  March 16, 1990 - remove outputFormat from ChannelInfo: not used.
+    remove PanSpecs and related to new module DTPanSpecs.
+    Use new PassTypes.LongFileName rather than typing that here.
+  August 30, 1990 - extract InitChannelInfo & AddAChannel to DTChanVal.
+    New procs: Save & Restore. Put all vars in one record. New SetupOkSwitch.
+  September 4, 1990 - extract information about overall (not for 1 chan)
+    config to DTConfig.DEF.
+  September 23, 1990 - mbc.  Add uVPerDisp to ChannelInfo.
+  October 18, 1990 - turn alignment off for data structure storage.
+  October 21, 1990 - add OCH level in ChannelInfo record, for subscript ease.
+  December 3, 1990 - add DigFileHeadEnd. Move file info to PChanTemp^.
+  February 8, 1991 - move SetupOkSwitch to DTConfig.
+  February 13, 1991 - add doAnalysis.
+  March 12, 1991 - add wantedNow
+  May 5, 1991 - mbc.  subjectID, type added.
+  December 29, 1991 - add smooFileName to PChanTemp.
+  November 11, 1992 - move MaxNumChans,MaxChanNum,ChannelRange, ChannelCount
+    to PassTypes.DEF. Use new DTStrings instead of explicit strings. Move
+    OCH. channelLabel, subjectID, calibrateScale, uVPerDisplay into PChanTemp
+    (only used during initialization). Explicitly define ChannelTempInfoType,
+    etc, so it can go in EMS.
+  November 12-14, 1992 - simplify interface with Put/GetChanTemp.
+    Don't use DTStrings explicitly (implementation decision.)
+    Change names: channelLabel to signalLabel, subjectID to subjectLabel.
+  December 3, 1992 - don't import DTStrings.
+
+  December 29, 1992 - add ElectrodeName, source, and ref.
+  November 7, 1993 - add SubjectIDType, subjectID
+  April 2, 1994 - add subjectSeqNum & scorePathName to ChannelTempInfoType.
+  January 12, 1995 - add studyCode and CondCode to ChannelTempInfoType
+    (formerly in DTConfig).
+  February 18, 1995 - add CHI.driveLetters
+  3/10/97 - add chan temp field analCode.
+  September 17-18, 1998 - new fields CHT.calibOffset and CHT.centerDisp.
+  March 19, 2000 - new CTI.loFilterLimit, hiFilterLimit, filterOn.
+  May 27, 2000 - increase size of ElectrodeName from 3 to 5 (for Grass Gamma).
+  October 23-24, 2005 - New CTI.foreignScaleDivisor - per-channel foreign scaling factor.
+		New CTI.useForeignCalibScale - true if CTI.calibrateScale came from foreign file
+		rather than from the user-entered channel table.
+  July 30, 2008 - instead of using CTI.useForeignCalibScale, use new
+    CTI.calibScaleOriginal, to keep the value from the channel table even
+    after CTI.calibrateScale has been  changed by a foriegn file module.
+*)
+
+IMPORT VStorage;
+IMPORT PassTypes;
+
+CONST
+  StudyCodeLen   = 10;
+  CondCodeLen    =  5;
+
+(*$A-*)     (* alignment off, so stored data will match *)
+TYPE
+  SubjectLabelType = ARRAY [0..11] OF CHAR;
+  SignalLabelType = ARRAY [0..19] OF CHAR;
+  ElectrodeName   = ARRAY [0..5] OF CHAR;
+  SubjectIDType   = ARRAY [0..11] OF CHAR; (**** length is user-defined. *)
+  StudyCodeType    = ARRAY [0..StudyCodeLen]   OF CHAR;
+  CondCodeType     = ARRAY [0..CondCodeLen]    OF CHAR;
+  AnalCodeType     = ARRAY [0..10] OF CHAR;
+
+  ChannelInfoType =
+    RECORD
+      inUse          : BOOLEAN;
+      saveDigData    : BOOLEAN;  (* in case of digitize but not save it *)
+      sampleFreq     : CARDINAL; (* not speeded up; effective freq. *)
+      rangePTPmV     : CARDINAL; (* size of largest input signal, mVolts. *)
+      skipInterval   : CARDINAL; (* DMAbuf interval between samples used. *)
+      splitBufOffset : CARDINAL; (* FIFObuf starting offset. *)
+      nSamplesPerBuf : CARDINAL; (* in FIFObuf. *)
+      driveLetters   :
+        RECORD
+          dig, anal, smoo, score : CHAR;
+        END;
+      doAnalysis     : BOOLEAN;  (* analysis to be done on this channel. *)
+      wantedNow      : BOOLEAN;  (* something to be done: anal, TC, etc. *)
+    END; (* record  *)
+
+  ChannelTempInfoType =
+    (* Kept separately so it can be disposed of after used, to save space. *)
+    (* This is done by the client calling DisposeChanTemp. *)
+    RECORD
+      calibrateScale : REAL;     (* uv per full scale (for analysis) *)
+      calibScaleOriginal : REAL;  (* value that was in channel table;
+                      usually = calibrateScale, but this stays the same
+                      even if that is changed by foreign filter. *)
+			calibOffset    : REAL;     (* uV value of zero sample *)
+			centerDisp     : REAL;     (* coordinate of center of display *)
+      loFilterLimit  : REAL;
+      hiFilterLimit  : REAL;
+      uVPerDisplay   : CARDINAL; (* height of display for digitization *)
+      digFileHeadEnd : CARDINAL; (* file ptr to EOF after header info. *)
+      subjectSeqNum  : CARDINAL; (* bed number (1+) within this group. *)
+			foreignScaleDivisor : CARDINAL; (* per-channel scaling divisor for foreign files *)
+      signalLabel    : SignalLabelType;  (* type of signal on channel *)
+      subjectLabel   : SubjectLabelType; (* which subject on channel. *)
+      subjectID      : SubjectIDType;    (* subject's unique ID. *)
+      source, ref    : ElectrodeName; (* names of electrodes used for chan. *)
+      studyCode      : StudyCodeType;   (* name of scientific study *)
+      condCode       : CondCodeType;    (* name of condition within study. *)
+      analCode       : AnalCodeType;    (* name of analysis spec code *)
+      filterOn       : CHAR;
+      digFileName,               (* fully qualified filenames *)
+      analFileName,
+      smooFileName,              (* no extension on this one. *)
+      scorePathName              (* path only (with "\": no filename. *)
+                : PassTypes.LongFileName;
+    END; (* record  *)
+
+
+VAR CHI :
+  (* all permanent vars put in one record for ease of saving and restoring. *)
+  RECORD
+    (* The following variables are set in DTChannel, during  *)
+    (* digitization setup, and can then be read during digitization. *)
+      (* Info about each channel: *)
+    ChannelInfo : ARRAY PassTypes.ChannelRange OF
+      RECORD
+        OCH: ChannelInfoType;  (* one channel *)
+      END; (* record  *)
+      (* ChanNums[i] identifies the i'th channel being digitized: *)
+    ChanNums    : ARRAY PassTypes.ChannelRange OF PassTypes.ChannelRange;
+  END; (* record  *)
+
+
+PROCEDURE PutChanTemp(     chan : PassTypes.ChannelRange; (* in; which? *)
+                       VAR info : ChannelTempInfoType);    (* in *)
+  (* save or replace the temporary information for this channel *)
+
+
+PROCEDURE GetChanTemp(     chan : PassTypes.ChannelRange; (* in; which? *)
+                       VAR info : ChannelTempInfoType);    (* out *)
+  (* get the temporary information for this channel *)
+
+
+PROCEDURE Save;
+  (* Save the channel information in the Mailbox *)
+
+PROCEDURE Restore() : BOOLEAN;
+  (* Restore the channel information from the Mailbox, if possible. *)
+
+PROCEDURE DisposeChanTemp;
+  (* Dispose of ChanTempHandle memory. This is also called as a term proc. *)
+
+END DTChannels. (* definition module *)
+(* CRC = 07421;108 07 30 09 01 54 *)

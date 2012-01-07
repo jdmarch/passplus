@@ -1,0 +1,49 @@
+DEFINITION MODULE DTStrings;
+(*
+System:     PASS
+Last Edit:  November 12, 1992 10:19 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Provide efficient indexed storage of strings, including saving
+  all strings to mailbox.
+
+Revision History:
+  November 10, 1992 - new
+  November 12, 1992 - add Replace.
+*)
+TYPE StringIndex = CARDINAL;
+CONST NoString = 45678;
+
+PROCEDURE InitAll;
+  (* Can also be used to remove all strings and re-initialize. *)
+
+PROCEDURE DisposeAll;
+  (* Dispose of all strings and storage. *)
+
+PROCEDURE Put( VAR s : ARRAY OF CHAR) : StringIndex;
+  (* Put a string into storage, and provide an index for finding it later. *)
+  (* The index is guaranteed to be good until string is Deleted. *)
+
+PROCEDURE Delete( inx : StringIndex);
+  (* Delete a string from storage; may make index available for re-use. *)
+
+PROCEDURE Replace( inx : StringIndex; VAR s : ARRAY OF CHAR);
+  (* Replaces an existing string with a different value. *)
+  (* Aborts if index is out of range or equals NoString. *)
+
+PROCEDURE Get( inx : StringIndex; VAR s : ARRAY OF CHAR) : BOOLEAN;
+  (* Get the requested string. *)
+  (* Returns TRUE with empty string if inx = NoString. *)
+  (* Returns FALSE with empty string if index is not in use. *)
+  (* Truncates result to fit in target if necessary. *)
+
+PROCEDURE Save;
+  (* Save all strings in the Mailbox, and empties mailbox. *)
+
+PROCEDURE Restore() : BOOLEAN;
+  (* Restore all strings from the Mailbox, if possible. *)
+
+END DTStrings. (* definition module *)
+(* CRC = 23608; 92 11 12 10 19 28 *)

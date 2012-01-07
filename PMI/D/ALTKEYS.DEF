@@ -1,0 +1,80 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M FileSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE AltKeys;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+FROM SYSTEM IMPORT ADDRESS;
+FROM NdxTypes IMPORT NdxFileType;
+FROM GenLists IMPORT GenList;
+
+CONST
+  RecNameCode = 65530;
+  CriterionCode = 65531;
+  AltKeyCode = 65532;
+
+TYPE
+  LogicOperator = (or, and, AndNot);
+
+  SelectProc = PROCEDURE(ADDRESS, CARDINAL, CARDINAL,
+      ARRAY OF CHAR, VAR BOOLEAN): BOOLEAN;
+
+  Criterion = RECORD
+    operator: LogicOperator;
+    rule, field: ARRAY [0..127] OF CHAR;
+    determiner: SelectProc;
+  END;
+
+  PROCEDURE LoadAltList( VAR NdxFile: NdxFileType;
+      InList: GenList; FieldName: ARRAY OF CHAR;
+      Criteria: GenList): BOOLEAN;
+
+  PROCEDURE FieldLoaded( NdxFile: NdxFileType;
+      FieldName: ARRAY OF CHAR; VAR spot: CARDINAL):
+      BOOLEAN;
+
+  PROCEDURE CreateAltList( VAR NdxFile: NdxFileType;
+      FieldName: ARRAY OF CHAR; VAR SpotUsed:
+      CARDINAL);
+
+  PROCEDURE CriteriaMet( NdxFile: NdxFileType;
+      Criteria: GenList; VAR CriteriaValid: BOOLEAN ):
+      BOOLEAN;
+
+  PROCEDURE DisposeAltList( VAR NdxFile: NdxFileType;
+      FieldName: ARRAY OF CHAR);
+
+  PROCEDURE TallyAltLists(NdxFile: NdxFileType; VAR
+      TheList: GenList);
+
+  PROCEDURE GetAltList( NdxFile: NdxFileType;
+      FieldName: ARRAY OF CHAR; VAR AltList: GenList):
+      BOOLEAN;
+
+  PROCEDURE GetMatchingKey( NdxFile: NdxFileType;
+      AltList: GenList; spot: CARDINAL; VAR RecName:
+      ARRAY OF CHAR );
+
+  PROCEDURE GetMatchingKeys( NdxFile: NdxFileType;
+      AltList: GenList; VAR KeyList: GenList): BOOLEAN;
+
+  PROCEDURE StrSelector( TheAdr: ADDRESS; TheSize,
+      TypeCode: CARDINAL; TheRule: ARRAY OF CHAR; VAR
+      CriteriaValid: BOOLEAN ): BOOLEAN;
+
+  PROCEDURE AddCriteria( CriteriaList: GenList; op:
+      LogicOperator; TheSelectProc: SelectProc;
+      TheRule, FieldName: ARRAY OF CHAR );
+
+END AltKeys.
+

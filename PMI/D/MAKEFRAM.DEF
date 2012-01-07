@@ -1,0 +1,29 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ScrnComp*)
+  End of JPI directives*)
+
+DEFINITION MODULE MakeFrame;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM GenLists IMPORT GenList;
+FROM ScrnTypes IMPORT AFrameName;
+
+VAR
+  CommandBeginStr,
+  CommandEndStr: ARRAY [0..70] OF CHAR;
+
+PROCEDURE CompileFrame( VAR InList, OutList: GenList;
+    VAR FrameName: AFrameName; VAR ErrStr: ARRAY OF
+    CHAR; VAR BadLine: CARDINAL);
+
+END MakeFrame.

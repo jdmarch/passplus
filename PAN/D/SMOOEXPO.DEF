@@ -1,0 +1,29 @@
+DEFINITION MODULE SmooExport;
+(*
+System:     Pass Plus
+Last Edit:  November 16, 1991 11:56 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Export smoothed data to an external file.
+
+Revision History:
+  November 15, 1991 - new
+*)
+
+PROCEDURE ExportSmoothedData
+          ( VAR graphname    : ARRAY OF CHAR;    (* in *)
+            VAR filename     : ARRAY OF CHAR;    (* in *)
+                width, dec   : CARDINAL          (* in - digits per number *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+  (* Writes a text file containing the smoothed data and residuals
+     for each trace in the specified graph.
+
+     If there are multiple smoothed traces in the graph, each is appended
+     to the file in turn (not usually convenient for external analysis.)
+  *)
+
+END SmooExport. (* definition module *)
+
+(* CRC = 09940; 91 11 16 11 56 44 *)

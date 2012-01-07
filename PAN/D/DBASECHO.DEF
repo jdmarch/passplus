@@ -1,0 +1,117 @@
+DEFINITION MODULE DbaseChoices;
+(*
+System:     PASS
+Last Edit:  November 14, 1993 5:38 PM 
+Author:     Jonathan March/Mike Carter
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Procedures to provide a generic interface for applying keystroke actions 
+  to selected Dbase records.  Closely related to DbaseZoom; can provide the
+  final action at the end of a user zoom chain through the dBase files.
+  Dependent on the DbaseDictionary.
+
+
+Revision History:
+  November, 1989 - mbc.  Initial implementation - addition of procs
+    ChoiceKeyHandler, DeleteChoice, BuildChoiceFrame, DeleteToEndOfFrame.
+  November 22, 1989 - mbc.  Add dict parameter to ChoiceFromDBFile.
+  January 16, 1990 - mbc.  Additional parametes to ChoiceFromDBFile.
+  March 18, 1990 - move globals from .MOD so other modules can use
+    ChoiceKeyHandler with their own action procs.
+  March 31, 1990 - mbc.  Add landingField parameter to ChoiceFromDBFile.
+  February 5, 1991 - mbc.  Add parameter to ChoiceFromDBFile; proc which
+    determines whether a record is to be listed or not.
+  November 14, 1993 - add more enums to ChoiceResultType. Add params
+    keySet, keyHandler, actionProc and remove corresponding global vars.
+    This should make it re-entrant, and makes it clearer to call.
+
+*)
+
+FROM DBMisc        IMPORT PDBF;
+FROM DBOps1        IMPORT SortActionType;
+FROM KbdInput      IMPORT KeyNumSet;
+FROM RecKeySets    IMPORT RecKeySet;
+FROM ScrnTypes     IMPORT DisplayFrame, AFrameName;
+FROM UserOps       IMPORT AKeyHandler;
+FROM DbaseDictionary IMPORT DataDictionary, FileHeader, KeyNumRange;
+
+TYPE
+  KeyPosType        = ARRAY KeyNumRange OF CARDINAL;
+  ChoiceResultType  = ( noAction, choose, delete, modify, 
+                        nextPage, prevPage, firstPage, lastPage
+                      );
+  KeyActionProcType   = PROCEDURE( DisplayFrame, CARDINAL, PDBF, 
+                                 LONGINT, VAR ChoiceResultType );
+  ListThisRecProcType = PROCEDURE() : BOOLEAN;
+
+VAR
+  (* The following may be used as keySet parameters. Treat as read-only: *)
+  delOnlyKeyNumSet : KeyNumSet;
+  emptyKeyNumSet   : KeyNumSet;
+
+
+(* The names of the following procs may be passed to ChoiceFromDBFile: *)
+
+PROCEDURE ChoiceKeyHandler
+          (     frame        : DisplayFrame;     (* in *)
+            VAR LastKey      : CARDINAL;         (* in/out *)
+            VAR NextFrame    : AFrameName        (* out - next frame *)
+          );
+  (* This key handler is used to process keystrokes of interest
+    to an action routine whose name is specified in the global
+    choiceActionProc.
+    Normally, this proc would be passed to ChoiceFromDBFile as param
+    keyHandler.
+  *)
+
+PROCEDURE ChoiceActionDelete
+          (   frame          : DisplayFrame;     (* in - read record into *)
+              LastKey        : CARDINAL;         (* in - key hit in COntrolFrame *)
+              db             : PDBF;             (* in - pointer to dBase file *)
+              recno          : LONGINT;          (* in - record pointed to *)
+          VAR result         : ChoiceResultType  (* out - what action to take *)
+          );
+  (* This is one example of a ChoiceAction type procedure, which 
+    is passed to ChoiceFromDBFile as param actionProc, then is called
+    by the ChoiceKeyHandler when a key in the keySet is pressed.
+    It deletes the current record from the dbase file.
+  *)
+
+PROCEDURE ChoiceActionNoDelete
+          (   fromFrame      : DisplayFrame; (* in-read record into *)
+              LastKey        : CARDINAL;      (* in - key hit in COntrolFrame *)
+              db             : PDBF;            (* in - pointer to dBase file *)
+              recno          : LONGINT;          (* in - record pointed to *)
+          VAR result         : ChoiceResultType  (* out - what action to take *)
+          );
+  (* This is another example of a ChoiceAction type procedure, which 
+    is passed to ChoiceFromDBFile as param actionProc, then is called
+    by the ChoiceKeyHandler when a key in the keySet is pressed.
+    It tells the user that they aren't allowed to delete this record.
+  *)
+
+
+(* Here is the actual user-callable proc of this module. *)
+
+PROCEDURE ChoiceFromDBFile
+          (     dict         : DataDictionary;   (* in - where to find file *)
+                fileHead     : FileHeader;       (* in - file to choose from *)
+                sortAction   : SortActionType;   (* in - Order for records *)
+                frame        : DisplayFrame;     (* in - Where to display *)
+                keyValues    : RecKeySet;        (* in - to choose records *)
+                selectedFieldKeySeq : KeyNumRange; (* in - key used *)
+                keyPos       : KeyPosType;       (* in - position in file *)
+                listThisRec  : ListThisRecProcType; (* in - list if TRUE *)
+                keySet       : KeyNumSet;        (* in - what keys to grab *)
+                keyHandler   : AKeyHandler;      (* in - what handler to use *)
+                actionProc   : KeyActionProcType;(* in - what worker proc. *)
+          VAR   landingField : CARDINAL          (* in/out - pointer bar pos *)
+          )                  : LONGINT;
+  (* Reads a dbase file into a frame and allows the user to choose a
+    record to perform some action on.  Returns the record number in db 
+    returns 0 if no record selected. 
+  *)
+
+END DbaseChoices. (* definition module *)
+(* CRC = 33100; 93 11 14 17 38 48 *)

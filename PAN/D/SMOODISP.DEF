@@ -1,0 +1,98 @@
+DEFINITION MODULE SmooDisplay;
+(*
+Copyright (c) Delta Software, 1987-1996. All rights reserved.
+System:			All-night sleep data smoothing.
+Last Edit:  May 20, 1996 8:47 PM 
+Author:			Jonathan March
+Language:		Logitech Modula-2
+
+Description:	
+  Constructs and displays a labelled graph on the CRT screen.
+
+Revision History:
+  March 3, 1987 - first draft.
+  March 4, 1987 - make power transformation argument real.
+    and remove TransformMethod and SmoothingMethod from module interface.
+    new: SetDispHelpFrame
+  March 11-13, 1987 - add NewDisplay; revise for compatibility with new
+    MODULE SmooGraphs, i.e., simplify.
+  March 19-20, 1987 - add SetXRange, change DisplayDisplay (combine)
+  May 18, 1987 - modify param of AddGraphToDisplay.
+  May 31, 1987 - move "combine" from DisplayDisplay to AddGraphToDisplay.
+  June 8, 1987 - add SetMark.
+  June 10, 1987 - add xInterval to SetXRange.
+  December 21, 1988 - Real8 for JPI.
+  March 24, 1989 - new: NoneToMany, and SetYNumericLabels.
+  March 26, 1989 - add scale param to AddGraphToDisplay.
+  July 9, 1990 - mbc.  NoneToMany from XYGraphs.
+  August 12, 1990 - mbc.  Change made and removed.
+  April 7, 1993 - add AddColor and SetTitle. Replace Real8 with REAL.
+    In SetYNumericLabels, pass string, not imported type NoneToMany.
+  March 21, 1994 - remove charValue param from proc SetMark: takes boolean
+    variable now.
+  March 22, 1994 - remove proc ClearMark, change proc SetMark to SetMarkLines.
+  January 17, 1995 - add proc SetThickness.
+  April 10, 1996 - add keystuff param to proc AddGraphToDisplay.
+    Add point thickness params for vertical traces to proc SetThickness.
+  May 20, 1996 - add size param to proc AddGraphToDisplay.
+*)
+FROM SmooVariables IMPORT Variable;
+
+PROCEDURE NewDisplay();
+  (* Re-initialize the display to contain no graphs. *)
+
+PROCEDURE AddColor( n : INTEGER) : BOOLEAN;
+  (* Add color n to the list of standard colors. If n<0, clear the list, *)
+  (* i.e. set to default color list, prepared to accept new colors. *)
+  (* The first color is the axis color. The second is for trace 1, etc. *)
+
+PROCEDURE SetTitle( str : ARRAY OF CHAR);
+  (* use the given text as the title of subsequent displays. *)
+
+PROCEDURE AddGraphToDisplay
+          ( VAR name     : ARRAY OF CHAR;  (* in - graph name, or "COMBINE" *)
+            VAR keystuff : ARRAY OF CHAR;  (* in - keys to stuff in window *)
+                scale    : REAL;           (* in - starting scale, for graph *)
+                size     : REAL            (* in - size (out of 1), or 0 if auto *)
+          )              : BOOLEAN;
+  (* add a new window with a new graph (set of traces), to the display
+    Or, "name" can be "COMBINE", meaning make a combined window.
+    "scale" can be used to adjust the starting vertical scale for this
+    graph. Bigger numbers result in bigger displays. (ignored for combine).
+    Size, if nonzero (and must be < 1) is the % of the screen used by graph.
+  *)
+
+
+PROCEDURE SetXRange( xLow, xHigh, xInterval : REAL) : BOOLEAN;
+  (* specify the horizontal range of the graph in user's arbitrary units. *)
+  (* xInterval is the desired spacing between x-axis labels. *)
+
+
+PROCEDURE SetYNumericLabels
+          ( nDigits          : CARDINAL;
+            spacing          : ARRAY OF CHAR) : BOOLEAN;
+  (* Specify the width of the left margin of displays, into which Y-axis *)
+  (* numeric labels must be fit; also specify roughly how tightly spaced *)
+  (* these labels should be. *)
+  (* If nDigits is 0, there will be no change in width. *)
+  (* If spacing is empty string, there will be no change in spacing. *)
+  (* Returns FALSE if spacing is invalid. *)
+
+
+PROCEDURE SetMarkLines( low, high : CARDINAL) : BOOLEAN;
+  (* Defines which mark (lines high-low) will be drawn on graphs. *)
+
+PROCEDURE SetThickness( points, lines, vertPoints, vertLines : CARDINAL
+                      ) : BOOLEAN;
+  (* Define how thick scattergram points and lines, respectively, should be,
+    for ordinary traces and for "vertical" traces, respectively.
+  *)
+  
+PROCEDURE DisplayDisplay() : BOOLEAN;
+  (* actually does the display of all the graphs. *)
+  (* Preparation required: NewDisplay must have been called, and then *)
+  (* AddGraphToDisplay for each graph in display, and then for "combine" *)
+  (* if desired. SetXRange must also have been called. *)
+
+END  SmooDisplay. (* definition module *)
+(* CRC = 09472; 96 05 20 20 47 44 *)

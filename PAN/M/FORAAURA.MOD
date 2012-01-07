@@ -1,0 +1,6 @@
+MODULE FORAAura;
+FROM PanFor IMPORT Run;
+IMPORT ForIAura;
+BEGIN
+Run;
+END FORAAura.

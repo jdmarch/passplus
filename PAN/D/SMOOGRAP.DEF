@@ -1,0 +1,152 @@
+DEFINITION MODULE SmooGraphs;
+(*
+Copyright (c) Delta Software, 1987-1997. All rights reserved.
+System:     Smooth - time series smoother
+Last Edit:  September 19, 1997 10:24 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Maintain named graph specifications, as part of the Smooth
+  identifier list. A graph consists of a number of traces, to be
+  displayed on one set of axes. Several graphs might be displayed
+  at one time, on non-overlapping axes (see module SmooDisplay).
+
+Revision History:
+   March 11, 1987 - first draft
+   March 23, 1987 - add TraceInfo.residuals
+   April 1, 1987 - change AddTraceToGraph, EraseGraph ???? Worse design???
+   May 14, 1987 - RemoveArrayFromGraphs. FindGraph becomes GetOrCreateGraph.
+   May 15, 1987 - no "name" in TraceInfo; eliminate NoGraph.
+   May 17, 1987 - add FetchGraph.
+   May 18, 1987 - comment; add varID, fileID to TraceInfo, change AddTrace..
+   May 31, 1987 - new FindGraph; change FetchGraph parameters.
+   June 1, 1987 - RemoveTransformFromGraphs.
+   June 9, 1987 - add TraceInfo.mark, FetchGraph.markVar
+   March 20, 1994 - add bool connectVertically to TraceInfo for discrete vars.
+   March 22, 1994 - new type ExactVariable. In type TraceInfo, replace mark
+    with markData, and add new element missData. Remove mark param from
+    proc FetchGraph.
+  January 22, 1995 - add useMiss to TraceInfo.
+  March 16, 1996 - export GraphTermProc for better control over order.
+  April 20, 1996 - replace GraphTermProc with ForgetAllGraphs.
+  May 2-3, 1996 - new proc GetGraphName. Modify nomenclature of
+    ExactVariable --> ExactVariableData, incorporating new
+    SmooQualify.ExactVariable.
+  May 10-11, 1996 - change missData to boolData, and useMiss to useBool,
+    with type BoolTraceEnum. Add boolReduced.
+  September 2, 1997 - Add parameters to proc InterpretBool to support
+    bool and data arrays having different starting times. We no longer
+    need the omitMiss parameter. Qualify imports.
+  September 19, 1997 - Add origin to TraceInfo.
+*)
+IMPORT SmooArrays, SmooTransforms, SmooVariables, SmooFileDefs, SmooQualify;
+
+TYPE
+  ExactVariableData =
+    RECORD
+      var : SmooQualify.ExactVariable;
+      dataArr: SmooArrays.DataArray;  (* actual data array for var, if any *)
+    END;
+  Graph;
+  (* the following is used to pass data to/from this module; it cannot be *)
+  (* assumed to store the data other than for this purpose. *)
+  BoolTraceEnum = (IgnoreBool, OmitBool, OmitBoolPlus, OnlyBool, OnlyBoolPlus);
+  TraceInfo =
+    RECORD
+      variID : SmooVariables.Variable; (* r/w - variable shown in trace *)
+      fileID : SmooFileDefs.FileDef;   (* r/w - source of data for trace. *)
+      trans  : SmooTransforms.Transform;(* r/w - transformation on source *)
+      markData : ExactVariableData;    (* r - array indicates marked points *)
+      boolData : ExactVariableData;    (* r - bool array: which pts missing? *)
+      boolReduced : SmooArrays.DataArray;(* r - bool w/interval adjusted. *)
+      source : SmooArrays.DataArray;   (* r - data for variable x file *)
+      result : SmooArrays.DataArray;   (* r - transformed data for display *)
+      residuals : SmooArrays.DataArray;(* r - residuals = result-source *)
+      origin : REAL;                   (* r - y-origin of graph, user units *)
+      useBool : BoolTraceEnum;         (* r - actually use missData? *)
+      connectVertically : BOOLEAN;     (* r - indicates a discrete variable. *)
+    END ; (* record  *)
+
+PROCEDURE GetOrCreateGraph( name : ARRAY OF CHAR;           (* in *)
+                            VAR graf : Graph)               (* out *)
+                          : BOOLEAN;              (* out - success/failure *)
+  (* Locate and return the graph of given name. Create if nonexistent. *)
+
+PROCEDURE AddTraceToGraph
+          (     graf         : Graph;          (* in *)
+                info         : TraceInfo       (* in *)
+          )                  : BOOLEAN;        (* out - success/failure *)
+  (* Add one trace to graph definition. *)
+
+PROCEDURE FindGraph
+          (     name         : ARRAY OF CHAR;     (* in *)
+            VAR graf         : Graph              (* out *)
+          )                  : BOOLEAN;           (* out - success/failure *)
+  (* Locate graph of given name. Does not ensure all traces are defined. *)
+
+PROCEDURE GetGraphName
+          (     graf         : Graph;             (* in*)
+            VAR name         : ARRAY OF CHAR      (* out *)
+          );
+  (* Return the name of the specified graph. *)
+
+PROCEDURE FetchGraph( graf : Graph) : BOOLEAN;
+  (* Be sure that all data arrays exist for this graph. *)
+
+PROCEDURE FindNextGraph( VAR FromStart : BOOLEAN;     (* in/out *)
+                         VAR graf : Graph)            (* out *)
+                       : BOOLEAN;          (* out - success/failure *)
+  (* If FromStart, starts search for next graph at start *)
+  (* of list; else resumes search after last one found. Always sets *)
+  (* FromStart to FALSE. Returns TRUE, and sets graf, if found. *)
+
+PROCEDURE NumberTracesInGraph( graf : Graph) : CARDINAL;
+  (* returns number of traces in this graph. *)
+
+PROCEDURE GetTraceInfo( graf : Graph;               (* in *)
+                        tracenum : CARDINAL;        (* in *)
+                        VAR info : TraceInfo);      (* out *)
+  (* return the specifications of this graph. *)
+
+PROCEDURE InterpretBool
+          ( VAR traceInfo : TraceInfo;           (* in/out *)
+            VAR arrayInfoForTrace  : SmooArrays.ArrayInfo; (* in/out-NB nelems *)
+            VAR boolInfo  : SmooArrays.ArrayInfo;   (* out *)
+            VAR omitBool  : BOOLEAN;     (* out - omit true points? (vs only) *)
+            VAR dataPoint1 : CARDINAL;   (* out - first usable index *)
+            VAR boolPoint1 : CARDINAL;   (* out - first DATA index with bool *)
+            VAR boolPointN : CARDINAL;   (* out - last DATA index with bool *)
+            VAR lagBool : INTEGER        (* out - DATA index at bool^[0] *)
+          );
+  (* interpret the field traceInfo.useBool, and set boolInfo accordingly.
+    (will force traceInfo.boolData.dataArr to NoDataArray if appropriate.)
+    Also sets dataPoint1 and boolPoint1 (normally each is 1, but will
+    be adjusted if the data and bool arrays don't have the same starting
+    time (nLagBool will be nonzero), and may also adjust
+    arrayInfoForTrace.nelems and boolInfo.nelems if appropriate.
+
+    Oddities:
+     - dataPoint1 will be the index of the first useful data point.
+     - boolPoint1 will be the index IN DATA ARRAY which corresponds to the
+       first useful bool point.
+     - boolPointN will be the index IN DATA ARRAY which corresponds to the
+       last useful bool point.
+     - arrayInfoForTrace.nelems may be decreased if data tail is missing.
+     - boolInfo.nelems will not be useful; not as precise as boolPointN.
+  *)
+
+PROCEDURE EraseGraph( name : ARRAY OF CHAR);        (* in *)
+  (* dispose of the graph's data, and mark it as erased. *)
+
+PROCEDURE ForgetAllGraphs;
+  (* fully dispose of all graphs. *)
+
+PROCEDURE RemoveArrayFromGraphs( data : SmooArrays.DataArray); (* in *)
+  (* remove all traces which use this data, from all graphs. *)
+
+PROCEDURE RemoveTransformFromGraphs( tranID : SmooTransforms.Transform); (* in *)
+  (* remove all private traces made with this transform, from all graphs. *)
+
+END  SmooGraphs. (* definition module *)
+(* CRC = 33441; 97 09 19 10 24 58 *)

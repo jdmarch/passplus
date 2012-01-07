@@ -1,0 +1,39 @@
+DEFINITION MODULE PDDScInfo;
+(*
+Copyright (c) Delta Software, 1993-1997. All rights reserved.
+System:     PASS PLUS
+Last Edit:  March 10, 1997 7:19 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Display SCORING INFO on the screen during visual scoring.
+
+Revision History:
+  August 6, 1993 - new.
+  October 23, 1993 - add ClearDisplay;
+  November 8, 1993 - add scoring ID params to procs Display, ClearDisplay.
+    Add proc NumberOfDisplayRows.
+  April 2, 1994 - ScoreCode is now imported from PassTypes not PDDMulti.
+  3/10/97 - add proc SetScoringLineNum.
+*)
+IMPORT PassTypes, DTChannels;
+IMPORT PDDScore;
+
+PROCEDURE SetScoringLineNum( lineNum : INTEGER );
+  (*  2 for second line, -3 for third line from bottom *)
+
+PROCEDURE NumberOfDisplayRows() : CARDINAL;
+  (* tells how many text rows this module uses for display. *)
+
+PROCEDURE Display
+          ( page : PDDScore.ScoredPage;                (* in *)
+            subjectLabel : DTChannels.SubjectLabelType;(* in *)
+            scoreCode    : PassTypes.ScoreCode;        (* in *)
+            scoreFileName: ARRAY OF CHAR               (* in *)
+          );
+
+PROCEDURE ClearDisplay( subjectLabel : DTChannels.SubjectLabelType);
+
+END PDDScInfo. (* definition module *)
+(* CRC = 43768; 97 03 10 07 19 54 *)

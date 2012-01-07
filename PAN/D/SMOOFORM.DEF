@@ -1,0 +1,98 @@
+DEFINITION MODULE SmooFormulas;
+(*
+Copyright (c) Delta Software, 1987-1996. All rights reserved.
+System:     Smooth - time series smoother
+Last Edit:  April 16, 1996 8:20 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 2
+
+Description:	
+  Parses a formula, and applies formula to calculate new data arrays.
+
+Revision History:
+   March 10, 1987 - first draft as SmooCalculate
+   April 1, 1987 - ValidateFormula
+   April 4, 1987 - split SmooCalculate into SmooCalTransform, SmooCalFormula.
+   May 4, 1987 - change parameter list for CalcFormula.
+   May 5, 1987 - rename to SmooFormulas.
+   May 6, 1987 - correct Dispose arg to VAR.
+   December 2, 1988 - add determination of formula var range.
+   May 17, 1991 - add vari param to CalcFormula.
+  March 6, 1994 - extracting formula definition from SmooVariables.DEF
+    into SmooFormulas.MOD, so need new proc FormulaDependsOnVariable. 
+    Rename ParseFormula to NewFormula.
+    Qualify imports.
+  December 4, 1994 - Remove low and high params from proc NewFormula,
+  January 21-24, 1995 - add procs FormulaDependsOnTransform,
+    FormulaDependsOnFile.
+  February 5, 1995 - New TransientFormula to calculate formulas on the fly.
+    Make NewFormula string a VAR param. Add newCopy param to CalcFormula.
+  February 7-10, 1996 - add vari param to TransientFormula,
+    so that a variable can be assigned a computed value on the fly.
+    Remove redundant newCopy param from CalcFormula.
+  April 16, 1996 - make form param to CalcFormula be VAR (so can be
+    zapped if desired).
+*)
+IMPORT SmooArrays, SmooFileDefs, SmooVariables, SmooTransforms;
+
+(**** TYPE Formula is nominally declared in SmooVariables.DEF to avoid
+ ***  circular DEF file references, but all of its implementation is here.
+*)
+
+PROCEDURE NewFormula
+          (     destination  : SmooVariables.Variable;     (* in *)
+            VAR formString   : ARRAY OF CHAR;              (* in *)
+            VAR form         : SmooVariables.Formula       (* out *)
+          )                  : BOOLEAN;       (* out - success/failure *)
+  (* parse text formula, and return its coded representation.
+    Destination is needed so circular references can be detected.
+    Allocates memory for "form" if successful. If failure, form is undefined.
+  *)
+
+
+PROCEDURE DisposeFormula( VAR form : SmooVariables.Formula);
+  (* dispose of the storage associated with formula. *)
+
+
+PROCEDURE FormulaDependsOnVariable
+          ( form  : SmooVariables.Formula;                 (* in *)
+            vari  : SmooVariables.Variable                 (* in *)
+          )       : BOOLEAN;            (* out - depends? *)
+  (* Does the formula depend on the variable, either directly or indirectly? *)
+
+
+PROCEDURE FormulaDependsOnTransform
+          ( form  : SmooVariables.Formula;                 (* in *)
+            trans : SmooTransforms.Transform               (* in *)
+          )       : BOOLEAN;            (* out - depends? *)
+  (* Does the formula depend directly on the transform? *)
+
+
+PROCEDURE FormulaDependsOnFile
+          ( form  : SmooVariables.Formula;                 (* in *)
+            file  : SmooFileDefs.FileDef                   (* in *)
+          )       : BOOLEAN;            (* out - depends? *)
+  (* Does the formula depend directly on the file? *)
+
+
+PROCEDURE CalcFormula
+          (     fdef         : SmooFileDefs.FileDef;       (* in *)
+            VAR form         : SmooVariables.Formula;      (* in *)
+                vari         : SmooVariables.Variable;     (* in^in/out *)
+            VAR dataOut      : SmooArrays.DataArray        (* out *)
+          )                  : BOOLEAN;     (* out - success/failure *)
+  (* calculate the data value of a formula for one file/variable array. *)
+  
+
+PROCEDURE TransientFormula
+          (     fdef         : SmooFileDefs.FileDef;       (* in *)
+                vari         : SmooVariables.Variable;     (* in *)
+            VAR string       : ARRAY OF CHAR;              (* in *)
+            VAR dataOut      : SmooArrays.DataArray        (* out *)
+          )                  : BOOLEAN;     (* out - success/failure *)
+  (* For the specified file, compute the specified formula. If fdef is
+    NoFileDef, then all variables in the formula must have file qualifiers.
+  *)
+
+END  SmooFormulas. (* definition module *)
+(* CRC = 39793; 96 04 16 08 20 42 *)

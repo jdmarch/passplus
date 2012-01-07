@@ -1,0 +1,44 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ListSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE GenStacks;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM SYSTEM IMPORT ADDRESS, BYTE, WORD;
+FROM VStorage IMPORT MemHandle;
+
+TYPE
+  AStack = MemHandle;
+
+VAR
+  MainStack: AStack;
+
+
+  PROCEDURE PushByte( VAR TheStack: AStack; TheByte: BYTE);
+
+  PROCEDURE PushWord( VAR TheStack: AStack; TheWord: WORD);
+
+  PROCEDURE PushAddress( VAR TheStack: AStack; TheAddress:
+      ADDRESS );
+
+  PROCEDURE PopByte( VAR TheStack: AStack ): BYTE;
+
+  PROCEDURE PopWord( VAR TheStack: AStack ): WORD;
+
+  PROCEDURE PopAddress( VAR TheStack: AStack ): ADDRESS;
+
+  PROCEDURE NewStack( VAR TheStack: AStack );
+
+END GenStacks.
+

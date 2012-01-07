@@ -1,0 +1,114 @@
+DEFINITION MODULE SmooFileDefs;
+(*
+Copyright (c) Delta Software, 1987-1997. All rights reserved.
+System:     Smooth - time series smoother
+Last Edit:  August 29, 1997 1:43 PM
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 2
+
+Description:
+  Maintain named file definitions in the Smooth identifier list.
+
+Revision History:
+   March 9-10, 1987 - first draft.
+   March 19, 1987 - added FileDefInfo.interval
+   April 1, 1987 - make Erase and Open take name, not FileDef parameter.
+   May 6-7, 1987  - FileDefsEqual;
+   May 9, 1987 - FileDefInfo.numberPoints
+   May 22, 1987 - OpenInputFile, OpenOutputFile.
+   May 28, 1987 - change specs of OpenInputFile and SaveFileData.
+    Remove FileDefInfo.numberPoints.
+   December 21, 1988 - Real8 for JPI.
+  January 17, 1991 - add EraseAllFileDefs.
+  August 20, 1991 - fileInfo now has label & startTime, not Subj, Cond, Night.
+  February 1, 1995 - add mustComplete param to proc ReadFileData.
+    Real8 -> REAL.
+  March 20-24, 1996 - Change all name params to VAR.
+    Don't export OpenOutputFile. Import LongFileName. Add info.type, writeable.
+    Rename info.interval to fileInterval (to distinguish more easily from
+    arrayInfo.interval.) Remove info.label. Add proc InheritInterval.
+    Remove unused proc UnsavedData. Add numrecs param to SaveFileData.
+  April 20, 1996 - change EraseAllFileDefs to ForgetAllFileDefs.
+  August 29, 1997 - change InheritInterval to handle start time also.
+*)
+IMPORT PassTypes;
+IMPORT SmooIdent;
+
+TYPE
+  FileDef;
+VAR
+  NoFileDef : FileDef;      (* clients should treat this as read-only. *)
+TYPE
+  (* the following is used to pass data to/from this module; it cannot be *)
+  (* assumed to store the data other than for this purpose. *)
+  FileDefInfo =
+    RECORD
+      name      : SmooIdent.IdentType;           (* unique identifier *)
+      type      : CHAR;      (* initially supports "D" and "S". *)
+      writeable : BOOLEAN;
+      filename  : PassTypes.LongFileName;
+      startTime    : REAL;  (* coord (arbit units) of first point in file. *)
+      fileInterval : REAL;  (* interval (arbitrary units) between points *)
+    END ; (* record  *)
+
+PROCEDURE NewFileDef( info : FileDefInfo)                 (* in *)
+                    : BOOLEAN;                (* out - success/failure *)
+  (* Create a new file definition to the specifications in info. *)
+
+PROCEDURE FindFileDef( VAR name : ARRAY OF CHAR;          (* in *)
+                       VAR fdef : FileDef)                (* out *)
+                     : BOOLEAN;                (* out - success/failure *)
+
+PROCEDURE FindNextFileDef( VAR FromStart : BOOLEAN;     (* in/out *)
+                           VAR fdef : FileDef)         (* out *)
+                         : BOOLEAN;         (* out - success/failure *)
+  (* If FromStart, starts search for next file definition at start *)
+  (* of list; else resumes search after last one found. Always sets *)
+  (* FromStart to FALSE. Returns TRUE, and sets fdef if found. *)
+
+PROCEDURE GetFileDefInfo( fdef : FileDef;              (* in *)
+                          VAR info : FileDefInfo);     (* out *)
+  (* return the specifications of this file definition. *)
+
+PROCEDURE EraseFileDef( VAR name : ARRAY OF CHAR);     (* in *)
+  (* Mark the file definition as erased and dispose of related data *)
+
+PROCEDURE ForgetAllFileDefs;
+  (* Fully dispose of all file definitions (and their data.) *)
+
+PROCEDURE OpenInputFile( VAR name : ARRAY OF CHAR) : BOOLEAN;
+  (* for the identifier "name", open the file. *)
+
+PROCEDURE CloseFile( VAR name : ARRAY OF CHAR) : BOOLEAN;
+
+PROCEDURE ReadFileData( VAR name  : ARRAY OF CHAR;          (* in *)
+                        numrecs   : CARDINAL;               (* in *)
+                        mustComplete : BOOLEAN              (* in *)
+                      ) : BOOLEAN;             (* out - success/failure *)
+  (* Read data from file for all defined raw variables that are in file.
+    IFF mustComplete, then Dbase files give err msg when not all vars read.
+  *)
+
+PROCEDURE SaveFileData
+          ( VAR inName       : ARRAY OF CHAR;    (* in *)
+            VAR outName      : ARRAY OF CHAR;    (* in *)
+                numrecs      : CARDINAL          (* in - only for DBFs *)
+          )                  : BOOLEAN;
+  (* Save all unsaved raw data arrays for input file, to the output file. *)
+
+PROCEDURE FileDefsEqual( fdef1, fdef2 : FileDef) : BOOLEAN;
+  (* tests if fdef1 = fdef2. *)
+
+PROCEDURE InheritInterval
+          (     sourceInterval : REAL;           (* in *)
+                sourceStart    : REAL;           (* in *)
+            VAR targetFile     : FileDef;          (* in^(in/out) *)
+                str            : ARRAY OF CHAR     (* in; part of err msg. *)
+          )                    : BOOLEAN;          (* ok? *)
+  (* If the target interval and start time are not known, they inherit from
+    the source. If they are known then source and target must match,
+    else error msg and return false.
+  *)
+
+END  SmooFileDefs. (* definition module *)
+(* CRC = 08378; 97 08 29 13 43 06 *)

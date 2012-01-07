@@ -1,0 +1,36 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE Diagnostics;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM GenLists IMPORT GenList;
+
+  PROCEDURE diagB( str1: ARRAY OF CHAR;
+      TheSet: BITSET );
+
+  PROCEDURE diagS(str1, str2 : ARRAY OF CHAR);
+
+  PROCEDURE diagC(str1 : ARRAY OF CHAR; TheCard :
+      CARDINAL);
+
+  PROCEDURE diagI(str1 : ARRAY OF CHAR; TheInt :
+      INTEGER);
+
+  PROCEDURE diagL(str1 : ARRAY OF CHAR; TheLong :
+      LONGINT);
+
+  PROCEDURE CheckList( TheList: GenList );
+
+END Diagnostics.

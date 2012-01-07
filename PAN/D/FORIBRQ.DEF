@@ -1,0 +1,16 @@
+DEFINITION MODULE ForIBRQ;
+(*
+System:     PASS PLUS
+Last Edit:  June 9, 1992 2:26 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Foreign Input - Brain Quick
+
+Revision History:
+  December 30, 1991 - new
+*)
+
+END ForIBRQ. (* definition module *)
+(* CRC = 08633; 92 06 09 14 26 44 *)

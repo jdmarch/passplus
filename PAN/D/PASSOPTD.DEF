@@ -1,0 +1,29 @@
+DEFINITION MODULE PassOptDialog;
+(*
+System:     Pass  (in Passover overlay)
+Last Edit:  April 5, 1993 3:24 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Controls the option sub-menu selection screen.  From here, the user can
+  choose whether to set Authorization Level, Printer Settings, etc.
+
+Revision History:
+  December 11, 1990 - mbc.  Created.
+  March 17, 1991 - remove MainFrame parameter.
+  December 21, 1992 - remove unused import.
+  April 5, 1993 - add CheckOptions.
+*)
+
+PROCEDURE ChooseSubOptions;
+  (* Display a screen that allows user to select categories of options. *)
+  (* Does not in itself set any options, except perhaps to default values. *)
+
+PROCEDURE CheckOptions;
+  (* Validates the existing options, and sets defaults when invalid. *)
+  (* This is here, not in PassOptions, to avoid extra imports into *)
+  (* PassOptions. *)
+
+END PassOptDialog. (* definition module *)
+(* CRC = 56475; 93 04 05 15 24 26 *)

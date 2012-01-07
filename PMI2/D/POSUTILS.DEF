@@ -1,0 +1,117 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE PosUtils;
+(*
+    April 2, 1991 -JDM - change val params to VAR when possible, avoid
+    reading protected memory. 
+
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+
+  December 1, 1992 - jdm - make Equal params be VAR, for efficiency
+    and to avoid memory protection errors.
+    Introduce proc EqualVal for those times when needed.
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+ *
+ *)
+  FROM SYSTEM IMPORT ADDRESS;
+
+  VAR
+    CaseSensitive: BOOLEAN;
+
+  PROCEDURE BreakPoint(VAR thestr : ARRAY OF CHAR;
+      maxlength : CARDINAL; breakchars : ARRAY OF CHAR)
+      : CARDINAL;
+
+  PROCEDURE BreakPtAdr( TheAdr: ADDRESS; TheSize:
+      CARDINAL; maxlength : CARDINAL; breakchars :
+      ARRAY OF CHAR) : CARDINAL;
+
+  PROCEDURE ByteCount( size: CARDINAL; lookfor: CHAR;
+      start: ADDRESS): CARDINAL;
+
+  PROCEDURE Equal(VAR str1, str2 : ARRAY OF CHAR): BOOLEAN;
+
+  PROCEDURE EqualVal( VAR str1 : ARRAY OF CHAR; str2 : ARRAY OF CHAR): BOOLEAN;
+
+(***
+  PROCEDURE FirstNonMatching(TheChar : CHAR; VAR TheStr
+      : ARRAY OF CHAR) : CHAR;
+***)
+
+  PROCEDURE IsAlphaChar( TheChar: CHAR ): BOOLEAN;
+
+  PROCEDURE IsBlank( VAR TheStr : ARRAY OF CHAR) : BOOLEAN; (* JDM *)
+
+(***
+  PROCEDURE IsNextPattern( Pattern: ARRAY OF CHAR; VAR
+      TheStr: ARRAY OF CHAR; StartingSpot: CARDINAL ):
+      BOOLEAN;
+***)
+
+(***
+  PROCEDURE IsNumber( TheStr: ARRAY OF CHAR; StartingSpot:
+      CARDINAL ): BOOLEAN;
+***)
+
+  PROCEDURE IsNumericChar( TheChar: CHAR ): BOOLEAN;
+
+(***
+  PROCEDURE LastNonMatching(TheChar : CHAR; VAR TheStr
+      : ARRAY OF CHAR) : CHAR;
+***)
+
+(***
+  PROCEDURE MatchingPos( spot: CARDINAL; VAR TheStr: ARRAY (* JDM *)
+      OF CHAR ): CARDINAL;
+***)
+
+  PROCEDURE PatternScan( PatternAdr: ADDRESS;
+      PatternSize: CARDINAL; ScanAreaAdr: ADDRESS;
+      ScanAreaSize: CARDINAL ): CARDINAL;
+
+  PROCEDURE PosAdr(VAR s2 : ARRAY OF CHAR; s : ADDRESS;
+      size: CARDINAL) : CARDINAL;
+
+  PROCEDURE Pos(s2 : ARRAY OF CHAR; VAR s : ARRAY OF CHAR):(* JDM *)
+      CARDINAL;
+
+(***
+  PROCEDURE PosDelimited(VAR pattern, obj, delimiters :
+      ARRAY OF CHAR) : CARDINAL;
+***)
+
+  PROCEDURE Pos1by1(s2 : ARRAY OF CHAR; VAR s : ARRAY OF CHAR) (* JDM *)
+       : CARDINAL;
+
+  PROCEDURE Positn(s2 : ARRAY OF CHAR; VAR s : ARRAY OF CHAR; (* JDM *)
+      i : CARDINAL) : CARDINAL;
+
+(***
+  PROCEDURE PosInsensitive(str1 : ARRAY OF CHAR; str2: ARRAY OF CHAR)
+      : CARDINAL;
+***)
+
+  PROCEDURE Present( str1, str2: ARRAY OF CHAR ):
+      BOOLEAN;
+
+  PROCEDURE PresentPos(str1, str2 : ARRAY OF CHAR;
+      VAR spot: CARDINAL) : BOOLEAN;
+
+(***
+  PROCEDURE SubStrMatch( str1: ARRAY OF CHAR;
+      StartingAt1, EndingAt1: CARDINAL; VAR str2: ARRAY
+      OF CHAR; StartingAt2, EndingAt2: CARDINAL ):
+      BOOLEAN;
+***)
+
+END PosUtils.
+(* CRC = 32142; 92 12 03 10 50 52 *)

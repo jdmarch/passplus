@@ -1,0 +1,6 @@
+MODULE FORDTwin;
+FROM PddFor IMPORT Run;
+IMPORT ForITwin;
+BEGIN
+Run;
+END FORDTwin.

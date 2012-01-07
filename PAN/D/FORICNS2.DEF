@@ -1,0 +1,16 @@
+DEFINITION MODULE ForICNS2;
+(*
+System:     PASS PLUS
+Last Edit:  September 10, 1996 11:37 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Foreign Input - CNS SleepLab 200
+
+Revision History:
+  September 10, 1996 - new
+*)
+
+END ForICNS2. (* definition module *)
+(* CRC = 19221; 96 09 10 11 37 44 *)

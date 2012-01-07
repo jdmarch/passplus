@@ -1,0 +1,56 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ScrnSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE InputManager;
+(* JDM add RequiredFilled to export list June 25, 1988
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+  FROM ScrnTypes IMPORT DisplayFrame, AFrameName;
+
+  PROCEDURE ControlFrame(VAR FrameRec : DisplayFrame;
+      LandingField : CARDINAL; message : ARRAY OF CHAR;
+      RedrawFirst: BOOLEAN; VAR NextFrame: AFrameName );
+
+  PROCEDURE FirstInputField(FrameRec : DisplayFrame) :
+      CARDINAL;
+
+  PROCEDURE GetPromptStr( TheFrame: DisplayFrame;
+      TheField: CARDINAL; VAR TheStr: ARRAY OF CHAR );
+
+  PROCEDURE HiLiteSelChars( TheFrame:
+      DisplayFrame );
+
+  PROCEDURE LastInputField(FrameRec : DisplayFrame) :
+      CARDINAL;
+
+  PROCEDURE LookAlive( TheFrame: DisplayFrame );
+
+  PROCEDURE NextInputField(FrameRec : DisplayFrame;
+      skip: CARDINAL ) : CARDINAL;
+
+  PROCEDURE PrevInputField(VAR FrameRec : DisplayFrame;
+      skip: CARDINAL ): CARDINAL;
+
+  PROCEDURE ReconstructFrame( TheFrame: DisplayFrame );
+
+  PROCEDURE ShowPrompt( FrameRec: DisplayFrame;
+      str : ARRAY OF CHAR );
+
+  PROCEDURE SlideFrame( FrameRec: DisplayFrame;
+      OldColsScrolled, NewColsScrolled,
+      OldRowsScrolled, NewRowsScrolled: CARDINAL );
+
+  PROCEDURE RequiredFilled( FrameRec : DisplayFrame; VAR FieldNum:
+      CARDINAL ): BOOLEAN;
+
+END InputManager.
+(* CRC = 48250; 89 06 28 22 58 34 *)

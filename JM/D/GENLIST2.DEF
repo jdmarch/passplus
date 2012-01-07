@@ -1,0 +1,59 @@
+DEFINITION MODULE GenList2;
+(*
+System:			Repertoire extensions
+Last Edit:  December 3, 1992 4:05 PM 
+Author:			Jonathan March
+Language:		Logitech Modula-2/86 Version 2
+
+Description:	
+  Additional GenList functions
+
+Revision History:
+   March 2, 1987 - GetCheckElmtAdr, CycleList
+   March 4, 1987 - ScanDeleteList
+   June 2, 1988 - Alphabetize, ReverseAlphabetize.
+   June 14, 1988 - CopyOrReplaceList.
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+*)
+FROM SYSTEM   IMPORT ADDRESS;
+FROM GenLists IMPORT GenList;
+
+PROCEDURE GetCheckElmtAdr( TheList : GenList; n, rightcode : CARDINAL)
+                      : ADDRESS;
+  (* get a pointer to the n-th item in the list, and check that the *)
+  (* type code is correct. *)
+
+PROCEDURE CycleList( thelist : GenList; n : INTEGER; newcode : CARDINAL)
+                   : ADDRESS;
+  (* change the current position of list by +/- n, and return *)
+  (* pointer to new element. Aborts if type code is incorrect. *)
+  (* Note - treats list as circular. *)
+
+(***
+PROCEDURE ScanDeleteList( thelist : GenList; string : ARRAY OF CHAR)
+                        : BOOLEAN;
+  (* Scan the initial string in the data area of each list element. *)  
+  (* When the desired string is found, delete that element. *)
+  (* Return FALSE if not found, or string is empty *)
+***)
+
+
+PROCEDURE Alphabetize
+          ( adr1: ADDRESS; size1: CARDINAL;
+            adr2: ADDRESS; size2: CARDINAL 
+          ): INTEGER;
+  (* taken from PMI's manual, for use as a GenLists sort comparator. *)
+
+PROCEDURE ReverseAlphabetize
+          ( adr1: ADDRESS; size1: CARDINAL;
+            adr2: ADDRESS; size2: CARDINAL 
+          ): INTEGER;
+
+
+PROCEDURE CopyOrReplaceList( inList : GenList; VAR outList : GenList);
+  (* copy list unless outlist is already defined; then replace elements, *)
+  (* deleting excess elements. *)
+
+END  GenList2. (* definition module *)
+
+(* CRC = 56790; 92 12 03 16 05 40 *)

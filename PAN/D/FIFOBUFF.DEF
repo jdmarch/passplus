@@ -1,0 +1,96 @@
+DEFINITION MODULE FIFOBuffers;
+(*
+Copyright (c) Delta Software, 1988-1995. All rights reserved.
+System:     PASS PLUS Digitization and data storage
+Last Edit:  January 4, 1995 11:22 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Keeps a FIFO list of buffers of a specified size
+  Buffers may be stored in virtual or EMS memory, so can only be
+  accessed when requested.
+  A given buffer is initially free and empty. Then it is filled,
+  and is not free. Then it is Freed, but until it is refilled, the
+  data in it can still be accessed.
+  Access to a given list is not re-entrant; strictly synchronous.
+  Access to the list to fill a buffer or to free it is strictly 
+   circular sequential. Access to read the data is random access, by
+   buffer sequence number (first buffer filled has sequence 1.)
+
+Revision History:
+  May 4, 1988 - first draft.
+  August 25, 1989 - remove unnecesary VAR from params of type BufList.
+    add NumBufsInList
+  November 5, 1990 - add proc SequenceOfFirstRemaining;
+  May 3, 1991 - add proc DontMakeBufferFreeYet.
+  January 4, 1995 - add proc Reset.
+*)
+FROM SYSTEM IMPORT ADDRESS;
+IMPORT PassTypes;
+
+TYPE
+  BufList;                   (* opaque *)
+  BufSeqNum = PassTypes.ChunkNumber;
+
+PROCEDURE InitList( VAR bufs : BufList; bufsize : CARDINAL);
+  (* define a new list of buffers. All buffers in the list are same size. *)
+  (* Starts list with one buffer; more can be added with AddBufsToList. *)
+
+PROCEDURE DisposeList( VAR bufs : BufList);
+  (* dispose of all storage associated with this list *)
+
+PROCEDURE AddBufsToList( bufs : BufList; nToAdd : CARDINAL) : BOOLEAN;
+  (* Create more buffers to be part of this list. Can be called again. *)
+  (* If fewer buffers can be added because of insufficient memory, adds *)
+  (* what it can and returns FALSE. *)
+
+PROCEDURE Reset( bufs : BufList);
+  (* effectively clear all buffers and start next buffer as seq 0. *)
+
+PROCEDURE NumBufsInList( bufs : BufList) : CARDINAL;
+  (* tell how many bufs are in the list now. *)
+
+PROCEDURE FreeBufAvailable(bufs : BufList) : BOOLEAN;
+  (* Is there a buffer available for filling? *)
+
+PROCEDURE TakeFreeBuf( bufs : BufList; VAR buf : ADDRESS);
+  (* return address of next free buffer. Next call to this list *)
+  (* must be: FreeBufIsFilled. *)
+
+PROCEDURE FreeBufIsFilled( bufs : BufList);
+  (* Indicate that the buffer has been filled and can be put away. *)
+
+PROCEDURE GetBufferToFree( bufs : BufList; VAR buf : ADDRESS) : BOOLEAN;
+  (* Get the oldest buffer that has not yet been freed. The next call *)
+  (* to this list must be to MakeBufferFree or DontMakeBufferFreeYet. *)
+  (* Returns FALSE if all buffers already freed. *)
+
+PROCEDURE DontMakeBufferFreeYet( bufs : BufList);
+  (* Leaves the buffer, already got with GetBufferToFree, as still the *)
+  (* oldest buffer that has not yet been freed. Other Fifobuf operations *)
+  (* can be done; next time that GetBufferToFree is called, the same *)
+  (* buffer will be got. *)
+
+PROCEDURE MakeBufferFree( bufs : BufList);
+  (* Permits buffer, already got with GetBufferToFree, *)
+  (* to be available for re-filling. *)
+
+PROCEDURE SequenceOfLastFilled( bufs : BufList) : BufSeqNum;
+  (* Return the sequence number of the last free buf that was filled. *)
+
+PROCEDURE SequenceOfFirstRemaining( bufs : BufList) : BufSeqNum;
+  (* Return the sequence number of the first buf that still has data. *)
+  (* Returns 0 if no buffers have been filled yet. *)
+
+PROCEDURE GetBufferBySequence(  bufs : BufList; seq : BufSeqNum;
+                                VAR buf : ADDRESS) : BOOLEAN;
+  (* Get a buffer that has already been filled. If the buffer has not yet *)
+  (* been Made Free and taken with TakeFreeBuf, it will be available.  *)
+  (* Otherwise, returns FALSE. *)
+
+PROCEDURE ReleaseBuffer( bufs : BufList);
+  (* Permits buffer, already Gotten, to be put away. *)
+
+END FIFOBuffers. (* definition module *)
+(* CRC = 07538; 95 01 04 23 22 50 *)

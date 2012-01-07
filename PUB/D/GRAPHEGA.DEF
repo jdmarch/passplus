@@ -1,0 +1,129 @@
+DEFINITION MODULE GraphEGA;
+(*************************************************************************)
+(*  Copyright 1987, Dr. Joseph Patlak                                    *)
+(*                  Department of Physiology and Biophysics              *)
+(*                  University of Vermont                                *)
+(*                  Burlington, VT 05405                                 *)
+(*                  (802) 656-2552                                       *)
+(*                                                                       *)
+(*    Permission is granted for the use of this material, in whole or in *)
+(*  part, for any educational or non-profit purpose.  Those wishing to   *)
+(*  use these programs for commercial purposes should contact the author *)
+(*  for permission.                                                      *)
+(*                                                                       *)
+(*    This work was supported, in part, by grants from the American      *)
+(*  Heart Association, and from the National Institutes of Health.       *)
+(*  Dr. Patlak is an Established Investigator of the AHA.                *)
+(*************************************************************************)
+
+(*-----------------------------------------------------------------------*)
+(* This module is designed to facilitate in the preparation of graphs    *)
+(* from sets of raw data.  It was originally intended to take some of    *)
+(* the drudgery out of plotting data and theoretical curves by hand on   *)
+(* graph paper.  Screen dumps of the results are near publication        *)
+(* quality--the primary limitation is the lettering, which has but one   *)
+(* size, and still contains some bugs in the fomatting of the labels.    *)
+(*                                                                       *)
+(* This version uses the module EGADRAW to provide low level drawing     *)
+(* routines.  Most of the screen activity is standard letter, line and   *)
+(* area drawing, however, so it would be easily adapted to other         *)
+(* display modules as well.  Written for the Logitech Modula-2           *)
+(* compiler and library assuming an IBM PC/XT/AT with EGA adapter, or    *)
+(* suitable compatibles.                                                 *)
+(*                                                                       *)
+(* The routines in this module do not change the low level drawing       *)
+(* characteristics.  The calling program should set background and       *)
+(* foreground colors and paint modes before calling.  The drawing        *)
+(* characteristics may be changed between calls to provide variously     *)
+(* colored plots.                                                        *)
+(*-----------------------------------------------------------------------*)
+
+EXPORT QUALIFIED LogX,LogY,ConnectPoints,LabelX,LabelY,Plot,DrawAxes,
+                 Curve,PrintPlot,Symbol,Fill,SymSize,Histogram,
+                 OriginX,OriginY,XLength,YLength;
+
+TYPE  Symbol=(point,square,circular,triangle,star,ex,plus);
+        (*When using Plot, the symbol drawn onto the screen.  Some symbols
+          (square, circle and triangle) will be filled if Fill=TRUE *)
+
+      Yfunc = PROCEDURE(REAL):REAL;
+        (* A procedure to be defined in the program importing
+        GraphEGA.  It should return the Y axis value given the X value
+        as the calling parameter.  Useful for producing theoretical
+        curves, but can also be adapted to display data, make dotted
+        lines, etc. *)
+
+
+
+VAR
+  LogX,LogY,Fill,ConnectPoints: BOOLEAN;
+
+    (*LogX, LogY=TRUE for log scales.  Dotted lines indicate decades on
+    log plots.  Fill determines appearance of some plot symbols.
+    ConnectPoints determines if sequential points that are drawn with
+    Plot or Curve will be connected by straight lines. *)
+
+
+  LabelX, LabelY: ARRAY[0..30] OF CHAR;
+
+    (* Strings that will be printed to label the X and Y axes *)
+
+
+  SymSize,OriginX,OriginY,XLength,YLength: INTEGER;
+
+    (* The width of the plotted symbols is determined by 2xSymSize.  For
+    example, a square of size 2 would be 4x4.  The origin is located at
+    (OriginX,OriginY) on the screen, and the axes have length determined by
+    XLength and YLength.  *)
+
+
+(*-----------------------------------------------------------------------*)
+PROCEDURE DrawAxes(XMin,XMax,YMin,YMax: REAL);
+
+     (*Clears the screen, draws and labels the axes, and establishes the
+       internal scaling for subsequent plotting etc.  If an axis is to be
+       plotted in log coordinates, then the Min and Max values must both
+       be > 0.0.  The screen is cleared to the value of backgroundColor
+       previously set in EGADRAW.  Drawing takes place in the color and
+       mode set in EGADRAW.  *)
+
+
+
+PROCEDURE Plot(X,Y,Dev: ARRAY OF REAL; NumToPlot: INTEGER; PlotSymbol: Symbol);
+
+     (*Plots NumToPlot points on the screen following a call to DrawAxes.
+     The coordinates of each point are (X[i],Y[i]).  If D[i] # 0.0 then
+     a vertical line will be draw through the point to indicate the
+     magnitude of the standard deviation given by D[i].  PlotSymbol
+     determines the actual symbol used to plot the data, while
+     ConnectPoints determines if lines are to be drawn between succeeding
+     data points.  *)
+
+
+
+PROCEDURE Curve(DeltaX: REAL; Yval: Yfunc);
+
+     (*Plots the Y-axis values returned by the procedure Yval over the full
+     range of the X-axis at intervals of DeltaX.  Values are plotted as
+     points.  The points are connected by lines if ConnectPoints=TRUE.  *)
+
+
+PROCEDURE Histogram(Y: ARRAY OF REAL; NumToPlot: INTEGER; DeltaX: REAL;
+                             BarFill: INTEGER);
+
+     (*Plots a histogram of NumToPlot bins, evenly spaced on the X-axis,
+     and centered on the integral multiples of DeltaX.  The first bin is
+     one half the normal width (centered on MinX).  If the bins are
+     sufficiently wide, then they will be filled with the bit pattern given
+     by (BarFill MOD 256).   *)
+
+
+PROCEDURE PrintPlot;
+
+     (* Routine to dump screen points to the printer.  This version has an
+     empty implementation for this routine, as it depends on the printer
+     in use.  Alternatively, Shift-Print-Screen could be used.   *)
+
+END GraphEGA.
+
+

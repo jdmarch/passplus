@@ -1,0 +1,23 @@
+DEFINITION MODULE PDDStatus;
+(*
+Copyright (c) Delta Software, 1995-1996. All rights reserved.
+System:     PASS PLUS digitization
+Last Edit:  May 21, 1996 7:03 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Display a status report of the dig files during scoring
+
+Revision History:
+  May 21, 1996 - copied from DTFileStatus.
+*)
+PROCEDURE Init;
+  (* Call while DTChannels.ChannelTempInfo is still available. *)
+
+PROCEDURE ShowReport;
+  (* Display a report on screen. *)
+
+END PDDStatus.
+(* CRC = 62857; 96 05 21 19 03 18 *)
+

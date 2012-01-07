@@ -1,0 +1,34 @@
+DEFINITION MODULE SmooComParam;
+(*
+System:     
+Last Edit:  July 23, 1990 10:06 AM 
+Author:     Mike Carter
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Interface module to support parameter use from within Smooth command files.
+
+Revision History:
+  July 23, 1990 - mbc.  Created.
+*)
+
+PROCEDURE PutParam
+          (    paramName     : ARRAY OF CHAR;    (* name of parameter *)
+               paramValue    : ARRAY OF CHAR     (* value to store *)
+          ) : BOOLEAN;
+  (* Looks up the paramName and replaces existing value with paramValue. *)
+  (* Returns TRUE if the operation was successful. *)
+
+PROCEDURE GetParam
+          (    paramName     : ARRAY OF CHAR;    (* name of parameter *)
+           VAR paramValue    : ARRAY OF CHAR     (* value retrieved *)
+          ) : BOOLEAN;
+  (* Looks up the paramName and obtains existing value. *)
+  (* Returns TRUE if the operation was successful. *)
+
+PROCEDURE NewSmoothParam( paramName : ARRAY OF CHAR ) : BOOLEAN; 
+  (* Create a smooth command file parameter with the given paramName. *)
+
+END SmooComParam. (* definition module *)
+
+(* CRC = 62349; 90 07 23 10 05 56 *)

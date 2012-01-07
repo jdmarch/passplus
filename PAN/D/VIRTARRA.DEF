@@ -1,0 +1,54 @@
+DEFINITION MODULE VirtArrays;
+(*
+System:     Repertoire extension
+Last Edit:  December 9, 1992 7:55 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Generic Virtual Arrays with storage to mailbox.
+
+Revision History:
+  November 12, 1992 - new
+  December 9, 1992 - add procs MaxIndex, PutAdr, GetAdr.
+*)
+FROM SYSTEM IMPORT BYTE, ADDRESS;
+TYPE
+  VirtualArray;
+
+PROCEDURE New( VAR v : VirtualArray; maxIndex : CARDINAL);
+  (* maxIndex is the largest permitted index for this virtual array. *)
+  
+PROCEDURE Dispose( VAR v : VirtualArray);
+
+PROCEDURE MaxIndex( v : VirtualArray) : CARDINAL;
+  (* returns the largest permitted index for this virtual array. *)
+  
+PROCEDURE PutAdr( v : VirtualArray; inx : CARDINAL;
+                  adr : ADDRESS; size : CARDINAL);
+  (* Copies array element from specified address/size. *)
+  (* The address can be in EMS only if it is locked and is the only lock. *)
+  (* The data will be unchanged. *)
+
+PROCEDURE Put( v : VirtualArray; inx : CARDINAL; VAR data : ARRAY OF BYTE);
+
+PROCEDURE GetAdr( v : VirtualArray; inx : CARDINAL; 
+                  VAR adr : ADDRESS; VAR size : CARDINAL) : BOOLEAN;
+  (* Sets adr and size to the actual array element. *)
+  (* The address is fragile; it is not locked, and ANY EMS activity may *)
+  (* make it invalid. The address may be used to modify the element. *)
+  (* Returns false if element not found. *)
+
+PROCEDURE Get( v : VirtualArray; inx : CARDINAL; VAR data : ARRAY OF BYTE)
+        : BOOLEAN;
+  (* Returns false if element not found or wrong size. *)
+
+PROCEDURE MailBoxSave( name : ARRAY OF CHAR; VAR v : VirtualArray);
+  (* includes Dispose. *)
+
+PROCEDURE MailBoxRestore( name : ARRAY OF CHAR; VAR v : VirtualArray
+                        ) : BOOLEAN;
+  (* includes New. *)
+
+END VirtArrays. (* definition module *)
+(* CRC = 04601; 92 12 09 19 55 50 *)

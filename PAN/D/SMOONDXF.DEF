@@ -1,0 +1,57 @@
+DEFINITION MODULE SmooNdxFiles;
+(*
+Copyright (c) Delta Software, 1987-1997. All rights reserved.
+System:     Smooth - time series smoother
+Last Edit:  August 29, 1997 5:56 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Interface with Repertoire NdxFile format data files.
+
+Revision History:
+  May 9, 1987 - first draft
+  May 21, 1987 - more params in NdxFileRead, NdxFileWrite.
+  May 28, 1987 - NdxFileOpenInput/Output.
+  May 30, 1987 - no varInfo param to NdxFileWrite.
+  December 21, 1988 - Real8 for JPI.
+  March 20-22, 1996 - replace Real8 by REAL. Qualify imports.
+    Replace NdxFileOpenInput/Output by NdxOpen.
+  August 29, 1997 - remove fileInterval param from NdxFileRead: poor
+    structure.
+*)
+IMPORT SmooArrays, SmooFileDefs;
+
+TYPE
+  NdxFilePointer;                      (* opaque *)
+
+PROCEDURE NdxOpen
+          (     fileDef      : SmooFileDefs.FileDef;       (* in^(in/out) *)
+                okToCreate   : BOOLEAN;                    (* in *)
+            VAR outNdxFile   : NdxFilePointer              (* out *)
+          )                  : BOOLEAN;           (* out - success/failure *)
+  (* Open the smooth data file specified by fileDef.
+    The output file must not be open yet. It may already exist.
+    If it does not yet exist, and "okToCreate", then it will be created.
+  *)
+
+PROCEDURE NdxFileRead
+          (     ndxFilePtr   : NdxFilePointer;             (* in *)
+                MaxRecs      : CARDINAL;                   (* in *)
+                fileDef      : SmooFileDefs.FileDef        (* in *)
+          )                  : BOOLEAN;                    (* out - ok? *)
+  (* Read the data for a specified number of records, into data array. *)
+
+PROCEDURE NdxFileWrite
+          (     ndxFilePtr   : NdxFilePointer;             (* in *)
+                data         : SmooArrays.DataArray        (* in *)
+          )                  : BOOLEAN;                    (* out - ok? *)
+  (* Write raw data to an index file. *)
+
+PROCEDURE NdxFileClose
+          ( VAR ndxFilePtr   : NdxFilePointer              (* in *)
+          )                  : BOOLEAN;                    (* out - ok? *)
+  (* Closes the file associated with ndxFilePtr. *)
+
+END  SmooNdxFiles. (* definition module *)
+(* CRC = 47138; 97 08 29 05 56 38 *)

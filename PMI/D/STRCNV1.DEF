@@ -1,0 +1,29 @@
+DEFINITION MODULE StrCnv1;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM NumTypes IMPORT Real8;
+
+  PROCEDURE GetEmbeddedCard(TheStr : ARRAY OF CHAR; VAR
+      Spot : CARDINAL; VAR TheCard : CARDINAL) :
+      BOOLEAN;
+
+  PROCEDURE GetEmbeddedInt(TheStr : ARRAY OF CHAR; VAR
+      Spot : CARDINAL; VAR TheInt : INTEGER) : BOOLEAN;
+
+  PROCEDURE GetEmbeddedLongInt(TheStr : ARRAY OF CHAR;
+      VAR Spot : CARDINAL; VAR TheLong : LONGINT) :
+      BOOLEAN;
+
+  PROCEDURE GetEmbeddedReal(TheStr : ARRAY OF CHAR; VAR
+      Spot : CARDINAL; VAR TheReal : Real8): BOOLEAN;
+
+END StrCnv1.

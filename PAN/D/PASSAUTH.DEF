@@ -1,0 +1,22 @@
+DEFINITION MODULE PassAuthorization;
+(*
+Copyright (c) Delta Software, 1990-1999. All rights reserved.
+System:     PASS PLUS
+Last Edit:  July 8, 1999 2:09PM
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Set authorization levels
+
+Revision History:
+  July 7-8, 1999 - new module, extracted from PassOptDialog
+
+*)
+IMPORT ScrnTypes;
+
+PROCEDURE SetUserAuthorizeLevel( FrameRec : ScrnTypes.DisplayFrame);
+  (* drives the Options Settings screen to return the authorization level *)
+
+END PassAuthorization.
+(* CRC = 52868; 99 07 08 14 10 04 *)

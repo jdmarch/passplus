@@ -1,0 +1,35 @@
+DEFINITION MODULE Browser;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  February 25, 1995 8:26 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Simple full-screen text file browser.
+
+Revision History:
+  February 22, 1995 - new. 
+  February 25, 1995 - re-export ListUtils.WhichPartOfFile so user doesn't
+    need to import ListUtils.
+*)
+IMPORT ListUtils;
+TYPE
+  WhichPartOfFile = ListUtils.WhichPartOfFile; (* NeedAll,NeedStart,NeedEnd *)
+
+PROCEDURE Browse
+          ( filename         : ARRAY OF CHAR;
+            helpFrameName    : ARRAY OF CHAR;
+            whichSection     : WhichPartOfFile
+          )                  : BOOLEAN;
+  (* Lets user browse the specified file. 
+    Shows error message and returns false if file not readable. 
+    If whichSection=FileEnd, begins with cursor on last line,
+    else on first line. Also, if file is long, truncates beginning or
+    end of file, respectively.
+    Displays specified help screen if help key is pressed.
+  *)
+
+END Browser.
+(* CRC = 22540; 95 02 25 08 26 22 *)

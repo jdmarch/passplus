@@ -1,0 +1,31 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl2*)
+  End of JPI directives*)
+
+DEFINITION MODULE MsgBox1;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM VWindows IMPORT AWindowHandle, Compass;
+FROM KbdInput IMPORT KeyNumSet;
+FROM GenLists IMPORT GenList;
+FROM SYSTEM IMPORT ADDRESS;
+
+  PROCEDURE WinMsgBox( TheWindow: AWindowHandle;
+      TextPtr: ADDRESS; CaptionPtr: ADDRESS; WinType:
+      CARDINAL ): CARDINAL;
+
+  PROCEDURE ListMsgBox(locatn : Compass; TheList :
+      GenList; LegalKeys: KeyNumSet; VAR KeyPressed :
+      CARDINAL);
+
+END MsgBox1.

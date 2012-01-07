@@ -1,0 +1,55 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M FileSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE NdxTypes;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM SYSTEM IMPORT ADDRESS;
+FROM GenLists IMPORT GenList;
+
+CONST
+  RecNameLength = 20;
+  NdxTypeCode = 65533;
+    (*arbitrary value*)
+
+TYPE
+  RecNameStr = ARRAY [0..RecNameLength - 1] OF CHAR;
+  NdxElement =
+    RECORD
+      RecName : RecNameStr;
+      FilePos : LONGINT;
+      UsedChars, Allocated : CARDINAL;
+    END;
+
+  NdxFileType = POINTER TO NdxRecord;
+  NdxRecord =
+    RECORD
+      name : ARRAY [0..75] OF CHAR;
+      handle: CARDINAL;
+      SafetyOn: BOOLEAN;
+      InitCheck: CARDINAL;
+      NdxFilePtr: LONGINT;
+      UpdateNeeded: BOOLEAN;
+      BufRecName: ARRAY [0..RecNameLength - 1] OF
+          CHAR;
+      Ndx, AltKeys, ListBuf, StructLst: GenList;
+      FileBufPtr : ADDRESS;
+      BufSizeNow : CARDINAL;
+    END;
+
+  PROCEDURE CheckInit( NdxFile: NdxFileType );
+
+  PROCEDURE InitNdxFile( VAR NdxFile: NdxFileType );
+
+END NdxTypes.

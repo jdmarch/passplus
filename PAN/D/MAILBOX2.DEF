@@ -1,0 +1,95 @@
+DEFINITION MODULE MailBox2;
+(*
+Copyright (c) Delta Software, 1990-1995. All rights reserved.
+System:     Repertoire supplement
+Last Edit:  February 25, 1995 7:01 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Extension of module MailBox. 
+
+Revision History:
+  August 30, 1990 - new
+  September 18, 1990 - in GetBLock remove maxSize param; make size be input.
+    New Put/GetManyBlocks.
+  November 12, 1992 - add PutList, GetList.
+  February 25, 1995 - add PutFixed and GetFixed, same as Put/GetBlock with
+    data of fixed size.
+    
+*)
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+IMPORT GenLists;
+
+
+PROCEDURE PutBlock
+          (     name         : ARRAY OF CHAR;    (* name of msg *)
+                addr         : ADDRESS;          (* location of data block *)
+                size         : CARDINAL          (* # bytes in data block *)
+          );
+  (* Using routines in MailBox: does Lookup, Put, and Release of a named *)
+  (* message whose only content is a single block of data. *)
+  (* Note; this is a bit inefficient; overall, we make a list unnecessarily. *)
+
+
+PROCEDURE GetBlock
+          (     name         : ARRAY OF CHAR;    (* name of msg *)
+                addr         : ADDRESS;          (* addr to put data block *)
+                size         : CARDINAL          (* data block size *)
+          )                  : BOOLEAN;          (* out - found and gotten *)
+  (* Opposite of PutBlock; read a block of data which is the only *)
+  (* element in the list whose message name is given. *)
+  (* The block must exist and be of the specified size, or returns FALSE. *)
+  (* Note; this is a bit inefficient; overall, we make a list unnecessarily. *)
+
+
+PROCEDURE PutManyBlocks
+          (     name         : ARRAY OF CHAR;    (* name of msg *)
+                nBlocks      : CARDINAL;         (* # blocks in msg *)
+                ptr          : ARRAY OF ADDRESS; (* ptr to each block *)
+                size         : ARRAY OF CARDINAL (* size of each block *)
+          );
+  (* Using routines in MailBox: does Lookup, Put, and Release of a named *)
+  (* message whose content is several blocks of data. *)
+
+
+PROCEDURE GetManyBlocks
+          (     name         : ARRAY OF CHAR;    (* name of msg *)
+            VAR nBlocks      : CARDINAL;         (* out - # blocks in msg *)
+            VAR ptr          : ARRAY OF ADDRESS; (* out - ptr to each block *)
+            VAR size         : ARRAY OF CARDINAL (* out - size of each block *)
+          )                  : BOOLEAN;          (* out - found and got. *)
+  (* Get the blocks of data which were saved by PutManyBlocks under the *)
+  (* specified name. Storage is actually allocated for the blocks, and their *)
+  (* addresses and sizes are passed back via the arrays ptr and size, each of *)
+  (* which must must be large enough to hold all this info. If they are not, *)
+  (* or if the message is not found, returns false. Then other output params *)
+  (* are undefined. *)
+
+
+PROCEDURE PutList
+          (     name         : ARRAY OF CHAR;    (* name of msg *)
+            VAR list         : GenLists.GenList  (* in - source ; out - NIL *)
+          );
+  (* Using routines in MailBox: does Lookup, Put, and Release of a named *)
+  (* list. List is NIL on return. *)
+  
+
+PROCEDURE GetList
+          (     name         : ARRAY OF CHAR;    (* name of msg *)
+            VAR list         : GenLists.GenList  (* out - destination *)
+          )                  : BOOLEAN;          (* out - found and got. *)
+  (* Get the list which was saved by PutList under the specified name. *)
+  (* Returns false if not found. *)
+
+
+PROCEDURE PutFixed( name : ARRAY OF CHAR; VAR data : ARRAY OF BYTE);
+  (* Same as PutBlock, when size of data is fixed. *)
+  
+
+PROCEDURE GetFixed( name : ARRAY OF CHAR; VAR data : ARRAY OF BYTE) : BOOLEAN;
+  (* Same as GetBlock, when size of data is fixed. *)
+
+
+END MailBox2. (* definition module *)
+(* CRC = 10961; 95 02 25 07 02 00 *)

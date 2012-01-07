@@ -1,0 +1,22 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ScrnSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE LogicInput;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+  FROM ScrnTypes IMPORT DisplayFrame;
+
+  PROCEDURE WhatTheySaid(VAR TheFrame : DisplayFrame;
+        FieldName : ARRAY OF CHAR) : CARDINAL;
+
+END LogicInput.

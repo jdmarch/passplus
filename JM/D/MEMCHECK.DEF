@@ -1,0 +1,25 @@
+DEFINITION MODULE MemCheck;
+(*
+System:     Development utility
+Last Edit:  October 22, 1989 5:25 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Validate the run-time system's memory structures.
+  Logitech-specific.
+
+Revision History:
+  October 22, 1989 - first draft of version for Logitech 3.X.
+*)
+PROCEDURE CheckMem;
+  (* Validates all DOS & Logitech memory structures; halts if corruption. *)
+
+PROCEDURE AutoMemCheck( skip, n : CARDINAL);
+  (* Causes every n'th call to VStorage.Dos(De)Allocate, after skipping  *)
+  (* the next skip calls, to be preceded by a call to CheckMem. *)
+  (* Turns off when n=0. *)
+
+END MemCheck. (* definition module *)
+
+(* CRC = 16443; 89 10 22 17 24 48 *)

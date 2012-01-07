@@ -1,0 +1,20 @@
+DEFINITION MODULE ForIBin1;
+(*
+Copyright (c) Delta Software, 1997-1997. All rights reserved.
+System:     PASS PLUS
+Last Edit:  May 28, 1997 7:31 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Foreign Input - Generic binary dig file
+
+Revision History:
+  April 22, 1997 - new as TEAC
+  May 27-28, 1997 - renamed to Bin1.
+*)
+
+
+END ForIBin1. (* definition module *)
+(* CRC = 15406; 97 05 28 07 31 24 *)
+

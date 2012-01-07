@@ -1,0 +1,177 @@
+DEFINITION MODULE SmooDraw;
+(*
+Copyright (c) Delta Software, 1987-2004. All rights reserved.
+System:			Smooth - Time series smoother
+Last Edit:  January 26, 2004
+Author:			Jonathan March
+Language:		Logitech Modula-2/86 Version 2
+
+Description:
+  Interface with low-level display routines.
+Revision History:
+   March 11, 1987 - new module; parts of SmooDisp.
+   March 19, 1987 - MaxNumWindows.
+   March 23, 1987 - add SetDispXRange; change DrawTrace for flexibility.
+      consolidate ShowLabel and ShowPrompt into  one DrawLabel.
+   March 24, 1987 - modify DrawLabel to take selection/coordination info.
+      add DrawXLegend.
+   June 3, 1987 - modify DrawTrace as part of implementing residual display.
+   June 5, 1987 - DumpScreen.
+   June 9, 1987 - DrawMark.
+   June 10, 1987 - xInterval in SetDrawXRange.
+   October 4, 1987  - FrameKey now exported from ScrnType.
+   April 9, 1988 - remove proc SetDispHelpFrame; not needed with PMI 1.5.
+   December 21, 1988 - Real8 for JPI.
+   March 25, 1989 - new: SetYNumericFormat, DrawYNumericLabels.
+   July 9, 1990 - mbc.  NoneToMany imported from XYGraphs.
+   July 12, 1990 - mbc.  Remove MaxNumWindows.
+  April 6-7, 1993 - add SetColor, ClearYLabels. Use REAL, not Real8.
+  April 7, 1993 - add SetTitleLine, and nTitle param to SetNumberWindows.
+    Don't use imported NoneToMany in SetYNumericFormat.
+    Remove unused import.
+  March 15-16, 1994 - add param exactRequest to proc SetYNumericFormat,
+    and new procs DrawYTextLabels and DescribeGrid.
+    Reorder procs to reflect calling order.
+  March 21, 1994 - remove param matchValue from proc DrawMark (now uses
+    boolean variable).
+  December 14, 1994 - Add proc ReportGraphicMode.
+    Eliminate proc ShowHelp; can do in graphic mode now.
+  January 17, 1995 - add thickness param to DrawTrace.
+  February 4, 1995 - add interruptible param to DrawTrace. Add ClearScreen.
+  April 12, 1996 - make title line and label be VAR, to save stack space.
+  May 20-21, 1996 - add proc AdjustWindowSize. DrawLabel now specifies
+    text of pointerLabel instead of logical conditions.
+  September 19. 1997 - add origin param to DrawTrace.
+  June 24, 2002 - add fillMissing param to DrawTrace. **** Needs more thought.
+	January 26, 2004 - add SaveScreen, rename DumpScreen to PrintScreen.
+*)
+FROM SmooArrays IMPORT DataArray;
+FROM SmooGraphs IMPORT TraceInfo;
+
+PROCEDURE SetNumberWindows( nWin, nTitle : CARDINAL);
+  (* say how many windows the screen will be divided into, *)
+  (* and how many title lines the screen will have. *)
+
+PROCEDURE AdjustWindowSize( wn : CARDINAL; size : CARDINAL);
+  (* For the specified window, set its size, if possible, to
+    size/MaxCard.
+  *)
+
+PROCEDURE SetTitleLine( n : CARDINAL; VAR str : ARRAY OF CHAR);
+  (* set the contents of title line n (starts with 1). *)
+  (* Ignored if n is out of range. *)
+
+PROCEDURE SetColor( color : CARDINAL);
+  (* sets the color for upcoming draw operations, until changed. *)
+
+PROCEDURE BeginGraphicsMode();
+  (* save screen and set it for graphics *)
+
+PROCEDURE EndGraphicsMode();
+  (* reset normal (text) mode and restore entry screen. *)
+
+PROCEDURE ReportGraphicMode() : BOOLEAN;
+  (* Are we in graphics mode now? *)
+
+PROCEDURE ClearScreen;
+  (* Enter graphics mode if necessary, and clear screen. *)
+
+PROCEDURE SetYNumericFormat
+          ( nDigits          : CARDINAL;
+            spacing          : CARDINAL;
+            exactRequest     : CARDINAL    (* if spacing = 0 *)
+          );
+  (* Specify the width of the left margin of displays, into which Y-axis
+    numeric labels must be fit; also specify roughly how tightly spaced
+    these labels should be, on a scale of 1 to 5.
+    Alternatively, specify spacing = 0 and give an exact request for
+    the number of y-axis labels overall (may still not be honored exactly).
+  *)
+
+PROCEDURE ClearYLabels( wn : CARDINAL);
+  (* Clear the tick marks and labels to the left of this window's Y axis. *)
+
+PROCEDURE SetDrawXRange( xLow, xHigh, xInterval : REAL);
+  (* define range of graph to display, in user's arbitrary units. *)
+  (* xInterval is the interval between numeric x labels. *)
+
+PROCEDURE ClearWindow( wn : CARDINAL);                 (* in *)
+  (* clear this window. If wn=0, clear the whole screen. *)
+
+
+PROCEDURE DescribeGrid( wn : CARDINAL; horizY, vertX : INTEGER);
+  (* If horizY is negative, this window will have no horizontal grid lines.
+    Otherwise, it represents the color of those lines.
+    Likewise for vertX. Grid lines are drawn at tick marks.
+    Default is no grid lines.
+  *)
+
+PROCEDURE DrawAxes( wn : CARDINAL);                    (* in *)
+  (* Draw a set of axes for this window. *)
+  (* Includes X-axis tick marks, that were computed in SetDrawXRange. *)
+  (* Includes vertical grid lines if specified in DescribeGrid. *)
+
+PROCEDURE DrawXLegend();
+  (* Draw the X legend, including low and high values, for the screen. *)
+
+PROCEDURE DrawYNumericLabels
+          ( wn               : CARDINAL;
+            lowRange,
+            highRange        : REAL);
+  (* Draw the numeric labels and tick marks on the Y axis for this window. *)
+  (* Includes horizontal grid lines if specified in XYDescribeGrid. *)
+
+PROCEDURE DrawYTextLabels
+          ( wn               : CARDINAL;         (* which window? *)
+            lowRange,
+            highRange        : REAL;
+            delim            : CHAR;             (* delimiter in labStr *)
+            VAR labStr       : ARRAY OF CHAR     (* in - label values. *)
+          );
+  (* Instead of numeric labels in this window, draw text labels at integer
+    y-coordinates (0, 1, 2...). The labels for each coordinate are
+    delimited in labStr by the character delim. A label will be truncated
+    if it is longer than the width specified in proc SetYNumericFormat.
+  *)
+
+PROCEDURE DrawLabel( wn : CARDINAL;                    (* in *)
+                     VAR label : ARRAY OF CHAR;        (* in *)
+                     VAR pointerLabel : ARRAY OF CHAR  (* in *)
+                   );
+  (* Display text label over graph, and pointer label in margin. *)
+
+PROCEDURE DrawTrace( wn : CARDINAL;                    (* in *)
+                     traceInfo : TraceInfo;            (* in *)
+                     residuals : BOOLEAN;              (* in *)
+                     scattered : BOOLEAN;              (* in *)
+                     fillMissing : CARDINAL;            (* in - flat-fill around missing *)
+                     thickness : CARDINAL;             (* in *)
+                     origin    : CARDINAL;             (* in *)
+                     relativeScale : REAL;             (* in *)
+                     interruptible : BOOLEAN           (* in *)
+                    )              : BOOLEAN;
+  (* draw the specified data in the specified window at the specified *)
+  (* y scales.  Assumes x-scale as implied by SetDrawXRange.  *)
+  (* Points can be scattered or connected. *)
+
+PROCEDURE DrawMark
+          (     wn           : CARDINAL;          (* in *)
+                matchData    : DataArray;         (* in *)
+                low, high    : CARDINAL           (* in *)
+          );
+  (* draw a mark on the graph for every x-value where the data in *)
+  (* matchData is TRUE. The mark goes from low to high. *)
+  (* Note **** this will be superceded by the definition of a Mark type. *)
+
+PROCEDURE PrintScreen() : BOOLEAN;
+
+PROCEDURE SaveScreen() : BOOLEAN;
+
+PROCEDURE ClearVCursor;
+  (* Remove the vertical cursor, restoring the underlying screen. *)
+
+PROCEDURE DrawVCursor( xCursorLoc : REAL );
+  (* Position the vertical cursor at the x location (user coordinates) *)
+
+END  SmooDraw. (* definition module *)
+(* CRC = 15656;104 01 26 21 19 46 *)

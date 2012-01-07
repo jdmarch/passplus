@@ -1,0 +1,35 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M FileSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE NdxSort;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *
+ *  Written and contributed by Torbjorn Sund of
+ *  Tromsoe, Norway.
+ *
+ *)
+
+FROM GenLists IMPORT GenList;
+FROM NdxTypes IMPORT NdxFileType;
+
+CONST
+  InitDefMaxPos = 255;
+
+VAR
+  DefMaxPos : CARDINAL;
+
+  PROCEDURE AltNdxSort( TheFile : NdxFileType;
+      TheFields : ARRAY OF CHAR; VAR TheRecordList:
+      GenList );
+
+END NdxSort.

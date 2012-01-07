@@ -1,0 +1,31 @@
+DEFINITION MODULE DTimeGen;
+(*
+System:     PASS PLUS
+Last Edit:  March 5, 1991 10:08 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Generate time code signal.
+
+Revision History:
+  March 5, 1991 - first draft
+*)
+
+PROCEDURE Init;
+  
+
+PROCEDURE NextPulse( VAR nextInterval : CARDINAL) : CARDINAL;
+  (* Should be called at the beginning of the run, then periodically *)
+  (* thereafter. Returns the value to which the D-A converter should *)
+  (* now be set. Also, sets nextInterval to the number of timing *)
+  (* intervals before the next D-A value should be set. *)
+  (* After this many timing intervals, NextPulse should once again be *)
+  (* called. *)
+  (* Side Effect: Next Pulse will increment the current time code *)
+  (* at the beginning of the first pulse of each time code*)
+
+
+END DTimeGen. (* definition module *)
+
+(* CRC = 06155; 91 03 09 08 54 30 *)

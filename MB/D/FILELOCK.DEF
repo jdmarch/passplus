@@ -1,0 +1,36 @@
+(*Start of JPI directives
+(*$D DATA*)
+(*$M RepLvl1*)
+End of JPI directives*)
+
+DEFINITION MODULE FileLocks ;
+(*
+Title:  FileLocks   
+LastEdit: 4/24/89 
+Author:   John McMonagle  
+Copyright 1989 John McMonagle All rights reserved.
+*)
+  FROM StringIO IMPORT ErrorMessage;
+
+TYPE
+  Attribute=(Normal,ReadOnly,Hidden,System);
+  Inheritence=(ChildInherits,Private);
+  Mode=(Compatibility,Exclusive,WriteDenied,ReadDenied,FullAccess);
+  Access=(Read,Write,ReadWrite);
+  PROCEDURE CreateNewFile(VAR FileHandle : CARDINAL;
+      fname : ARRAY OF CHAR; Atr:Attribute): ErrorMessage;
+      
+  PROCEDURE Open(VAR FileHandle : CARDINAL; fname
+      : ARRAY OF CHAR;Inherit:Inheritence;
+      mode:Mode;
+      access:Access) : ErrorMessage;
+      
+  PROCEDURE Lock(FileHandle : CARDINAL; OffSet,size :
+      LONGINT) : ErrorMessage;
+      
+  PROCEDURE UnLock(FileHandle : CARDINAL;  OffSet,size:
+      LONGINT) : ErrorMessage;
+      
+
+
+END FileLocks.

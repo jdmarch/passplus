@@ -1,0 +1,210 @@
+DEFINITION MODULE ScopMontage;
+(*
+Copyright (c) Delta Software, 1990-2000
+System:     PASS Plus
+Last Edit:  March 22, 2000  6:07PM
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description:
+  Defines the data structures used to support the screen montage of raw
+  channel data.
+
+  Some Definitions:
+    Montage: A collection of channels for digitization that appear on the
+             screen at one time.
+    Panel: The area within a montage which is occupied by one channel.
+    Chunk: The amount of data (measured in time) which is displayed on
+           the screen in one procedure call.
+    Blank Section: The blank area which separates "old" data from new on
+                   the screen.  Does not appear until after screen is full.
+
+
+Revision History:
+  August 7, 1990 - mbc.  Created.
+  August 8, 1990 - mbc.  Numerous changes per jm.
+  August 16, 1990 - mbc.  Add dummy structure level to shorten qualifications.
+  August 17, 1990 - mbc.  Add gain; change type of order.
+  August 21, 1990 - mbc.  Add uVPerDisp.
+  August 23, 1990 - mbc.  Add fields to OscMontage.
+  August 28, 1990 - mbc.  Change names, etc. per jm.  Add uVVertBar.
+    Eliminate inter-channel gap as being user-specified.
+  August 31, 1990 - mbc.  Shrink label lengths permitted.
+  September 23, 1990 - mbc.  Changes to allow use with MailBox system to
+    communicate with PassDigs.
+  September 24, 1990 - mbc.  Add Save and Restore procedures for mailbox.
+  September 25-26, 1990 - mbc.  New type for montage set-up variables; add
+    montageName.  Add AllocMontageSpecs, DisposeMontageSpecs.
+    Variant record to deal with type incompatibility with MailBox2.
+  September 27, 1990 - mbc.  OscMontPtr type.
+  September 29, 1990 - mbc.  General cleanup.
+  October 8, 1990 - mbc.  MontPtrType -> MontPtrArrayType; remove gain and
+    ChanPtr.
+  October 21, 1990 - mbc.  Allow zero montCount in Save - avoid range error.
+  October 28, 1990 - mbc.  panelWidthSecs made global - only one value for
+    all montages.  Save and Restore params changed.
+  October 31, 1990 - mbc.  Remove mailbox names to .MOD
+  December 1, 1990 - correct range type for nChannels param in Alloc.
+  March 21, 1990 - cosmetic.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+  November 14, 1992 - correct hi range of PanelLabelType.
+    Add MinMontNum, MaxNumMonts.
+  April 9, 1993 - define MontageChanArray for use in DigScope.
+    Change comment: sum of chan sizes is now 10000, not 100; greater precision.
+    New const for this: FullScreenScaler, RealScreenScaler.
+  April 11, 1993 - new MontChanRange and related types and constants.
+  April 19, 1993 - remove vars from MontageChannel type (now not used):
+    uVVertBar, uVPerTick, calibrateLabel.
+  November 19, 1994 - new MontRecType.noisePercentThreshold, and globals:
+    alarmNoiseFreq, alarmNoiseDuration, alarmSleepDuration. Put all
+    globals in new record SCM.
+	September 19-21, 1998 - add MC.centerDispSample10 (especially for DC signals)
+		Define const YMULT (was defined in DigScop0 before). Add MC.invertPolarity.
+  August 7, 1999 - increase MaxMontNum from 5 to 6.
+  March 18-22, 2000 - add filter params to MC. Eliminate unused MC.drawBaseline,
+    MC.chopOutliers. Replace boolean by flag bit. New procs
+    ValidateLo/HiFilterLimit.
+
+*)
+IMPORT SYSTEM;
+IMPORT PassTypes;
+
+CONST
+  YMULT = 8;                (* shift Y-values left by this for accuracy *)
+  MaxLabelLen = 10;                    (* no labels longer than this *)
+  MinMontNum = 1;                      (* smallest and largest mont #s *)
+  MaxMontNum = 6;
+  MaxNumMonts = MaxMontNum - MinMontNum + 1;
+  MaxMontNameLength = 35;              (* max that fits in zoomed-to window *)
+  FullScreenScaler = 10000;
+  RealScreenScaler = 10000.0;
+
+  (* Filter constants - also must change error msg in PDSLinks.MOD*)
+  HiFilterRelativeDefault = 0.25; (* default high filter, relative to sample Hz *)
+  HiFilterRelativeMax = 0.5; (* highest allowable low limit, relative to Sample Hz *)
+  LoFilterAbsDefault = 0.1; (* default low filter (Hz) *)
+  LoFilterRelativeMax = 0.025; (* highest allowable low limit, relative to Sample Hz *)
+  (* The following should be the highest power of 2 which is less than
+     1/(1-alpha(sqrt(3)*LoFilterRelativeMax, 1))
+   (see DTPan1 or DigScopD for definition of alpha.)
+   See MathCad file filter-params.mcd
+    *)
+  LoFilterAdditionalMult = 4.0;
+
+  (**** Note: The following types were added 4/93 to decouple montage *)
+  (*** channel count and digitization channel count. However there may *)
+  (*** still be dependencies in PDSMontage, PDSLinks, etc, assuming *)
+  (* that these types/ranges are the same. *)
+  MinMontChan = 0;
+  MaxMontChan = PassTypes.MaxChanNum;
+  MaxChansInMont = MaxMontChan - MinMontChan + 1;
+
+
+(*$A-*)
+TYPE
+  MontageRange = [MinMontNum..MaxMontNum];
+  MontChanRange = [MinMontChan..MaxMontChan];
+  MontChanCount = [0..MaxChansInMont];
+
+  OscMontPtr = POINTER TO OscMontage;
+
+  MontPtrArrayType =              (* Solely to handle type-matching problems *)
+    RECORD
+      CASE CARDINAL OF
+        0 : montPtrArray : ARRAY MontageRange OF OscMontPtr;
+      | 1 : addrEquiv    : ARRAY MontageRange OF SYSTEM.ADDRESS;
+      END; (* case CARDINAL *)
+    END; (* record  *)
+
+  MontRecType =              (* montage-specific variables *)
+    RECORD
+      nChans         : MontChanCount;   (* # channels in montage *)
+      montageName    : ARRAY [0..MaxMontNameLength] OF CHAR;
+      blankPercent   : CARDINAL;       (* % of screen to blank *)
+      labelWidth     : CARDINAL;       (* Max. # chars. in one label line. *)
+        (* labelWidth doubled automatically if label space is inadequate. *)
+      noisePercentThreshold : CARDINAL; (* for alarm detection. *)
+    END; (* record  *)
+
+  MontChanSpecEnum = (mcsLoFilter, mcsHiFilter, mcsInvertPolarity);
+  MontChanSpecSet  = SET OF MontChanSpecEnum;
+
+  PanelLabelType = ARRAY [0..MaxLabelLen-1] OF CHAR;
+
+  MontageChannel =
+    RECORD                             (* Individual montage channel info. *)
+      MC :                             (* MC is shorthand designator *)
+        RECORD
+          channelNumber : PassTypes.ChannelRange;
+          channelDispHeight : CARDINAL;    (* % of total *)
+          (* sum of channelDispHeights for all chans <= FullScreenScaler *)
+          uVPerDisp : CARDINAL;    (* how much of signal shown *)
+          (* uVPerDisp is ABS( MaxMicroV - MinMicroV ) *)
+          (* limits are + or - uVPerDisp DIV 2 *)
+					centerDispSampleMULT : INTEGER; (* 8 * sample at center display *)
+          order     : MontChanCount;       (* top = 1, bot = nChans *)
+          loFilter1000   : CARDINAL; (* lo filter * 1000 *)
+          hiFilter10     : CARDINAL; (* hi filter * 10 *)
+          subjectLabel   : PanelLabelType;
+          signalLabel    : PanelLabelType;
+          montChanSpecFlags : MontChanSpecSet;
+        END; (* record  *)
+    END; (* record *)
+
+  MontageChanArray = ARRAY MontChanRange OF MontageChannel;
+
+  OscMontage =
+    RECORD                 (* Info required to display montage *)
+      OM : MontRecType;    (* OM is the shorthand designation *)
+      (* links to info kept for each channel *)
+      chanData : MontageChanArray;     (**** address of this may be used. *)
+    END; (* record *)
+
+VAR
+  montageSpecs : MontPtrArrayType;                     (* All montage specs *)
+  montageSizes : ARRAY MontageRange OF CARDINAL;       (* storage sizes *)
+  nMontages : CARDINAL;            (* number of montages loaded *)
+
+  SCM :
+    RECORD
+      panelWidthSecs     : CARDINAL;  (* width in seconds of panel *)
+      alarmNoiseFreq     : CARDINAL;  (* Hz *)
+      alarmNoiseDuration : CARDINAL;  (* sec *)
+      alarmSleepDuration : CARDINAL;  (* sec *)
+    END; (* record  *)
+
+PROCEDURE AllocMontageSpecs
+          (     whichMont : MontageRange;        (* montage to allocate *)
+                nChannels : MontChanCount     (* size *)
+          );
+  (* Allocate storage for montageSpecs, one montage at a time. *)
+  (* Space for channels used is computed, stored, and allocated. *)
+  (* Note that storage may have been previously allocated and not released *)
+  (* due to some validation error, etc. *)
+
+
+PROCEDURE DisposeMontSpecs;
+  (* Get rid of storage allocated for montageSpecs *)
+  (* Only needs to be called once after data has been sent to mailbox or *)
+  (* upon overlay exit. *)
+
+
+PROCEDURE Save;
+  (* Save the montage information in the Mailbox. *)
+
+
+PROCEDURE Restore() : BOOLEAN;
+  (* Restore the montage information from the Mailbox, if possible. *)
+
+
+PROCEDURE ValidateLoFilterLimit( cut : REAL; digChan : CARDINAL;
+                                 VAR scaled : CARDINAL ) : BOOLEAN;
+  (* if valid, sets scaled result *)
+
+PROCEDURE ValidateHiFilterLimit( cut : REAL; digChan : CARDINAL;
+                                 VAR result : CARDINAL ) : BOOLEAN;
+  (* if valid, sets scaled result *)
+
+
+END ScopMontage. (* definition module *)
+(* CRC = 08352;100 03 22 19 07 06 *)

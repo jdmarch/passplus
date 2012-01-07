@@ -1,0 +1,21 @@
+DEFINITION MODULE PassReg2;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  January 4, 1995 12:18 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Construct user registration string
+
+Revision History:
+  January 3, 1995 - new
+*)
+
+PROCEDURE GetRegString( VAR str : ARRAY OF CHAR; len : CARDINAL);
+  (* returns a string suitable for displaying. *)
+
+END PassReg2.
+(* CRC = 58970; 95 01 04 12 18 56 *)
+

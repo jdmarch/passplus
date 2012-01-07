@@ -1,0 +1,19 @@
+DEFINITION MODULE ForITwin;
+(*
+Copyright (c) Delta Software, 2002. All rights reserved.
+System:     PASS PLUS
+Last Edit:  October 26, 2002
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Foreign Input - Grass - Telefactor Twin data
+
+Revision History:
+  October 26, 2002 - new
+*)
+
+
+END ForITwin. (* definition module *)
+(* CRC = 52717;102 10 26 21 52 48 *)
+

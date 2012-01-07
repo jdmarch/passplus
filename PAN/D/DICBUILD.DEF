@@ -1,0 +1,32 @@
+DEFINITION MODULE DicBuild;
+(*
+System:     General-purpose - Modbase extension.
+Last Edit:  December 8, 1992 9:20 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Read and validate Dbase dictionary file and set up the dictionary
+  structures so that these can be saved for later use in the mailbox.
+
+  Subsequent accesses to the dictionary will be through DbaseDi2.
+
+
+Revision History:
+  September 9, 1990 - new, as module DbaseDi1.
+  December 8, 1992 - rename to module DicBuild. Export proc BuildDictionary.
+
+*)
+IMPORT DbaseDictionary;
+
+PROCEDURE BuildDictionary
+          ( VAR dict         : DbaseDictionary.DataDictionary;   (* out *)
+                filename     : ARRAY OF CHAR;                    (* in *)
+                missAction   : DbaseDictionary.MissingAction;    (* in *)
+                keyAuthLevel : DbaseDictionary.AuthorizeLevel;   (* in *)
+                dbfEnviron   : ARRAY OF CHAR;                    (* in *)
+                subDict      : ARRAY OF CHAR                     (* in *)
+          )                  : BOOLEAN;        (* out - success/failure *)
+
+END DicBuild. (* definition module *)
+(* CRC = 20370; 92 12 08 21 20 26 *)

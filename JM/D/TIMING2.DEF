@@ -1,0 +1,18 @@
+DEFINITION MODULE Timing2;
+(*
+System:			Development utility
+Last Edit:  July 8, 1988 5:03 PM 
+Author:			Jonathan March
+Language:		Logitech Modula-2/86 Version 2
+
+Description:	Procedures for simple timing of draft procs.
+
+Revision History:
+  July 8, 1988 - extracted from TimerIO.
+*)
+  PROCEDURE ResetTimer();
+
+  PROCEDURE GetTimer() : REAL;
+
+END  Timing2. (* definition module *)
+

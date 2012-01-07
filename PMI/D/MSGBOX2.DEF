@@ -1,0 +1,45 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ScrnSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE MsgBox2;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM GenLists IMPORT GenList;
+FROM ScrnTypes IMPORT DisplayFrame;
+FROM VWindows IMPORT Compass;
+
+  PROCEDURE FindExteriorCoords( locatn: Compass;
+      ListWidth, ListHeight: CARDINAL; VAR col1, row1,
+      col2, row2: CARDINAL );
+
+  PROCEDURE FindBestCoords( TheFrame: DisplayFrame;
+      locatn: Compass; ListWidth, ListHeight :
+      CARDINAL; VAR col1, row1, col2, row2: CARDINAL );
+
+  PROCEDURE LstMsgBox( TheFrame: DisplayFrame; locatn :
+      Compass; VAR TheList: GenList );
+
+  PROCEDURE LstMsgBoxExterior( TheFrame: DisplayFrame;
+      locatn : Compass; VAR TheList: GenList );
+
+  PROCEDURE MsgOkay( TheFrame: DisplayFrame; locatn :
+      Compass; TheStr : ARRAY OF CHAR ): BOOLEAN;
+
+  PROCEDURE StrMsgBox( TheFrame: DisplayFrame; locatn :
+      Compass; TheStr : ARRAY OF CHAR );
+
+  PROCEDURE StrMsgBoxExterior( TheFrame: DisplayFrame;
+      locatn : Compass; TheStr : ARRAY OF CHAR );
+
+END MsgBox2.

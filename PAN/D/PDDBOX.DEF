@@ -1,0 +1,57 @@
+DEFINITION MODULE PDDBox;
+(*
+Copyright (c) Delta Software, 1993-1994. All rights reserved.
+System:     PASS PLUS
+Last Edit:  December 1, 1994 9:08 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Control a measuring box whose purpose is to assist the user in measuring
+  signals displayed on the screen.
+
+Revision History:
+  December 7-9, 1993 - new
+  October 11, 1994 - add channelDelta param to proc RunBox. (So that
+    user can change current channel while running box.)
+  December 1, 1994 - add proc Init.
+*)
+IMPORT ScopMontage;
+
+PROCEDURE Init;
+  (* must call once before any other calls. *)
+
+PROCEDURE AskBoxSize( whichBox : CARDINAL);
+  (* ask user to specify box size. *)
+
+PROCEDURE GetBoxSize
+          (     whichBox     : CARDINAL;
+            VAR seconds      : REAL;
+            VAR microvolts   : CARDINAL
+          );
+  (* Get the size of measuring box "whichBox". *)
+
+PROCEDURE SetBoxSize
+          ( whichBox         : CARDINAL;
+            seconds          : REAL;
+            microvolts       : CARDINAL
+          )                  : BOOLEAN;          (* valid input? *)
+  (* Set the size of measuring box "whichBox". *)
+
+PROCEDURE RunBox
+          ( whichBox         : CARDINAL;
+            whichChan        : ScopMontage.MontChanCount;
+            VAR channelDelta : INTEGER           (* out *)
+          )                  : BOOLEAN;
+  (* interactively display "whichBox" in the specified channel of the
+     current montage, until cancelled. 
+     Returns TRUE if all done, FALSE if needs to be re-called.
+     In the latter case, channelDelta may be 0, in which case the
+     screen just needs to be redrawn before re-calling. Or it may be
+     +1, or -1, indicating a change of current channel number to be
+     performed before return, but no screen redraw necessary.
+  *)
+
+END PDDBox. (* definition module *)
+(* CRC = 19227; 94 12 01 09 08 00 *)
+

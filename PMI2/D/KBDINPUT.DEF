@@ -1,0 +1,42 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE KbdInput;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+ *)
+
+  CONST
+    Extended = 256;
+    HighestKeyCode = 512;
+
+  TYPE
+    KeyNumSet = ARRAY [0..31] OF BITSET;
+
+  VAR
+    TypeAheadLegal : BOOLEAN;
+    YorN, AnyKeyNum: KeyNumSet;
+
+  KeyHit: PROCEDURE( KeyNumSet ): CARDINAL;
+
+  PROCEDURE CAPkey( KeyNum: CARDINAL ): CARDINAL;
+
+(***
+  PROCEDURE ReassignKey(KeyCode : CARDINAL; NewDefn :
+      ARRAY OF CHAR);
+***)
+
+END KbdInput.
+
+(* CRC = 25394; 92 12 03 12 06 42 *)

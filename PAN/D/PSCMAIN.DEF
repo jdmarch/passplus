@@ -1,0 +1,18 @@
+DEFINITION MODULE PSCMain;
+(*
+System:     Pass/Smooth
+Last Edit:  May 6, 1991 10:14 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Pass Smooth Convert main control: converts a PAN DBF file to
+  a SMD (SHD?) file.
+
+Revision History:
+  May 6, 1991 - new
+*)
+PROCEDURE Convert( overlaid : BOOLEAN);
+
+END PSCMain. (* definition module *)
+(* CRC = 15436; 91 05 06 10 14 14 *)

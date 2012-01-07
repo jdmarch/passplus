@@ -1,0 +1,29 @@
+DEFINITION MODULE SmoMenu1;
+(*
+Copyright (c) Delta Software, 1994-1996. All rights reserved.
+System:     PASS PLUS
+Last Edit:  May 27, 1996 11:29 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Smooth menu for editor and buffer control.
+
+Revision History:
+  December 15, 1994 - new
+  May 27, 1996 - add procs NotifyScreenIsNotDirty, QueryIsScreenDirty.
+*)
+IMPORT SmooEditor;
+
+PROCEDURE NotifyScreenIsDirty;
+  (* To be passed by initialization to low-level procs to call when needed. *)
+
+PROCEDURE NotifyScreenIsNotDirty;
+
+PROCEDURE QueryIsScreenDirty() : BOOLEAN;
+
+PROCEDURE RunMenus( Buffers : SmooEditor.BuffersOpaque);
+
+END SmoMenu1.
+(* CRC = 29284; 96 05 27 11 29 42 *)
+

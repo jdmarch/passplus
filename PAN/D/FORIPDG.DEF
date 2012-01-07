@@ -1,0 +1,16 @@
+DEFINITION MODULE ForIPDG;
+(*
+System:     PASS PLUS
+Last Edit:  January 23, 1992 3:40 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Foreign Input - PAN from LSI-11.
+
+Revision History:
+  January 8, 1992 - new
+*)
+
+END ForIPDG. (* definition module *)
+(* CRC = 24978; 92 01 23 15 40 46 *)

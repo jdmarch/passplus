@@ -1,0 +1,35 @@
+DEFINITION MODULE Timer2;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     General utility
+Last Edit:  August 16, 1994 12:04 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Modify the interrupt rate of the system clock
+
+Revision History:
+  August 16, 1994 - new (from Pentium testing module DT2821P6).
+*)
+
+PROCEDURE Set
+          ( counter          : CARDINAL;         (* timer interval. *)
+            spareVector      : CARDINAL;         (* inactive or unused *)
+            handler          : PROC              (* called per tick. *)
+          );
+  (* "counter" specifies the delay between timer interrupts:
+        0=64K = 18.2 Hz (normal),
+        6.4K  = 182 Hz,
+        etc. 
+      spareVector can usually be 61H (arbitrary).
+  *)
+
+PROCEDURE Reset;
+  (* This is automatically called on program termination. 
+    Can be recalled without effect. Do not call from an ISR.
+  *)
+
+END Timer2.
+(* CRC = 11860; 94 08 16 12 04 44 *)
+

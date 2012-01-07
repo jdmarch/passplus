@@ -1,0 +1,45 @@
+DEFINITION MODULE DTDigIO1;
+(*
+System:     PASS Digitization
+Last Edit:  December 30, 1991 1:18 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Compress digitized data and write it to output device, or
+  read it back and decompress it.
+
+  These routines process a complete input buffer at one time;
+  therefore they must be assumed to process partial output buffers
+  on one call; there is an internal mechanism for saving the output
+  state between calls.
+
+  As presently defined, any output buffers which are partially full
+  at the end of the run are lost; this is fine for very long runs;
+  however for short runs, losing final data may not be acceptable ****
+
+  Rereading and decompression of data from digitization files may be
+  done in real time, during digitization itself, to read data that is
+  no longer in memory and is needed. It may also be done as a task
+  in itself, for example during reanalysis of previously digitized data.
+
+Revision History:
+  May 4, 1988 - first draft - dummy
+  May 25, 1988 - add NSplitBuffersWritten; SplitAndOutput replaces TryToOutput
+  July 6, 1988 - remove filename parameter from InitOutput. Export CloseOutput
+  September 16, 1989 - add WriteABuffer;
+  November 7, 1989 - remove WriteABuffer.
+  November 23, 1989 - SplitAndOutput now does not return boolean;
+  February 6-7, 1991 - move SplitAndOutput and NSplitBuffersWritten to
+    DTDMABuffers. Instead, export new procs OutputSplitBuf, InitDigFiles.
+  February 13, 1991 - rename CloseOutput to CloseDigFiles. Qualify imports.
+  February 15, 1991 - make the count param of ReadData return actual count.
+  April 21, 1991 - change DTDMABuf.DMAHasFreeTime to DTDigIO.TimeAvailable.
+  May 2, 1991 - extract OutputSplitBuf to (internal) DTDMABuf.
+  June 9, 1991 - add NSamplesInFile.
+  December 30, 1991 - module renamed from DTDigIO to DTDigIO1.
+    Variable TimeAvailable moved to new DTDigIO. Procedures made local.
+*)
+
+END DTDigIO1. (* definition module *)
+(* CRC = 52958; 91 12 30 13 18 18 *)

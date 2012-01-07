@@ -1,0 +1,145 @@
+DEFINITION MODULE SparsArrays;
+(*
+Copyright (c) Delta Software, 1993
+System:     General library
+Last Edit:  November 1, 1993 7:05 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Generic sparse array
+
+Revision History:
+  October 16-20, 1993 - new (for use in PDDScore).
+  October 23, 1993 - add FirstIndex, LastIndex, NIndexes.
+  October 31, 1993 - remove type SearchMode, proc Search; instead, have
+    separate procs SearchElement, SearchString.
+    New procs MissingIndexBefore, MissingIndexAfter.
+  November 1, 1993 - export LowIndex, HighIndex.
+*)
+IMPORT SYSTEM;
+TYPE
+  SparseArray;
+  IndexType = CARDINAL;
+  ArrayName = ARRAY [0..20] OF CHAR;
+CONST
+  (* no index passed to this module or returned from it can be
+     <=LowIndex or >=HighIndex. 
+  *)
+  LowIndex  = 0;
+  HighIndex = MAX(INTEGER) - 1;
+
+PROCEDURE NilArray( VAR spar : SparseArray);
+  (* pre-initialize a sparse array variable. *)
+
+PROCEDURE New
+          ( VAR spar         : SparseArray;      (* out *)
+                elemSize     : CARDINAL;         (* in - bytes per elem. *)
+                nElems       : CARDINAL;         (* in - initial max # elems. *)
+                incElem      : CARDINAL;         (* in - inc # elems by this. *)
+                name         : ArrayName         (* in - for err msgs. *)
+          );
+  (* Initially, has no elements, but can accept up to elemSize elems with 
+     no additional memory allocation. If additional elements are defined
+     beyond this, space will be allocated for them in increments of incElem 
+     elements.
+  *)
+
+PROCEDURE Dispose( VAR spar  : SparseArray);     (* in/out *)
+
+PROCEDURE SetElement
+          ( VAR spar         : SparseArray;      (* in^out *)
+                index        : IndexType;        (* in *)
+                dataAdr      : SYSTEM.ADDRESS    (* in - NB size is fixed. *)
+          );
+  (* If element exists, replaces it; otherwise inserts it. *)
+
+PROCEDURE ElementExists
+          ( VAR spar         : SparseArray;      (* in *)
+                index        : IndexType         (* in *)
+          )                  : BOOLEAN;          (* out *)
+  (* Returns whether element exists. *)
+
+PROCEDURE RemoveElement
+          ( VAR spar         : SparseArray;      (* in^out *)
+                index        : IndexType         (* in *)
+          );
+  (* Does nothing if element does not exist. *)
+
+PROCEDURE GetElement
+          ( VAR spar         : SparseArray;      (* in *)
+                index        : IndexType;        (* in *)
+                dataAdr      : SYSTEM.ADDRESS    (* in^out - size is fixed. *)
+          );
+  (* Fails if element does not exist. *)
+
+PROCEDURE IndexAfter
+          ( VAR spar         : SparseArray;      (* in *)
+                indexIn      : IndexType;        (* in *)
+            VAR indexOut     : IndexType         (* out *)
+          )                  : BOOLEAN;          (* out - any after? *)
+  (* Returns the index following the (possibly non-existent) indexIn. *)
+  
+
+PROCEDURE IndexBefore
+          ( VAR spar         : SparseArray;      (* in *)
+                indexIn      : IndexType;        (* in *)
+            VAR indexOut     : IndexType         (* out *)
+          )                  : BOOLEAN;          (* out - any before? *)
+  (* Returns the index preceding the (possibly non-existent) indexIn. *)
+
+PROCEDURE FirstIndex
+          ( VAR spar         : SparseArray;      (* in *)
+            VAR indexOut     : IndexType         (* out *)
+          )                  : BOOLEAN;          (* out - any? *)
+  
+PROCEDURE LastIndex
+          ( VAR spar         : SparseArray;      (* in *)
+            VAR indexOut     : IndexType         (* out *)
+          )                  : BOOLEAN;          (* out - any? *)
+
+PROCEDURE MissingIndexAfter
+          ( VAR spar         : SparseArray;      (* in *)
+                indexIn      : IndexType;        (* in *)
+            VAR indexOut     : IndexType         (* out *)
+          );
+  (* Returns the first missing index following indexIn. 
+    Always succeeds, by going past end of array.
+  *)
+  
+PROCEDURE MissingIndexBefore
+          ( VAR spar         : SparseArray;      (* in *)
+                indexIn      : IndexType;        (* in *)
+            VAR indexOut     : IndexType         (* out *)
+          )                  : BOOLEAN;          (* out - any before? *)
+  (* Returns the first missing index preceding indexIn. *)
+
+
+PROCEDURE NIndexes( VAR spar : SparseArray) : CARDINAL;
+
+
+PROCEDURE SearchElement
+          ( VAR spar         : SparseArray;      (* in *)
+                firstIndex   : IndexType;        (* in - first to search *)
+                lastIndex    : IndexType;        (* in - last to search *)
+                dataAdr      : SYSTEM.ADDRESS;   (* in - for what to search *)
+            VAR foundElem    : IndexType         (* out - where data found *)
+          )                  : BOOLEAN;          (* out - whether data found *)
+  (* Search for an entire data element, pointed to by dataAdr.
+    Direction of search is determined by firstElem, lastElem. 
+  *)
+
+
+PROCEDURE SearchString
+          ( VAR spar         : SparseArray;      (* in *)
+                firstIndex   : IndexType;        (* in - first to search *)
+                lastIndex    : IndexType;        (* in - last to search *)
+            VAR string       : ARRAY OF CHAR;    (* in - search for what? *)
+            VAR foundElem    : IndexType         (* out - where data found *)
+          )                  : BOOLEAN;          (* out - whether data found *)
+  (* Search for a string contained within some data element.
+    Direction of search is determined by firstElem, lastElem. 
+  *)
+
+END SparsArrays. (* definition module *)
+(* CRC = 52688; 93 11 01 19 05 12 *)

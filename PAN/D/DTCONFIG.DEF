@@ -1,0 +1,110 @@
+DEFINITION MODULE DTConfig;
+(*
+Copyright (c) Delta Software, 1988-2002. All rights reserved.
+System:     PASS PLUS
+Last Edit:  August 21, 2002 5:50PM
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Holds configuration information, obtained during digitization setup,
+  and used by digitization. This is info which pertains to the digitization
+  session as a whole. Info about particular channels is in DTChannels.DEF.
+
+  Also used during setup of analysis, smooth, display, etc.
+
+Revision History:
+  June 30, 1988 - extracted from DTChannels.
+  August 30, 1990 - convert for MailBox; all vars in one record;
+    move proc Init..., new Save and Restore procs.
+  September 4, 1990 - add overall vars from DTChannels.
+  September 10, 1990 - add NumSubjectsInGroup.
+  October 16-18, 1990 - permit multiple DMA buffers per FIFO buffer; new vars.
+    Turn alignment off for data structure storage.
+  October 21, 1990 - remove BaseFreq and TotalFreq, no longer used.
+  January 29, 1991 - mbc.  Change GroupNumber to string "GroupName".
+  February 8, 1991 - move SetupOkSwitch from DTConfig. New field AnalysisMode.
+  February 13, 1991 - add StartAnalSecs and AnalDuration.
+  March 17, 1991 - add Testing.
+  June 2, 1991 - replace SetupOkSwitch by proc TurnSwitch. Add mode ReadData.
+  December 30, 1991 - new ForeignKind, ForeignFile.
+  April 2, 1994 - import ShortFileName from PassTypes now. Specify separate
+    consts and types for each array length. Add more identification fields
+    from group db record: DigiDateTime, AnalDateTime, StudyCode, CondCode.
+  May 6, 1994 - add CommentType, Comment1, Comment2.
+  January 12, 1995 - remove StudyCode and CondCode (to DTChannels).
+  February 21, 1995 - rename DigiDateTime to SleepDateTime.
+	May 25, 2000 - ForeignFile name can be long.
+ August 21, 2002 - new COI.clockTimeSecs
+*)
+CONST
+  ForeignKindLen = 4;
+  GroupNameLen   = 5;        (* gggga *)
+  DateTimeLen    = 17;       (* mm-dd-yy hh:mm:ss = 8+1+8 *)
+  CommentLen     = 35;
+	ForeignFileLen = 35; (* to support Long File Names. *)
+TYPE
+  (* define independently of PassOptions to avoid entangling alliances: *)
+  AnalysisModeType = ( Digitization, Analysis, ReadData);
+  ForeignKindType  = ARRAY [0..ForeignKindLen] OF CHAR;
+  GroupNameType    = ARRAY [0..GroupNameLen]   OF CHAR;
+  DateTimeType     = ARRAY [0..DateTimeLen]    OF CHAR;
+  CommentType      = ARRAY [0..CommentLen] OF CHAR;
+  ForeignFileType  = ARRAY [0..ForeignFileLen] OF CHAR;
+
+(*$A-*)     (* alignment off, so stored data will match *)
+VAR COI :
+  (* Config Info all in one record to permit saving it together. *)
+  RECORD
+    GroupName       : GroupNameType; (* unique session identifier *)
+    Comment1, Comment2 : CommentType;
+    SleepDateTime   : DateTimeType; (* date group was digitized *)
+    AnalDateTime    : DateTimeType; (* date group was used for digi or reanal *)
+    ClockTimeSecs   : LONGINT;      (* from time field of SleepDateTime. *)
+    NumSubjectsInGroup : CARDINAL;  (* # distinct subjects in this group *)
+    DigDuration     : CARDINAL;     (* minutes to digitize *)
+
+    BaseAddress     : CARDINAL;     (* on DT2821 board *)
+    DTDevice        : CARDINAL;     (* on DT2821, interrupt line *)
+    DMA1, DMA2      : CARDINAL;     (* on DMA Channel *)
+
+    DigFileBufSize  : CARDINAL;     (* bytes per dig output buffer *)
+
+    (* Physical sample rate will be the product of the following 3 numbers: *)
+    NumChannels     : CARDINAL;     (* number of channels digitized *)
+    SpeedupFactor   : CARDINAL;     (* 1=normal; 2=doublefast playback.. *)
+    EffectiveBaseFreq : CARDINAL;   (* LCM of all freqs as specified. *)
+
+    TotDMABufSeconds: CARDINAL;     (* used to determine # buffers *)
+    TotFIFOBufSeconds: CARDINAL;    (* used to determine # buffers *)
+    NDMABuffers     : CARDINAL;     (* # DMA buffers to allocate *)
+    NFIFOBuffers    : CARDINAL;     (* minimum # FIFO buffers to allocate *)
+
+    NDMABufsPerSec  : CARDINAL;     (* set by user. *)
+    NFIFOBufsPerSec : CARDINAL;     (* set by user; may be adjusted down. *)
+    NDMAsPerFIFO    : CARDINAL;     (* exact # DMA buffers per FIFO buffer. *)
+
+    DMABufSize  : CARDINAL;         (* samples per DMA buffer *)
+    FIFOBufSize : CARDINAL;         (* samples used from several DMAbufs *)
+
+    AnalysisMode : AnalysisModeType;
+    Testing      : BOOLEAN;         (* User is testing digitizing, not final *)
+    StartAnalSecs : LONGINT;        (* starting time for reanalysis - seconds *)
+    AnalDuration  : CARDINAL;       (* minutes to reanalyze *)
+
+    ForeignKind   : ForeignKindType; (* blank/ kind of imported dig data *)
+    ForeignFile   : ForeignFileType; (* when all chans come from same file. *)
+  END; (* record  *)
+
+PROCEDURE TurnSwitch( ok : BOOLEAN);
+  (* Indicate whether config info, if any, can be used. *)
+
+PROCEDURE Save;
+  (* Save the config information in the Mailbox and turn switch on. *)
+
+PROCEDURE Restore() : BOOLEAN;
+  (* Restore the config information from the Mailbox, if possible. *)
+  (* Returns false if switch is off. *)
+
+END DTConfig. (* definition module *)
+(* CRC = 25876;102 08 21 17 51 06 *)

@@ -1,0 +1,39 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE MemCompress;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *
+ *  Written and contributed by Doug Whitfield of Hornby
+ *  Island, British Columbia.
+ *
+ *)
+
+  FROM SYSTEM IMPORT ADDRESS;
+
+  TYPE
+    CompressError = (NoCompressError, AllocationFailed,
+        CompressedTooLarge, Corruption);
+
+  VAR
+    ErrorFlag: CompressError;
+
+  PROCEDURE Compress(InAddress: ADDRESS; InSize:
+      CARDINAL; VAR OutAddress: ADDRESS; VAR OutSize:
+      CARDINAL; OutAlloc: BOOLEAN): BOOLEAN;
+
+  PROCEDURE Decompress(InAddress: ADDRESS; InSize:
+      CARDINAL; OutAddress: ADDRESS; OutSize:
+      CARDINAL);
+
+END MemCompress.

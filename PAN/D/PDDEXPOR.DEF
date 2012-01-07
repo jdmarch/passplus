@@ -1,0 +1,55 @@
+DEFINITION MODULE PDDExport;
+(*
+Copyright (c) Delta Software, 1993-1997. All rights reserved.
+System:     PASS PLUS
+Last Edit:  August 10, 1997 7:09 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Export dig data
+
+Revision History:
+  March 21, 1993 - new
+  April 13, 1993 - add digChan param to ExportChunk, to remove
+    .MOD file dependency on DigScope0 and DTMonSpecs.
+  July 20, 1994 - ExportChunk return false if export file error.
+  March 7, 1995 - add type FormatEnum, and param "format", to support
+    binary export also.
+  August 9-10, 1997 - add format enum NamedBinaryFormat. Add proc 
+    SpecifyFormat, and remove format param from proc ExportChunk.
+*)
+IMPORT SYSTEM;
+IMPORT PassTypes;
+
+CONST
+  NameRootLength = 5; (* length of name root (before channel num) for
+                          named binary format. *)
+TYPE
+  FormatEnum = (TextFormat, BinaryFormat, NamedBinaryFormat);
+  NameRootType = ARRAY [0..NameRootLength] OF CHAR;
+
+PROCEDURE Init;
+  (* Must be called while ChanTemp is still available. *)
+
+PROCEDURE SpecifyFormat( format : FormatEnum; nameRoot : NameRootType  );
+  (* Call this before calling ExportChunk.
+    name is only used for NamedBinaryFormat. *)
+
+PROCEDURE ExportChunk
+          ( digChan          : PassTypes.ChannelRange;
+            chunknum         : PassTypes.ChunkNumber;
+            addr             : SYSTEM.ADDRESS
+          )                  : BOOLEAN;
+  (* Given the identity  and address of a chunk of digitized data,
+    export each dig data point in the chunk, in the format which was
+    specified in the previous call to SpecifyFormat.
+    In text format, if the chunk is not the immediate successor to the
+    last chunk exported from this channel, then first writes a header.
+    In binary format, writes a header only at the start of the file,
+    and refuses to output non-contiguous data.
+    Return false if export file error.
+  *)
+
+END PDDExport. (* definition module *)
+(* CRC = 39876; 97 08 10 07 09 54 *)

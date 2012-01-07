@@ -1,0 +1,23 @@
+DEFINITION MODULE PCTMain;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     PASS PLUS
+Last Edit:  April 5, 1994 6:48 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Main action module for PASS program to total Analysis results by 
+  sleep cycle and/or hour.
+
+Revision History:
+  April 1-5, 1994 - new
+*)
+PROCEDURE PCTControl( overlaid : BOOLEAN );
+  (* Run the cycle total program.
+    If not overlaid, don't install suboverlays - caller must be linked
+    to them in this case. 
+  *)
+
+END PCTMain. (* definition module *)
+(* CRC = 13282; 94 04 05 18 48 40 *)

@@ -1,0 +1,37 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE CRC;
+(*
+ **** JDM/MBC - March 21, 1990.  mbc.  Add CalcCRCChain.
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *
+ *  Written and contributed by David Tingler of
+ *  Telepath Systems, Inc., in Norman, Oklahoma.
+ *
+ *)
+
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+
+  PROCEDURE CalcCRC( BufAdr: ADDRESS; BufSize: CARDINAL
+      ): CARDINAL;
+
+  PROCEDURE CalcCRCChain
+            (   lastCRC : CARDINAL;     (* in - 0 first time, last otherwise *)
+                BufAdr: ADDRESS; 
+                BufSize: CARDINAL 
+            ): CARDINAL;
+
+  PROCEDURE AddCRC(VAR crc: CARDINAL; ch: BYTE);
+
+END CRC.
+(* CRC = 46924; 90 03 21 17 23 04 *)

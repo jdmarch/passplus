@@ -1,0 +1,224 @@
+DEFINITION MODULE DbaseZoom;
+(*
+System:     Database
+Last Edit:  March 30, 1991 9:26 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Builds on DbaseDictionary and PMI's screen frames.
+  Operations with zoom fields between files in dictionary. 
+  Procedures are in this module which use type ZoomKey, or which
+  use display frames.
+  Allows a pop-up screen of data from a data base which is linked to from
+  a field in the current database.
+
+Revision History:
+  June 8, 1988 - first draft
+  June 17, 1988 - add MakeZoomKeyFromFrame, ZoomOnFrameField
+    bring others from dbasedict.
+  June 18, 1988 - ZoomToRecord now uses frame, not file parameter.
+    Add toFileSeq result from MakeZoomKeyFromFrame.
+  June 21, 1988 - remove CreateRecordWithKey, WriteKeyedRecord.
+    Add CreateFieldListWithKey.
+  June 23, 1988 - ValidateRecInFrame.
+  June 26, 1988 - ReadRecordWithKey. Add param to MakeKeyForZoom.
+    New: ChoicesForFrameField.
+  July 6, 1988 - DisposeZoomKey.
+  October 31, 1989 - mbc.  Add parameter to AddFieldToFrame.
+  November 22, 1989 - mbc.  Add ViewRecordInFrame and AddDataListToFrame.
+  January 14, 1990 - mbc.  AddFieldToFrame modified to handle fields that
+    are already in the frame.
+  January 24, 1990 - mbc.  Remove parameter in AddFieldToFrame.
+  February 17, 1990 - add acceptBlanks param to MakeZoomKeyFromFrame.
+  March 6, 1990 - mbc.  Add newRecord param to AddFieldToFrame.
+  March 30, 1991 - change comment on ViewRecordInFrame. Qualify imports.
+    Change ZoomToRecord param from DisplayFrame to DisplayFile.
+*)
+IMPORT GenLists, ScrnTypes;
+FROM DbaseDictionary IMPORT
+  DataDictionary, FileSeqNum, FieldSeqNum, FileHeader, FieldHeader;
+
+TYPE
+  ZoomKey;
+
+VAR
+  (* what keyboard keys are used to signal a zoom or choices? *)
+	ZoomKeystroke, ChoicesKeystroke,  DeleteKeystroke : CARDINAL;
+
+PROCEDURE MakeZoomKeyFromFrame
+          (     fromFrame    : ScrnTypes.DisplayFrame;  (* in - data here. *)
+                dict         : DataDictionary;   (* in - files defined here *)
+                fromFileSeq  : FileSeqNum;       (* in - zoom-from file *)
+                fromFieldSeq : FieldSeqNum;      (* in - zoom-from field *)
+                acceptBlanks : BOOLEAN;          (* in - blank key ok? *)
+            VAR toFileSeq    : FileSeqNum;       (* out - # of zoom-to file *)
+            VAR zoomValue    : ZoomKey           (* out - constructed key. *)
+          )                  : BOOLEAN;          (* out - key made ok? *)
+  (* Make a zoom key from the current field in the specified frame. *)
+  (* Returns false if field is not a zoom field, *)
+  (* or if a zoom-from field is blank and acceptBlanks is FALSE. *)
+  (* If returns TRUE, then zoomValue has been created and must later *)
+  (* be disposed of. *)
+  (* NOTE --- ASSUMPTIONS: *)
+  (*  Current field came from the specified from-file. *)
+  (*  CurrentField in frame is the same field specified by fromFileSeq. *)
+  (*  All cataloged fields in this file, are held as fields in the frame, *)
+  (*    in dictionary order, for the record being zoomed from. *)
+
+
+PROCEDURE DisposeZoomKey( VAR key : ZoomKey);
+  (* dispose of zoom key's storage *)
+
+
+PROCEDURE MakeKeyForZoom
+          (     dict         : DataDictionary;   (* in *)
+                fromFileSeq  : FileSeqNum;       (* in - zoom-from file *)
+                fromFieldSeq : FieldSeqNum;      (* in - zoom-from field *)
+            VAR toFileSeq    : FileSeqNum;       (* out - # of zoom-to file *)
+            VAR key          : ZoomKey           (* out - constructed key. *)
+          )                  : BOOLEAN;          (* out - key made ok *)
+  (* Takes the field values from the current record in the from file. *)
+  (* Returns a key which can be used to zoom on the specified field. *)
+  (* Returns false if no current record or if field is not a zoom field. *)
+
+PROCEDURE AddDataListToFrame
+          (    dict           : DataDictionary; (* in - dictionary to use *)
+               fileHead       : FileHeader;    (* in - file with data *)
+               changFrame     : ScrnTypes.DisplayFrame;  (* in-frame to load *)
+               fieldsInRecord : GenLists.GenList;(* in - fields to add *)
+               allowWidthOver : BOOLEAN;       (* in - true if overflow ok *)
+               newRecord      : BOOLEAN        (* in - TRUE if record "new" *)
+          )                   : BOOLEAN;
+  (*  takes data from fieldsInRecord, & makes a zoom frame. *)
+
+PROCEDURE ViewRecordInFrame
+          (    dict          : DataDictionary;   (* in - to get fileHead *)
+               fileSeq       : FileSeqNum;       (* in - identifies file *)
+               recnum        : LONGINT;          (* in - record number to get *)
+               viewFrame     : ScrnTypes.DisplayFrame; (* in- frame to load *)
+               frameName     : ScrnTypes.AFrameName (* in - frame to display *)
+          );
+  (* Load a frame from the frame file that contains dispFrame; read a data *)
+  (* record from the fileSeq file and store it in a list.  Copy the list *)
+  (* fields into the given frame (frameName) and display in in dispFrame. *)
+  (* Then, run ControlFrame and return the nextFrame result *)
+  (* The caller must interpret any changes made to the frames passed *)
+  (* The caller must also provide the KeyHandler. *)
+
+PROCEDURE CreateFieldListWithKey
+          ( VAR fileHead     : FileHeader;       (* in - for which file? *)
+                key          : ZoomKey;          (* in - with what keyval? *)
+            VAR list         : GenLists.GenList  (* out - list of fields. *)
+          );
+  (* Makes all fields in out list empty, except key fields as specified. *)
+
+
+PROCEDURE ValidateRecInFrame
+          (     dict         : DataDictionary;   (* in *)
+            VAR fileHead     : FileHeader;       (* in *)
+                valFrame     : ScrnTypes.DisplayFrame;     (* in *)
+                fieldOffset  : CARDINAL;(*in: # fields in frame before data *)
+            VAR badFieldSeq  : FieldSeqNum       (* out - bad field num *)
+          )                  : BOOLEAN;          (* out - zoom found? *)
+  (* Check that all zoomable fields in record zoom to real data. *)
+
+
+PROCEDURE ZoomToRecord
+          (     dict         : DataDictionary;   (* in *)
+                fileSeq      : FileSeqNum;       (* in - look in this file *)
+                keyValue     : ZoomKey;          (* in - look for this key *)
+                dispFile     : ScrnTypes.DisplayFile; (* in - frames here *)
+                fromFileSeq  : FileSeqNum;       (* in *)
+                fromFieldSeq : FieldSeqNum       (* in *)
+          )                  : BOOLEAN;          (* out - zoom found? *)
+  (* If the specified file is keyed, find the record matching ZoomKeyValue, *)
+  (* and display it in the specified display frame. *)
+  (* The name of the display frame that it will display in *)
+  (* is "ZoomFileXXXXXXXX", where XXXXXXXX is the name of the file being *)
+  (* zoomed to, upper case. If this frame is not found, it will display *) 
+  (* in frame "ZoomFileDefault", if found. May call itself recursively to *)
+  (* zoom on fields in the zoomed-to record. *)
+
+
+PROCEDURE ZoomOnFrameField
+          (     fromFrame    : ScrnTypes.DisplayFrame; (* in - data is here. *)
+                dict         : DataDictionary;   (* in - files defined here *)
+                fromFileSeq  : FileSeqNum;       (* in - zoom-from file *)
+                fromFieldSeq : FieldSeqNum       (* in - zoom-from field *)
+          );
+  (* Zoom on the current field in the specified frame. Assumptions are *)
+  (* the same as in MakeZoomKeyFromFrame. Also, the frame must *)
+  (* come from the same display file that holds the zoom frame.*)
+  (* A key is constructed from the fields in the frame, and it is zoomed to.*)
+
+
+PROCEDURE FindRecordWithKey
+          (     dict         : DataDictionary;   (* in *)
+                fileSeq      : FileSeqNum;       (* in - file to look in *)
+                key          : ZoomKey;          (* in - key to find *)
+            VAR recNum       : LONGINT           (* out - # of rec w/ key. *)
+          )                  : BOOLEAN;          (* out - whether found. *)
+  (* Locate the record in the specified file which has the specified key. *)
+  (* Does not necessarily read that record, although it may. *)
+
+
+PROCEDURE ReadRecordWithKey
+          (     dict         : DataDictionary;   (* in *)
+                fileSeq      : FileSeqNum;       (* in - file to look in *)
+                key          : ZoomKey           (* in - key to find *)
+          )                  : BOOLEAN;          (* out - whether read. *)
+  (* Read the record in the specified file which has the specified key. *)
+
+
+PROCEDURE AddFieldToFrame
+          (     dict            : DataDictionary;   (* in - dictionary in use *)
+            VAR string          : ARRAY OF CHAR;    (* in - field contents *)
+            VAR fieldHead       : FieldHeader;      (* in - field descriptor *)
+                changeFrame     : ScrnTypes.DisplayFrame; (* in^out - dest. *)
+                col, row        : CARDINAL;         (* in - startloc in frame. *)
+                frameFieldNum   : CARDINAL;         (* in - location of field *)
+                newRecord       : BOOLEAN           (* in - TRUE if record new *)
+          );
+  (* add an input field to the specified display frame, using the *)
+  (* field specifications from the dictionary.  If the field is already *)
+  (* in the frame, modify the data for the field only.  *)
+  (* If frameFieldNum = MAX(CARDINAL), the field will be added to the frame. *)
+  (* newRecord helps control data protection: if record is new, it can be *)
+  (*   changed if field authorization level is one below user's auth level *)
+
+PROCEDURE UpdateRecFromFrame
+          ( VAR fileHead     : FileHeader;       (* in ^ out *)
+                inFrame      : ScrnTypes.DisplayFrame;     (* in *)
+                fieldOffset  : CARDINAL (*in: # fields in frame before data *)
+          );
+  (* Copy the contents of input fields from a display frame to the current *)
+  (* record for this file, starting with the field following "fieldOffset". *)
+
+
+PROCEDURE CompareListToFrameFields
+          (     inList       : GenLists.GenList;   (* in - list of strings *)
+                inFrame      : ScrnTypes.DisplayFrame;     (* in *)
+                fieldOffset  : CARDINAL (*in: # fields in frame before data *)
+	        )                  : BOOLEAN;          (* out - all fields match? *)
+  (* see if all the fields in the list match the fields in the frame. *)
+
+
+PROCEDURE ChoicesForFrameField
+          (     fromFrame    : ScrnTypes.DisplayFrame;(* in^out-data to here *)
+                dict         : DataDictionary;   (* in - files defined here *)
+                fromFileSeq  : FileSeqNum;       (* in - zoom-from file *)
+                fromFieldSeq : FieldSeqNum       (* in - zoom-from field *)
+          );
+  (* Allow the user to select a record from the file which the current *)
+  (* field zooms to, then fill in the current field from that record. *)
+  (* If the specified file is keyed, display its records in the *)
+  (* specified display frame. *)
+  (* The name of the display frame that it will display in *)
+  (* is "ChoiceFileXXXXXXXX", where XXXXXXXX is the name of the file being *)
+  (* zoomed to, upper case. If this frame is not found, it will display *) 
+  (* in frame "ChoiceFileDefault", if found.  *)
+  (* Note: the choices screen also permits the user to delete a record *)
+  (* from the zoomed-to file, if her authorization is high enough. *)
+END DbaseZoom. (* definition module *)
+(* CRC = 25385; 91 03 30 21 26 28 *)

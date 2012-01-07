@@ -1,0 +1,48 @@
+DEFINITION MODULE SmoInterpolate;
+(*
+Copyright (c) Delta Software, 1994-1997. All rights reserved.
+System:     PASS PLUS
+Last Edit:  August 28, 1997 10:38 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Interpolates in a data array where data are missing.
+
+Revision History:
+  January 19, 1995 - new; extracted from SmooCalTransform.
+  May 10, 1996 - add countMiss and tailMissing params
+  August 26-28, 1997 - add skipData and skipMiss params.
+*)
+IMPORT SmooArrays;
+
+PROCEDURE InterpCard( pDataIn, pMiss, pDataOut: SmooArrays.CardArrayPointer;
+                      countData, skipData, countMiss, skipMiss  : CARDINAL;
+                      tailMissing : BOOLEAN);
+  (* For each zero element of pMiss^, copy the corresponding element of
+    pDataIn^ to pDataOut^. For each non-zero element, assume that
+    the corresponding element of pDataIn^ is missing; instead, use
+    an interpolated value.
+
+    If pMiss^ contains fewer elements than pDataIn^, then these elements
+    will be considered missing IFF "tailMissing".
+
+    One or the other (but not both) of skipData and skipMiss may be nonzero.
+
+    If skipData is nonzero, then the correspondence between pMiss^ and pDataIn^
+    is lagged as follows: pMiss^[1]  <--> pDataIn^[1+skipData].
+    Then the first skipData points of pDataIn^ will be considered missing IFF
+    "tailMissing" (because there is no corresponding point of pMiss^).
+
+    If skipMiss is nonzero, then pMiss^[1+skipMiss]  <--> pDataIn^[1].
+    (The first skipMiss points of pMiss^ will be ignored because there is
+    no corresponding point of pData^.)
+
+    **** Possible Aliased array argument:
+    NOTE: pDataOut is permitted to be identical to either pDataIn or pMiss.
+    In this case, the original contents will be replaced by the new contents.
+    Of course, if skipData is nonzero, then pMiss mustn't alias to pDataOut.
+  *)
+
+END SmoInterpolate.
+(* CRC = 58322; 97 08 28 10 38 56 *)

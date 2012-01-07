@@ -1,0 +1,17 @@
+DEFINITION MODULE ForIEXB;
+(*
+Copyright (c) Delta Software, 1997-1997. All rights reserved.
+System:     PASS PLUS
+Last Edit:  March 9, 1997 8:11 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Foreign Input - Pass Plus binary export files
+
+Revision History:
+  3/8/97 - new
+*)
+
+END ForIEXB. (* definition module *)
+(* CRC = 33611; 97 03 09 20 12 00 *)

@@ -1,0 +1,84 @@
+DEFINITION MODULE SmooCalTransform;
+(*
+Copyright (c) Delta Software, 1987-1997. All rights reserved.
+System:     Smooth - time series smoother
+Last Edit:  September 5, 1997 9:57 AM
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 2
+
+Description:
+  Validate and perform transformation on arrays of data.
+
+Revision History:
+   March 10, 1987 - first draft as SmooCalculate.
+   April 1, 1987 - ValidateFormula
+   April 3, 1987 - ValidateTransform
+   April 4, 1987 - add outrough to CalcTransform.
+      Separate SmooCalculate into SmooCalTransform and SmooCalFormula.
+   May 7, 1987 - add comments.
+   March 22, 1994 - add missingData param to proc CalcTransform.
+  January 19-22, 1995 - remove missingData param.
+    Export proc CalculateReduction.
+  September 4-5, 1997 - Add new proc PresizeReduction to pre-compute output
+    array descriptors. Simplify params to CalculateReduction.
+*)
+IMPORT SmooArrays, SmooTransforms;
+
+PROCEDURE PresizeReduction
+          (     width, focus           : CARDINAL;
+            VAR infoIn                 : SmooArrays.ArrayInfo; (* in *)
+            VAR infoOut                : SmooArrays.ArrayInfo; (* in/out *)
+            VAR firstWidth             : CARDINAL         (* out *)
+          );
+  (* Compute the output sizes and start time for the specified reduction,
+    so that the user will know the descriptors of the output array in advance.
+    Reduction takes the mean of the middle "focus" elements of each "width"
+    elements, and  creates a reduced array.
+
+    Input:
+      count is the input array element count.
+      width & focus are the reduction spec.
+      infoIn.nelems, startTime, and interval will be used.
+    Output:
+      infoOut.nelems, startTime, and interval will be set. startTime will
+      always be a multiple of interval.
+      firstWidth will always be between 1 and width; it's the number of
+        input points that compose the first output point (can be less than
+        width so that the output array start time will be properly aligned).
+
+    If at least half of an input (small) interval is included in a properly
+    normalized output (large) interval, then that output interval will be
+    included.
+  *)
+
+PROCEDURE CalculateReduction
+          (     oldPtr                 : SmooArrays.CardArrayPointer;
+                width, focus           : CARDINAL;
+            VAR infoIn                 : SmooArrays.ArrayInfo; (* in *)
+            VAR infoOut                : SmooArrays.ArrayInfo; (* in*)
+                firstWidth             : CARDINAL;
+                createOutArray         : BOOLEAN;
+            VAR outPtr                 : SmooArrays.CardArrayPointer (* in/out *)
+          );
+  (* To be called with the results of a prior call to PresizeReduction.
+    If  createOutArray, creates the reduced array, returns its pointer.
+    Otherwise, uses existing array, pointed to by outPtr.
+    Assumes width is between 1 and MaxSort inclusive.
+  *)
+
+PROCEDURE CalcTransform
+          (     inData       : SmooArrays.DataArray;       (* in *)
+                tran         : SmooTransforms.Transform;   (* in *)
+            VAR outData      : SmooArrays.DataArray;       (* out *)
+            VAR outRough     : SmooArrays.DataArray        (* out *)
+          )                  : BOOLEAN;    (* out - success/failure *)
+  (* creates outData and outRough containing the transformation
+    of inData using tran.
+  *)
+
+PROCEDURE ValidateTransform( transInfo : SmooTransforms.TransformInfo) (* in *)
+                           : BOOLEAN;     (* out - success/failure *)
+  (* tests transInfo to see if it is a valid transformation specificaton. *)
+
+END  SmooCalTransform. (* definition module *)
+(* CRC = 28891; 97 09 05 09 57 24 *)

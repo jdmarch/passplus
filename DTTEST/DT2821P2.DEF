@@ -1,0 +1,95 @@
+DEFINITION MODULE DT2821P2;
+(*
+System:     Hardware interface
+Last Edit:  August 1, 1994 9:06 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+Description: 
+  Interface handler for Data Translation 2821 board: A/D, D/A conversion.
+  *** Now only does continuous dual-DMA A/D conversion, and PIO D/A.
+Revision History:
+  April 20, 1988 - first draft - extracted from dt.mod
+  May 7, 1988 - include DMA params in BeginDigitizing, then remove them.
+  June 28, 1988 - NoADChannels, SpecifyADChannel.
+  August 29, 1989 - import IRQRange from new module IntHandler.
+    Have Initialize reserve interrupt workspace, and return bool result.
+  August 23, 1990 - add simulated parameter to InterfaceSettings.
+  August 25, 1990 - add simple DA conversion.
+  July 31, 1994 - Polling version (DT2821Poll) (non-interrupt) for
+    testing only.
+  August 1, 1994 - Partial polling version (DT2821P2) non-hardware interrupt,
+    but after polling, issues SWI.
+*)
+FROM IntHandler IMPORT IRQRange;
+CONST
+  ADMaxChan = 15;
+  DAMaxChan = 1;
+TYPE
+  ADChannel     = [0..ADMaxChan];
+  ADChanCount   = [1..ADMaxChan+1];
+  DAChannel     = [0..DAMaxChan];
+  ADGain        = [1..8];
+  BaseAddress   = [200h..3e0h];
+TYPE
+  (* a buffer handler is called by the A-D ISR when a buffer has been *)
+  (* filled with data. It should operate quickly. The parameter is *)
+  (* whether BufferB was just filled (else Buffer A).  *)
+  (* The return is: whether to continue digitizing. *)
+  (* NOTE: this return overlaps in function with StopDigitizing(). *)
+  BufferHandler = PROCEDURE( BOOLEAN) : BOOLEAN;
+  ADErrorHandler= PROCEDURE() : BOOLEAN;
+
+PROCEDURE InterfaceSettings
+          (   base           : BaseAddress;      (* in *)
+              IRQ            : IRQRange;         (* in *)
+              simulated      : BOOLEAN           (* in - no board exists *)
+          )                  : BOOLEAN;          (* out - info is ok. *)
+(* Do this first, to define the board's interface. *)
+
+PROCEDURE Initialize() : BOOLEAN;
+  (* clear the 2821 board of any activity, and reserve interrupt memory. *)
+
+
+PROCEDURE NoADChannels;
+  (* prepare for repeated call to SpecifyADChannel: *)
+
+PROCEDURE SpecifyADChannel
+          (   chan           : ADChannel;        (* in *)
+              gain           : ADGain);          (* in *)
+  (* Specify the next channel in channel-gain list. *)
+
+PROCEDURE SpecifySequentialADChannels
+          (   first          : ADChannel;        (* in *)
+              num            : ADChanCount;      (* in *)
+              gain           : ADGain);          (* in *)
+  (* Specify a simple setup, with some channels digitized in sequential *)
+  (* order (NB 14,15,0,1,2 is ok) and all at the same gain. *)
+  (* This is a simple alternative to SpecifyADChannel. *)
+
+
+PROCEDURE SpecifyClockFrequency
+          (     freqWanted   : REAL;             (* in *)
+            VAR freqUsed     : REAL              (* out - approx of wanted *)
+          )                  : BOOLEAN;          (* out - freq is possible *)
+  
+PROCEDURE BeginDigitizing
+          (   bufProc : BufferHandler;   (* called on each full buffer. *)
+              errProc : ADErrorHandler); (* called on each A/D error *)
+
+
+PROCEDURE IsADDoneOrError() : BOOLEAN;
+  (* If Ad board is ready, issue a s/w interrupt, and return true.
+     Else return false.
+  *)
+
+
+PROCEDURE StopDigitizing();
+
+
+PROCEDURE DAconvert
+          (   chan           : DAChannel;        (* in - DA channel # *)
+              outValue       : CARDINAL);        (* in - value to convert *)
+  (* Send the specified value out to the DA converter. *)
+
+END DT2821P2. (* definition module *)
+(* CRC = 16873; 90 08 25 22 59 30 *)

@@ -1,0 +1,55 @@
+DEFINITION MODULE SerTest;
+(*
+Copyright (c) Delta Software, 1993
+System:     PASS PLUS
+Last Edit:  September 6, 1993 11:34 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Routines for testing serial port module Serial.MOD.
+
+Revision History:
+  September 5, 1993 - new
+  September 6, 1993 - add ReadChar, ReadyToRead, WriteChar, EscapeCheck,
+    SetPort.
+*)
+
+PROCEDURE Start( VAR port : CARDINAL);
+  (* Asks user/command line for com port and other params.
+     Inits modem, returns port number. *)
+
+PROCEDURE SetPort( port : CARDINAL);
+  (* sets port used in other commands. Not needed if you called Start. *)
+
+PROCEDURE Check( str : ARRAY OF CHAR; ok : BOOLEAN);
+  (* if NOT ok, output str as error msg, also SerialStatus for port, *)
+  (* and terminate program. *)
+
+PROCEDURE ConfirmEmpty;
+  (* if input not empty, abort. *)
+
+PROCEDURE WriteLine( str : ARRAY OF CHAR);
+  (* terminate if fails. *)
+
+PROCEDURE ReadLine( VAR str : ARRAY OF CHAR);
+  (* terminate if fails. *)
+
+PROCEDURE WaitBriefly() : BOOLEAN;
+  (* returns true if char available within short time. *)
+
+PROCEDURE ReadyToRead() : BOOLEAN;
+  (* returns true if char available now. *)
+
+PROCEDURE ReadChar( VAR ch : CHAR);
+  (* terminate if fails *)
+
+PROCEDURE WriteChar( ch : CHAR);
+  (* terminate if fails *)
+
+PROCEDURE EscapeCheck;
+  (* Consumes key if any. If Escape, ends program. *)
+
+END SerTest. (* definition module *)
+(* CRC = 25427; 93 09 06 23 34 52 *)
+

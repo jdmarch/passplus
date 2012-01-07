@@ -1,0 +1,17 @@
+DEFINITION MODULE PassPGraph;
+(*
+System:     Pass Plus.
+Last Edit:  June 1, 1991 4:24 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Print Pass graphic screen.
+
+Revision History:
+  June 1, 1991 - new; from smoopr1.
+*)
+PROCEDURE PrintScreen;
+
+END PassPGraph. (* definition module *)
+(* CRC = 21888; 91 06 01 16 24 16 *)

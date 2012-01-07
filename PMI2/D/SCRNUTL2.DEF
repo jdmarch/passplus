@@ -1,0 +1,59 @@
+DEFINITION MODULE ScrnUtl2;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+  December 13, 1994 - tidy up.
+  December 14, 1994 - remove attribute param for CreateImageElement.
+ *)
+
+IMPORT GenLists;
+IMPORT MsColors;
+IMPORT ScrnTypes;
+
+
+  PROCEDURE ClearFrameStack(VAR FrameRec :
+      ScrnTypes.DisplayFrame);
+
+  PROCEDURE CloseDisplayFrame(VAR FrameRec :
+      ScrnTypes.DisplayFrame);
+
+  PROCEDURE CreateImageElement( VAR TheElmt:
+      ScrnTypes.ImageElement; col, row: CARDINAL;
+      ForeColor, BackColor: MsColors.AColor; 
+      FieldNum: CARDINAL; VAR
+      TheText: ARRAY OF CHAR);
+
+  PROCEDURE AddImageElement( VAR FrameRec:
+      ScrnTypes.DisplayFrame; VAR TheElmt:
+      ScrnTypes.ImageElement; VAR NewImageNum:
+      CARDINAL);
+
+  PROCEDURE CheckPushedFrame(VAR FrameRec :
+      ScrnTypes.DisplayFrame) : ScrnTypes.DisplayFrame;
+
+  PROCEDURE Display( TheFrame: ScrnTypes.DisplayFrame;
+      FrameName : ARRAY OF CHAR );
+
+
+  PROCEDURE PushFrame( VAR FrameRec :
+      ScrnTypes.DisplayFrame);
+
+  PROCEDURE PopFrame(VAR FrameRec :
+      ScrnTypes.DisplayFrame);
+
+  PROCEDURE PopZapFrame(VAR FrameRec :
+      ScrnTypes.DisplayFrame);
+
+  PROCEDURE WriteToFrame( VAR FrameRec:
+      ScrnTypes.DisplayFrame; col, row: CARDINAL;
+      text: ARRAY OF CHAR );
+
+END ScrnUtl2.
+(* CRC = 21527; 94 12 14 11 54 18 *)

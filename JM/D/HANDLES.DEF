@@ -1,0 +1,17 @@
+DEFINITION MODULE Handles;
+(*
+System:     
+Last Edit:  June 19, 1988 8:48 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Allow more handles in Logitech M2 program.
+
+Revision History:
+  June 19, 1988 - from pmi, who got it from john Mc.
+*)
+
+
+END Handles. (* definition module *)
+

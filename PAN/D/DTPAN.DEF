@@ -1,0 +1,51 @@
+DEFINITION MODULE DTPAN;
+(*
+Copyright (c) Delta Software, 1988-1995. All rights reserved.
+System:     PASS
+Last Edit:  February 17, 1995 5:56 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description:
+  Period/amplitude analysis control.
+
+Revision History:
+  May 19, 1988 - first draft.
+  July 11, 1988 - include InitPan.
+  August 25, 1989 - InitPan return success/failure.
+  January 25, 1990 - add CleanupInitPan.
+  April 19, 1991 - export ClosePanFiles
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+  September 8, 1994 - add proc CloseOutputFile (for a single channel).
+  February 17, 1995 - add return values to proc Analyze.
+*)
+IMPORT PassTypes, StringIO;
+
+PROCEDURE Analyze
+          (     chan         : PassTypes.ChannelRange;
+                pData        : PassTypes.PSamples;
+                nSamples     : CARDINAL;
+            VAR fileError    : StringIO.ErrorMessage  (* out *)
+          )                  : BOOLEAN;    (* out - false if file error  *)
+  (* Analyze a series of samples for one channel. If error saving results,
+    return false and set fileError accordingly.
+  *)
+
+PROCEDURE InitPan( chan : PassTypes.ChannelRange) : BOOLEAN;
+  (* Initialize this channel for Analyzed output. *)
+  (* Returns FALSE if insufficient resources to do and save analysis; *)
+  (* in this case, CleanupInitPan will have been called before return. *)
+
+PROCEDURE CleanupInitPan;
+  (* After Pan initialization has been done for all channels, dispose of *)
+  (* storage which is no longer needed. *)
+
+PROCEDURE CloseOutputFile( chan : PassTypes.ChannelRange);
+  (* Optional. Can be called to close output file before term proc called. *)
+
+PROCEDURE ClosePanFiles;
+  (* This is a termination procedure, so is called automatically when *)
+  (* the overlay is unloaded. *)
+
+END DTPAN. (* definition module *)
+(* CRC = 15572; 95 02 17 05 56 32 *)

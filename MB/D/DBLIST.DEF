@@ -1,0 +1,27 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ModBase*)
+  End of JPI directives*)
+
+DEFINITION MODULE DBList;
+(*
+ *  ModBase
+ *  Release 2.1
+ *  By Don Fletcher & John McMonagle
+ *  (c) Copyright 1986, 1987, 1988 PMI
+ *  4536 SE 50th
+ *  Portland, Oregon  97206
+ *  All Rights Reserved
+ *
+ *)
+
+FROM ModBase3 IMPORT DBFile;
+
+  PROCEDURE List (VAR alias: DBFile; scope: CARDINAL;
+      fields: ARRAY OF CHAR);
+
+  PROCEDURE GetNamedField(alias: DBFile; fldname: ARRAY
+      OF CHAR; VAR field: ARRAY OF CHAR): BOOLEAN;
+
+END DBList.
+

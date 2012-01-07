@@ -1,0 +1,169 @@
+DEFINITION MODULE SmooEditor;
+(*
+Copyright (c) Delta Software, 1987-2008. All rights reserved.
+System:			All-night data smoother
+Last Edit:  August 2, 2008
+Author:			Jonathan March
+Language:		Logitech Modula-2/86 Version 2
+
+Description:	Defines opaque object, BuffersOpaque, which is
+a set of editable buffers.
+
+Revision History:
+ February 20, 1987 11:51 PM from Smooth1.mod
+  February 24, 1987 debugged
+   March 5, 1987 - revised as SmooEditor. remove LineProcedureType.
+      change: CurrentLine - to return line number, not contents.
+      remove: ForEachLine, StringPointer
+      new: BufferLength, GetBufferLine, CenterLine.
+   March 6, 1987 - filename param -> filestring
+   October 3, 1987 - replace EdUserOps with UserOps.
+   October 5, 1987 - make EditResult INTEGER (that's what ScrnEdit returns).
+   April 4, 1988 - in EditBuffer, key checking is now via AKeyHandler, not
+    AFunctProc (Repertoire 1.5)
+  March 11, 1990 - new DisposeBufferList.
+  May 6, 1992 - new MAXLINE (was in smomain.mod), and EditLineType;
+  December 10, 1994 - DisposeBufferList should have VAR param.
+  December 14-15, 1994 - add firstRedraw param to EditBuffer.
+    Add proc RedrawEditBuffer.
+  December 18, 1994 - add return value for RenameBuffer, ReadBuffer,
+    and SaveBuffer. Remove proc RedrawEditBuffer; instead, add param
+    stayToEdit to proc EditBuffer.
+  January 27, 1995 - Add procs FindString, CurrentCol, CursorToCol.
+  December 14, 1995 - add proc GetBufferName for use in SaveAs.
+    Add proc BufferWasUsed for use in Open.
+  March 17, 1996 - add proc GetBufferHandle.
+  April 12-16, 1996 - add procs GotoHandle, GotoBufferName.
+    Change char array params to VAR, both for feedback and for performance.
+  April 18, 1996 - add Print
+  August 2, 2008 - GoToHandle abort on failure instead of returning false.
+
+
+*)
+IMPORT UserOps;
+  CONST
+    MAXLINE   = 200;           (* maximum length of an input line. *)
+  TYPE
+    EditResult     = INTEGER;
+    BufferHandle = CARDINAL; (* identifies each buffer uniquely *)
+    BuffersOpaque;
+    EditLineType = ARRAY [0..MAXLINE] OF CHAR;
+
+  PROCEDURE InitBufferList(VAR Buffers : BuffersOpaque); (* in/out *)
+
+
+  PROCEDURE DisposeBufferList( VAR Buffers : BuffersOpaque);  (* in/out *)
+    (* Dispose of storage associated with this buffer list. *)
+
+  PROCEDURE GetBufferHandle(Buffers : BuffersOpaque) : BufferHandle;
+    (* Return the unique handle of the current buffer in this list *)
+
+  PROCEDURE GotoHandle
+            ( Buffers        : BuffersOpaque;         (* in/out *)
+              handle         : BufferHandle           (* in *)
+            );
+    (* aborts if no such handle for this buffer. *)
+
+  PROCEDURE OpenNewBuffer(Buffers : BuffersOpaque);      (* in^out *)
+
+
+  PROCEDURE NextBuffer(Buffers : BuffersOpaque;          (* in/out *)
+                       increment : INTEGER);             (* in *)
+
+  PROCEDURE KillBuffer(Buffers : BuffersOpaque);         (* in/out *)
+
+
+  PROCEDURE OkToClearBuffers(Buffers : BuffersOpaque     (* in *)
+                            ) : BOOLEAN;                 (* out *)
+
+  PROCEDURE GetBufferName( Buffers  : BuffersOpaque;       (* in *)
+                          VAR filestring : ARRAY OF CHAR   (* out*)
+                        ) : BOOLEAN;                       (* any name? *)
+    (* returns false and empty filestring if no name yet. *)
+
+
+  PROCEDURE GotoBufferName( Buffers  : BuffersOpaque;   (* in *)
+                        VAR filestring : ARRAY OF CHAR  (* in/out *)
+                        ) : BOOLEAN;                       (* found? *)
+
+
+  PROCEDURE RenameBuffer( Buffers  : BuffersOpaque;        (* in/out *)
+                          VAR filestring : ARRAY OF CHAR   (* in *)
+                        ) : BOOLEAN;                       (* ok? *)
+
+
+  PROCEDURE ReadBuffer( Buffers  : BuffersOpaque;          (* in/out *)
+                        VAR filestring : ARRAY OF CHAR     (* in/out *)
+                        ) : BOOLEAN;                       (* ok? *)
+    (* for now, adds new text preceding current line *)
+    (* this should work even for empty existing buffer, but may *)
+    (* be counter-intuitive. *)
+
+  PROCEDURE SaveBuffer(Buffers : BuffersOpaque           (* in/out *)
+                      ) : BOOLEAN;                       (* ok? *)
+
+
+  PROCEDURE BufferWasUsed(Buffers : BuffersOpaque           (* in *)
+                         ) : BOOLEAN;                       (* answer *)
+
+
+  PROCEDURE BufferLength( Buffers : BuffersOpaque)       (* in  *)
+                       : CARDINAL;                       (* out *)
+    (* return the number of lines in the current buffer. *)
+
+
+  PROCEDURE CurrentLine( Buffers : BuffersOpaque)        (* in  *)
+                       : CARDINAL;                       (* out *)
+    (* return the current line number in the current buffer. *)
+
+
+  PROCEDURE CurrentCol( Buffers : BuffersOpaque)        (* in  *)
+                      : CARDINAL;                       (* out *)
+    (* return the current column number in the current buffer. *)
+
+
+  PROCEDURE GetBufferLine( Buffers : BuffersOpaque;       (* in *)
+                           n  : CARDINAL;                 (* in *)
+                           VAR contents : EditLineType);  (* out *)
+    (* return the contents of line n of the current buffer. *)
+
+
+  PROCEDURE EditBuffer(Buffers : BuffersOpaque;          (* in^out *)
+                       EdKeyHandler : UserOps.AKeyHandler; (* in *)
+                       mustRedraw : BOOLEAN;             (* in *)
+                       stayToEdit : BOOLEAN              (* in *)
+                      ): EditResult;                     (* out *)
+  (* call the editor for the specified buffer. At a minimum, the
+    current line pointer will be updated. If "mustRedraw" (or the
+    first line has changed), will redraw the screen. If "stayToEdit",
+    then will actually let the user edit, checking keys with EdKeyHandler
+    and returning result when done.
+  *)
+
+  PROCEDURE CenterLine( Buffers : BuffersOpaque;       (* in/out *)
+                        line    : CARDINAL);           (* in *)
+  (* As best possible, center the screen with the cursor on "line". *)
+
+
+  PROCEDURE CursorToCol( Buffers : BuffersOpaque;  (* in/out *)
+                         col     : CARDINAL);      (* in *)
+  (* Ensure that the cursor will be on the specified column of text
+    If the screen needs to be scrolled horizontally, just scroll enough
+    to make the column visible, no more.
+  *)
+
+
+  PROCEDURE FindString( Buffers : BuffersOpaque;       (* in/out *)
+                        VAR string  : ARRAY OF CHAR    (* in/out *)
+                      )             : BOOLEAN;         (* found? *)
+    (* Search for the specified string in the buffer, starting at
+      the current position. If found, change the current position to
+      the found string and return true. If not found, leave current
+      position unchanged, and return false.
+    *)
+
+  PROCEDURE Print( Buffers : BuffersOpaque) : BOOLEAN;
+    (* Prints the current buffer; returns false if printer error. *)
+
+END  SmooEditor. (* definition module *)
+(* CRC = 34285;108 08 02 13 42 20 *)

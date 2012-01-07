@@ -1,0 +1,108 @@
+DEFINITION MODULE PDSLinks;
+(*
+System:     Pass
+Last Edit:  November 14, 1992 5:29 PM 
+Author:     Jonathan March/Mike Carter
+Language:   Logitech Modula-2/86 Version 3
+
+Description:
+  Contains the table link routines and actual links for specific data
+  fields.  Called by PassDigSetup to interface with DbaseTable routines
+  and the montage setup routines.  See DigScope for montage definition.
+
+  A "link" represents a series of field sequence numbers in the Data Dictionary
+  that allow data values to be zoomed to rapidly if necessary.  The
+  sequence numbers are initialized and then remain fixed for the duration
+  of the setup phase.  There is one link value for each dictionary level
+  that you have to go through to get to the data; there can be at most 6
+  "zoom" levels. Thus the first link is a field seq in the channel file;
+  if there is a second link, then the first link represented the field
+  that zoomed to the second file, and the second link is the field seq
+  number in the second file, etc. The last link represents the desired data.
+
+  Here is the sequence of initialization of the configuration and channel
+  information in DTConfig, DTChannels, and PDSMontage. Note that it all
+  happens from within PassDigSetup.ValidateTable, and/or .AcceptChans.
+
+
+  1) PDSLinks.ValidateARow is called for each channel in the table,
+  whenever the table is validated/saved.
+
+     a) On the first row only, InitBeforeFirstRow is called,
+        clearing all channels.
+        Also, the group record and the records that it links to (such
+        as config and time code) are validated. This information is
+        stored in DTConfig, but not completely validated yet
+        (need channel info for that).
+
+     b) For each channel in the table, PDSLinks.ValidateARow
+        retrieves the data for that channel, validates it,
+        and saves it in DTChannels.
+        The validation uses the general data that were retrieved in (1a).
+
+  2) PDSLinks.ValidateAfterChannels is called after all table rows have been
+  validated as above.
+
+     a) PDSConfig.InitDTConfig is called to complete the validation of the
+        group info based on the accumulated information about all the
+        channels.
+
+     b) PDSLinks.GetMontageLinks counts any montages and makes sure they
+        are filled in properly at a gross level; then
+        PDSMontage.ValidateAMontChanSpec is called to parse
+        any montage channel specs and make sure montage channels exist in
+        the table.  The number of montages is counted here as well.
+
+  2) If the above validation succeeded, and the table is being "Used",
+  then SaveSetupInfoForUse saves all params to the Mailbox file after
+  filling in the montage variables (PDSMontage.GenerateMontVars) and
+  deallocating montage channel label array storage.
+
+
+  Note: row numbers here are 1-based, which is what the Link routines in
+  DBaseTables need.
+
+Revision History:
+  January 9, 1990 - mbc.  Created from procedures in PassDigSetup.
+  January 26-27, 1990 - remove pan specs from ChannelDataRecType to DTChannels.
+    Add channel parm to GetValuesFromLinks.
+    Don't export GetLinkedNum, GetLinkedPath.
+  February 12, 1990 - new GetSpeedupFactor;
+  February 26, 1990 - don't export PanCodeType
+  March 16, 1990 - fewer imports from DTChannels; LongFileName from PassTypes.
+  September 4-5, 1990 - remove global vars; put them as params to ProcessConfig.
+    Remove type ChannelInfo; have GetValuesFromLinks stuff DTChannels directly.
+    Remove GetSpeedupFactor, ProcessConfigParams.
+  September 10, 1990 - change GetValuesFromLinks to ValidateARow.
+    Don't export MakeLabel (called internally now.) New FinishChannelWork.
+  September 28, 1990 - add ValidateAfterChannels.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+  November 14, 1992 - remove obsolete proc FinishChannelWork.
+*)
+IMPORT DbaseTable, PassTypes;
+
+PROCEDURE InitLinks( channelTablePassed : DbaseTable.DictionaryTable );
+  (* Initialization of table links *)
+
+PROCEDURE CleanupLists;
+  (* dispose of lists used in table processing. *)
+
+PROCEDURE ValidateARow
+          (     chan         : PassTypes.ChannelRange;
+                rowNum       : CARDINAL          (* row in table, 1-based *)
+          )                  : BOOLEAN;
+  (* Get linked data values for calling routine (for a particular row). *)
+  (* Set these values into DTChannels variables for this channel. *)
+  (* On first row, also get linked data values, set into DTConfig variables.*)
+  (* Returns false if validation error on this call. *)
+  (* After last row, does final validation of cumulative sample rate. *)
+
+PROCEDURE ValidateAfterChannels() : BOOLEAN;
+  (* returns TRUE if post-channel tests are OK *)
+
+PROCEDURE SaveSetupInfoForUse;
+  (* Save the digitization setup parameters to the MailBox for use. *)
+  (* SetupOkSwitch will be off if the saving fails partway through. *)
+
+END PDSLinks. (* definition module *)
+(* CRC = 26559; 92 11 14 17 29 56 *)

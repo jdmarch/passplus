@@ -1,0 +1,56 @@
+DEFINITION MODULE DTStatus;
+(*
+Copyright (c) Delta Software, 1988-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  February 16, 1995 8:37 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Reports status of digitization and on-line analysis.
+
+Revision History:
+  May 9, 1988 - first draft (extracted from DTF.MOD)
+  May 25, 1988 - remove ShowStatus's parameters.
+  August 25, 1989 - add StatusBegin.
+  February 13, 1991 - change param of StatusInit, so can be used in PassAnal.
+  February 14, 1991 - add anStatProc param to StatusInit.
+  November 23, 1994 - add proc NumberOfDisplayRows.
+    Remove proc StatusBegin, & frame param from StatusInit.
+  November 29, 1994 - add proc NotifyErrorCounts.
+  January 4, 1995 - add proc NotifyLiftoff.
+  January 14, 1995 - add proc NotifyOnOffChanged;
+  February 16, 1995 - add parms nDigFileErr, nAnalFileErr to NotifyErrorCounts.
+*)
+IMPORT PassTypes;
+TYPE
+  (* Procs of the following type return the status of analysis. *)
+  (* The first parameter returns the # of channels that are fully analyzed, *)
+  (* and the second parameter returns the % of analysis which is complete. *)
+  AnalStatusProcType = PROCEDURE(VAR CARDINAL, VAR CARDINAL);
+
+PROCEDURE StatusInit( anStatProc : AnalStatusProcType );
+
+PROCEDURE NotifyLiftoff;
+  (* Notify this module that the initial waiting period is done, and
+    saving and analysis have begun. (ShowStatus may be called before
+    this, but only a partial display will be done then).
+  *)
+
+PROCEDURE NotifyOnOffChanged;
+  (* Notify this module that which channels are on and off may have changed. *)
+
+PROCEDURE NumberOfDisplayRows() : CARDINAL;
+  (* tells how many text rows this module uses for display. *)
+
+PROCEDURE NotifyErrorCounts( nADErr, nBacklog : PassTypes.ChunkNumber;
+                             nDigFileErr, nAnalFileErr : CARDINAL
+                           );
+  (* Notify this module how many errors have occurred, of each type. *)
+
+PROCEDURE ShowStatus;
+  (* Redisplay status frame, with specified numbers filled in, *)
+  (* if the numbers have changed. *)
+
+END DTStatus. (* definition module *)
+(* CRC = 58760; 95 02 16 20 37 58 *)

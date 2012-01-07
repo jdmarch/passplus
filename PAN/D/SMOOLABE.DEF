@@ -1,0 +1,37 @@
+DEFINITION MODULE SmooLabel;
+(*
+System:			Smooth - time series smoother
+Last Edit:  December 21, 1988 10:25 AM 
+Author:			Jonathan March
+Language:		Logitech Modula-2/86 Version 2; StonyBrook B2.0
+
+Description:	
+  Label construction for displayed graph.
+
+Revision History:
+  March 24, 1987 - first draft - ComposeLabel.
+  May 18, 1987 - source lost, re-entering.
+  May 19, 1987 - add traceNum parameter.
+  June 10, 1987 - add LabelFormat, format parameter.
+  September 29, 1987 - add semicolon at end of ComposeLabel - SBrook needs.
+*)
+FROM SmooGraphs IMPORT
+  Graph;
+
+TYPE
+  LabelFormatType = (FullLabel, CleanLabel);
+
+PROCEDURE ComposeLabel
+          ( VAR label        : ARRAY OF CHAR;     (* out *)
+                format       : LabelFormatType;   (* in *)
+                graf         : Graph;             (* in *)
+                traceNum     : CARDINAL;          (* in *)
+                held         : BOOLEAN;           (* in *)
+                scattered    : BOOLEAN;           (* in *)
+                residuals    : BOOLEAN            (* in *)
+          );
+  (* compose a string containing label info for the graph. *)
+
+END  SmooLabel. (* definition module *)
+
+(* CRC = 09656; 88 12 21 10 25 16 *)

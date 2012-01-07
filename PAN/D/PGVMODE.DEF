@@ -1,0 +1,33 @@
+DEFINITION MODULE PGVMode;
+(*
+System:     Pass
+Last Edit:  June 2, 1991 7:23 AM 
+Author:     Mike Carter
+Language:   Logitech Modula-2
+
+Description: 
+  Holds, saves, and restores genvMode, the variable which specifies what
+  mode PassGenv is to be run in.  This controls whether PassSmoSetup,
+  PassGenv, or Smooth is run from PassOver; these all share overlay space
+  along with PassOver.
+
+Revision History:
+  April 4, 1991 - mbc.  New, from PDSMode.
+  April 21, 1991 - mbc.  Add PGVSetupOK to indicate mailbox state OK for
+    PGV or not.
+  June 1, 1991 - add SetupDisp. Remove PGVSetupOKSwitch.
+*)
+TYPE
+  GenModeType = ( NoAction, SetSmoothVars, SetStatVars, SetupDisp );
+
+VAR
+  genVMode : GenModeType;              (* how PassGenv entered *) 
+
+PROCEDURE SaveGenVMode;
+  (* Save the value of genVMode to the mailbox. *)  
+
+PROCEDURE RestoreGenVMode;
+  (* Restore the value of genVMode from the mailbox. *)
+
+END PGVMode. (* definition module *)
+(* CRC = 05440; 91 06 02 07 23 48 *)

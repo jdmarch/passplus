@@ -1,0 +1,37 @@
+DEFINITION MODULE DTimeQuery;
+(*
+System:     PASS
+Last Edit:  March 11, 1991 9:34 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Establishes a relationship between time code and digitization time.
+  Used to find data given a time code, or to find the time code given
+  data.
+
+Revision History:
+  March 10-11, 1991 - new
+*)
+
+PROCEDURE InitCodeStorage;
+  (* If codes are being decoded, this must be called at the beginning *)
+  (* of the run. If codes are being generated, then this won't be called. *)
+
+PROCEDURE HereIsACode( tSec : LONGINT; tCode : CARDINAL);
+  (* Called by the time code decoder to indicate that the specified *)
+  (* time code was detected at the specified time. This can then be used *)
+  (* by the retrieval procedures which follow.  Must be preceded by a *)
+  (* single call to InitCodeStorage. *)
+
+PROCEDURE TimeCodeAtSec( tSec : LONGINT) : CARDINAL;
+  (* At the specified time (since the start of digitization), what was *)
+  (* the last time code completed? *)
+  
+PROCEDURE TimeSecAtCode( tCode : CARDINAL) : LONGINT;
+  (* At the moment that the specified time code completed, how many *)
+  (* seconds into digitization were we? *)
+
+END DTimeQuery. (* definition module *)
+
+(* CRC = 08035; 91 03 11 09 34 24 *)

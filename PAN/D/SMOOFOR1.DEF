@@ -1,0 +1,180 @@
+DEFINITION MODULE SmooFor1;
+(*
+Copyright (c) Delta Software, 1987-2002. All rights reserved.
+System:     Smooth program.
+Last Edit:  November 2, 2002
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  First half of implementation of SmooFormula.
+  Formula creation, parsing, destruction.
+  Defines types which are also used internally in calculation in SmooFormula.
+
+
+Revision History:
+  March 11, 1994 - extracted from SmooFormula. Add OpIFNot, for internal
+    use only.
+  March 13, 1994 - add OpRange.
+  December 1-3, 1994 - add OpSqrt, OpLog10, OpTime, OpSum, OpMean, OpAdev
+  December 4-5, 1994 - Remove low and high params from proc NewFormula
+    (have been obsolete since March!)
+    Rename OpRange to OpRangePend; add OpIdentity.
+    Add stackDif element of CodedStep record.
+  January 16-17, 1995 - add OpSDev, OpCount, OpMedian. Rename OpAdev to OpADev.
+  January 19-24, 1995 - add OpInterpol, OpTransform, OpResids.
+    Add new StepTypes SetTransform, FilePrefix, NullStep.
+    Add OpReduce, OpRound, OpResize, OpInterval, OpGetRange.
+    Add proc NameOfOperation.
+  January 30-31, 1995 - add StringPrefix, SetLongString, MaxLongString,
+    OpElement, OpMin, OpMax
+  February 5, 1995 - Make NewFormula string a VAR param.
+    Add OpElements. Rename OpIndex to OpStringPos.
+    Replace OpTime by OpTimeIndex.
+  December 14, 1995 - add OpOrCarry.
+  December 15, 1995 - add OpSubString.
+  February 15-March 13, 1996 - add OpConcat, OpStringLen, OpUpper, OpLower,
+    OpConstant. Replace COS.stackDif with COS.nOperands.
+    Add OpIF3 (internal use only), OpAny, OpAll.
+    Move MaxFormulaSteps to .MOD file.
+    Support OpErrPend
+  March 26-27, 1996 - OpMod, OpAppend.
+  April 8-16, 1996 - OpParam. Add PFH to qualify FormulaHead. Comment
+    out pFormulaText and textLength, change pFormulaSteps to
+    stepsHandle and add maxDepth. Add OpNeg, OpNumString, OpNum, OpAbort.
+    LongString stored with MemHandle not with pointer.
+    Rename SetConstant to SetRealConstant.
+  April 18, 1996 - OpInfo.
+  April 26, 1996 - OpEval, OpType.
+  May 5-6, 1996 - OpExists, OpCutRight, OpCutLeft.
+    Export ResetNumberParse & IsPartOfSameNumber.
+  May 11, 1996 - OpSetInterval.
+  May 19, 1996 - OpExtract.
+  August 25-September 13, 1997 - OpStartTime, OpSetStartTime, OpForceStartTime,
+    OpArray, OpForceInterval, OpSetRangeMean, OpSetRangeMedian.
+  November 2, 2002 - OpReplaceString
+
+*)
+IMPORT SYSTEM;
+IMPORT VStorage;
+IMPORT SmooVariables, SmooTransforms, SmooFileDefs;
+
+CONST
+  (* Maximum number of data elements on evaluation stack at one time. *)
+  MaxEvalStackDepth=40;
+
+  MaxConstString = 8;
+  MaxLongString  = 80;
+  MaxLongStrMsg  = "80";
+  MaxCodedSteps = 100;
+
+TYPE
+  (* Formula is coded into an RPN array of operands and operations. *)
+  StepType      = (DoOperation, SetRealConstant, SetString, SetVariable,
+                    SetTransform, FilePrefix, StringPrefix, SetLongStr,
+                    NullStep);
+  OperationType = ( NotAnOp,
+     OpAdd, OpSubtract, OpMultiply, OpDivide, OpNeg,
+     OpLT, OpLE, OpGT, OpGE, OpEQ, OpNE,
+     OpAnd, OpOr, OpNot, OpAny, OpAll,
+     OpMod,
+     OpIF, OpIFNot, OpIF3,
+     OpStringPos, OpSubString, OpConcat, OpReplaceString,
+     OpStringLen, OpUpper, OpLower,
+     OpCutRight, OpCutLeft,
+     OpErrPend, OpRangePend, OpGetRange, OpSetRangeMean, OpSetRangeMedian,
+     OpIdentity, OpConstant, OpArray,
+     OpSqrt, OpLog10, OpRound,
+     OpTimeIndex,
+     OpSum, OpMean, OpADev, OpSDev, OpMedian, OpElement, OpMin, OpMax,
+     OpInterval, OpCount,
+     OpInterpol, OpResize, OpElements, OpAppend,
+     OpTransform, OpResids, OpReduce, OpSetInterval, OpForceInterval,
+     OpOrCarry, OpParam, OpInfo, OpExists,
+     OpNumString, OpNum, OpAbort,
+     OpEval, OpType, OpExtract,
+     OpStartTime, OpSetStartTime, OpForceStartTime
+    ); (* We don't use a set of OperationType, so there's no serious
+          count limit short of 256. *)
+  ConstString = ARRAY [0..MaxConstString-1] OF CHAR;
+  LongString  = ARRAY [0..MaxLongString] OF CHAR; (* Always has 0C at end *)
+  LongStringPtr = POINTER TO LongString;
+
+  (*$A-*)                    (* pack, don't align, array contents. *)
+  CodedStep =
+    RECORD COS : RECORD      (* shortcut *)
+      (* Note - this record format is wasteful of space. *)
+      CASE step : StepType  OF
+          DoOperation : operation : OperationType;
+                        nOperands   : CARDINAL;
+        | SetRealConstant : constant  : REAL;
+        | SetString   : string    : ConstString;
+        | SetVariable : variable  : SmooVariables.Variable;
+        | SetTransform: transform : SmooTransforms.Transform;
+        | FilePrefix  : fileDef   : SmooFileDefs.FileDef;
+        | StringPrefix: strLen    : CARDINAL;
+        | SetLongStr  : longString: VStorage.MemHandle;
+      END ; (* case step *)
+    END; END; (* record  *)
+    (* Only as many elements as are needed will actually be allocated: *)
+
+  CodedStepArray = ARRAY [1..MaxCodedSteps] OF CodedStep;
+  PCodedSteps = POINTER TO CodedStepArray;
+
+  SHORTCARD = SYSTEM.BYTE;
+
+  FormulaHead =
+    RECORD PFH : RECORD
+      nSteps        : SHORTCARD;
+      maxDepth      : SHORTCARD;
+      stepsHandle   : VStorage.MemHandle;
+    END; END;
+
+  PFormula = POINTER TO FormulaHead;
+  (*$A=*)
+
+CONST
+  CodedStepSize = (SYSTEM.SIZE(CodedStep) + 1) DIV 2 * 2; (**** non-portable*)
+
+
+PROCEDURE ResetNumberParse;
+  (* Call before first call to IsPartOfSameNumber. *)
+
+PROCEDURE IsPartOfSameNumber( c : CHAR) : BOOLEAN;
+  (* This is to be called before StrConv.StringToReal.
+     Here, we're just worried about isolating a numeric token; we
+     are not trying to fully validate it. We don't want to grab too much,
+     becaue if we do, StrConv won't flag an error, it will just
+     ignore the tail. It also won't catch double decimal points.
+     It will, however, flag error if token ends in E or E+ or E-,
+     so we don't need to check for these.
+     Does not support a leading sign.
+  *)
+
+PROCEDURE NameOfOperation( op : OperationType; VAR name : ARRAY OF CHAR);
+  (* return the name of the operation (for use in messages) *)
+
+(* The following two procedures are used to convert between the opaque
+  type Formula, which has a formal, but not an actual implementation,
+  in SmooVariables, and its actual implementation as PFormula.
+*)
+PROCEDURE ConvertFormulaToPointer( form : SmooVariables.Formula) : PFormula;
+
+PROCEDURE ConvertPointerToFormula( p : PFormula) : SmooVariables.Formula;
+
+
+PROCEDURE NewFormula
+          (     destination  : SmooVariables.Variable;     (* in *)
+            VAR formString   : ARRAY OF CHAR;              (* in *)
+            VAR form         : SmooVariables.Formula       (* out *)
+          )                  : BOOLEAN;       (* out - success/failure *)
+  (* parse text formula, and return its coded representation.
+    Destination is needed so circular references can be detected.
+    Allocates memory for "form" if successful. If failure, form is undefined.
+  *)
+
+PROCEDURE DisposeFormula( VAR form : SmooVariables.Formula);
+  (* dispose of the storage associated with formula. *)
+
+END SmooFor1. (* definition module *)
+(* CRC = 00912;102 11 02 21 29 08 *)

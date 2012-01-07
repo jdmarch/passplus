@@ -1,0 +1,159 @@
+DEFINITION MODULE SmooVariables;
+(*
+Copyright (c) Delta Software, 1987-1996. All rights reserved.
+System:     Smooth - time series smoother
+Last Edit:  May 2, 1996 8:35 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 2
+
+Description:	
+  Maintain data variables in Smooth identifier list.
+
+Revision History:
+   March 9-10, 1987 - first draft
+   March 20, 1987 - add LowRange, HighRange, ChangeVariableInfo.
+   April 1, 1987 - erase takes name, not Variable
+   April 3, 1987 - add Residual, allow formulas to have Range.
+   April 30, 1987 - new proc: VariableIsNil;
+   May 5, 1987  - include FormulaType etc - seems necessary to avoid
+      circular dependencies, but would be good to unclutter in future.
+   May 7, 1987 - include transformedVar in VariableInfo. VariablesEqual.
+   May 14, 1987 - VariProc, ForVariablesDependentOn.
+   May 22, 1987 - export ChangeVariableInfo.
+   June 2, 1987 - add FormulaDefinition, don't export ChangeVariableInfo.
+   December 21, 1988 - Real8 for JPI.
+   February 16, 1990 - mbc.  Change type of param to VariProc to Variable
+     from ADDRESS (**** Logitech *)
+  May 17, 1991 - add ChangeVariableInfo.
+  March 6, 1994 - extract formula definition out, to SmooFormulas.MOD. Note
+    that KindOfVariable NumberTransform is apparently never used anywhere!
+    Still we leave it in for now. Qualify imports.
+    New proc Var1DependsOnVar2.
+  January 17, 1995 - add NInstances to VariableInfo.
+  January 21-23, 1995 - remove KindOfVariable value NumberTransform.
+    Therefore don't need to import SmooTransforms.
+    New KindOfVariable ErasedVar. Rearrange VariableInfo
+    record structure to more accurately reflect usage.
+    Add SetOfKindOfVariable, NumericDataKinds, DatabaseFieldKinds.
+  January 29, 1995 - add CharSize, and MaxCharSize = 8.
+    Add proc NVariables.
+  February 4, 1995 - change LowRange and HighRange to LoRange and HiRange
+    (now only applies to NumberFields, not NumberFormulas)
+  December 14-15, 1995 - add KindOfVariable subtype CharFormula, and related 
+    changes: CharDataKinds, FormulaKinds, and charFormula in VariableInfo.
+  February 11, 1996 - increase MaxCharSize from 8 to 40. Not sure it even
+    serves any real purpose. 
+    Consolidate KindOfVariable CharFormula and NumberFormula into a new kind
+    FormulaVar, b/c usually the type of a formula isn't known until 
+    computation (and it's possible that in the future we would permit two 
+    instances of the same formula to have different types??
+    Re-arrange elements of record VariableInfo for (?) clarity.
+  March 15, 1996 - increase MaxCharSize from 40 to 80 for consistency
+    with formula internal values.
+  March 16, 1996 - export VarTermProc, for better control over order.
+  April 20, 1996 - replace VarTermProc with ForgetAllVars.
+  April 26, 1996 - add new kind ValueByFile (to support general Replace
+    command).
+  April 30, 1996 - rename info.formula to vformula so easier to search for.
+  May 2, 1996 - new EraseVariableID. Change string params to VAR.
+
+*)
+IMPORT SmooIdent, SmooFileDefs;
+
+TYPE
+  Variable;                  (* opaque *)
+  Formula;                   (* opaque. *)
+
+VAR
+  NoVariable : Variable;      (* clients should treat this as read-only. *)
+
+TYPE
+  KindOfVariable = 
+    ( ErasedVar, CharField, NumberField, FormulaVar, Residual, 
+      ValueByFile);
+  SetOfKind = SET OF KindOfVariable;
+CONST
+  DatabaseFieldKinds = SetOfKind{ CharField, NumberField};
+  MaxCharSize    = 80;
+  MaxCharSizeStr = "80";
+
+TYPE
+  (* the following is used to pass data to/from this module; it cannot be
+    assumed to store the data other than for this purpose.
+  *)
+  VariableInfo =
+    RECORD
+      name      : SmooIdent.IdentType;  (* unique identifier *)
+      NInstances: CARDINAL;             (* how many arrays exist for this var? *)
+      kind      : KindOfVariable;
+      CASE KindOfVariable  OF
+          FormulaVar :
+              vformula     : Formula;
+        | NumberField, CharField :
+            FieldName : ARRAY [0..9] OF CHAR; (* in original data file *)
+            CASE KindOfVariable  OF
+                NumberField :
+                  (* These are ONLY used when reading data from a DBF file: *)
+                  LoRange : REAL;
+                  HiRange : REAL;
+              | CharField :
+                  CharSize  : CARDINAL;
+            END; (* case *)
+      END; (* case *)
+    END ; (* record  *)
+  VariProc = PROCEDURE( Variable ) : BOOLEAN; (* used in ForVariablesDep.. *)
+  
+PROCEDURE NewVariable( info : VariableInfo) : BOOLEAN;
+  (* Create a new variable to the specifications in info. *)
+
+PROCEDURE FormulaDefinition( VAR name, string : ARRAY OF CHAR) : BOOLEAN;
+  (* create a new variable which will be computed from "string" formula *)
+
+PROCEDURE FindVariable( VAR name : ARRAY OF CHAR;           (* in *)
+                        VAR vari : Variable)                (* out *)
+                      : BOOLEAN;                (* out - success/failure *)
+
+PROCEDURE FindNextVariable( VAR FromStart : BOOLEAN;     (* in/out *)
+                            VAR vari : Variable)         (* out *)
+                          : BOOLEAN;         (* out - success/failure *)
+  (* If FromStart, starts search for next variable at start *)
+  (* of list; else resumes search after last one found. Always sets *)
+  (* FromStart to FALSE. Returns TRUE, and sets vari if found. *)
+
+PROCEDURE GetVariableInfo( vari : Variable;              (* in *)
+                           VAR info : VariableInfo);     (* out *)
+  (* return the specifications of this variable. *)
+
+PROCEDURE ChangeVariableInfo( vari : Variable;              (* in *)
+                              info : VariableInfo);         (* in *)
+  (* change the specifications of this variable (after GetVariableInfo). *)
+  (* Use with care, as others may assume previous values of info. *)
+
+
+PROCEDURE EraseVariable( VAR name : ARRAY OF CHAR);          (* in *)  
+  (* dispose of the variable. *)
+
+PROCEDURE EraseVariableID( vari : Variable);
+  (* dispose of the variable. *)
+
+PROCEDURE VariablesEqual( vari1, vari2 : Variable) : BOOLEAN;
+  (* Returns whether vari1 equals vari2 *)
+
+PROCEDURE Var1DependsOnVar2( var1, var2 : Variable) : BOOLEAN;
+  (* Is "var1" dependent on "var2", indirectly or directly? *)
+
+PROCEDURE ForVariablesDependentOn
+          (     vari         : Variable;          (* in - parent variable *)
+                doProc       : VariProc           (* in - do it on children *)
+          )                  : BOOLEAN;           (* out - error *)
+  (* Performs "doProc" on all variables dependent on "vari", inclusive. *)
+  (* if doProc returns FALSE at any time, immediately returns FALSE. *)
+
+PROCEDURE NVariables( whichKind : SetOfKind) : CARDINAL;
+  (* report on the number of variables defined of the specified kind(s). *)
+
+PROCEDURE ForgetAllVars;
+  (* Fully dispose of all variables and their data. *)
+
+END  SmooVariables. (* definition module *)
+(* CRC = 62948; 96 05 02 20 35 22 *)

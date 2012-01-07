@@ -1,0 +1,27 @@
+DEFINITION MODULE MemUtils;
+(*
+System:     General
+Last Edit:  March 16, 1991 2:03 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Available base memory
+
+Revision History:
+  July 6, 1988 - first draft
+  March 16, 1991 - different parameters now returned by MemAvailable.
+*)
+PROCEDURE MemAvailable   (* all parameters are output *)
+          ( VAR unfraggedKB  : CARDINAL;
+            VAR fragmentedKB : CARDINAL;
+            VAR averageBlockBytes : CARDINAL;
+            VAR percentFragmented : CARDINAL
+          );
+
+PROCEDURE ShowMemAvailable;
+  (* Display available memory in a box (also included EMS) *)
+
+END MemUtils. (* definition module *)
+
+(* CRC = 35132; 91 03 16 14 03 22 *)

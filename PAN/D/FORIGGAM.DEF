@@ -1,0 +1,18 @@
+DEFINITION MODULE ForIGGam;
+(*
+Copyright (c) Delta Software, 2000. All rights reserved.
+System:     PASS PLUS
+Last Edit:  April 6, 2000
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Foreign Input - Grass Gamma files
+
+Revision History:
+  April 6, 2000
+*)
+
+
+END ForIGGam. (* definition module *)
+(* CRC = 55141;100 04 06 19 18 50 *)

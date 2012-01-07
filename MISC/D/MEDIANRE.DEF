@@ -1,0 +1,22 @@
+DEFINITION MODULE MedianReal;
+(*
+Copyright (c) Delta Software, 1993
+System:     General library
+Last Edit:  September 3, 1993 10:37 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Find the median of an array of REAL numbers.
+
+Revision History:
+  September 2, 1993 - new.
+
+*)
+PROCEDURE Median( VAR arr : ARRAY OF REAL; nelem : CARDINAL; TOL : REAL
+                ) : REAL;
+  (* tolerance is used for convergence in some cases. *)
+
+END MedianReal. (* definition module *)
+(* CRC = 05696; 93 09 03 22 37 52 *)
+

@@ -1,0 +1,69 @@
+DEFINITION MODULE SmooArFiles;
+(*
+System:			Smooth - time series smoother
+Last Edit:  August 20, 1991 11:33 PM 
+Author:			Jonathan March
+Language:		Logitech Modula-2/86 Version 2
+
+Description:	
+  Define files for storing arrays of data.
+
+Revision History:
+  August 20, 1991 - new: interface modeled on SmooNdxFiles (which it replaces).
+*)
+FROM NumTypes IMPORT Real8;
+FROM SmooArrays IMPORT
+  DataArray;
+FROM SmooFileDefs IMPORT
+  FileDef, FileDefInfo;
+FROM SmooVariables IMPORT
+  VariableInfo;
+
+TYPE
+  ArrayFile;                      (* opaque *)
+
+PROCEDURE OpenOutput
+          ( VAR outFileInfo  : FileDefInfo;      (* in/out *)
+            VAR outArf       : ArrayFile         (* out *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+  (* Open the Repertoire output Arf specified in outFileInfo. *)
+  (* outFileInfo must also contain the identifier info from the input file *)
+  (* which is being linked to this output file. *)
+  (* The output file must not be open yet; it may exist, or not. *)
+  (* If it does not yet exist, it will be created and the existing *)
+  (* identifier information will be used to permanently identify the file. *)
+  (* If it already exists, then its existing identifier information will *)
+  (* replace the information already in outFileInfo. *)
+  (* Note: Once the file has been opened for output, it may be read without *)
+  (* being opened again. *)
+
+
+PROCEDURE OpenInput
+          ( VAR fileInfo     : FileDefInfo;      (* in/out *)
+            VAR arf          : ArrayFile         (* out *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+  (* Open the existing Repertoire Arf specified in fileInfo. *)
+  (* Fill in the identifier info, from the header, into fileInfo. *)
+  (* The file is not already open; if it were, we wouldn't be here. *)
+
+PROCEDURE Read
+          (     arf          : ArrayFile;        (* in *)
+                MaxRecs      : CARDINAL;         (* in *)
+                fileDef      : FileDef;          (* in *)
+                fileInterval : Real8             (* in *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+  (* Read the data for a specified number of records, into data array. *)
+
+PROCEDURE Write
+          (     arf          : ArrayFile;        (* in *)
+                data         : DataArray         (* in *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+  (* Write raw data to an index file. *)
+
+PROCEDURE Close
+          ( VAR arf          : ArrayFile         (* in *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+  (* Closes the file associated with arf. *)
+
+END  SmooArFiles. (* definition module *)
+(* CRC = 57792; 91 08 20 23 33 46 *)

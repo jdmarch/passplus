@@ -1,0 +1,58 @@
+DEFINITION MODULE OsInterface;
+(*
+Copyright (c) Delta Software, 1986-2008. All rights reserved.
+System:			Repertoire Extension
+Last Edit:  July 29, 2008
+Author:			Jonathan March
+Language:		Logitech Modula-2/86 Version 2
+
+Description:
+  Operating System interface; miscellaneous extensions
+  of Repertoire functions for use in Applications.
+
+Revision History:
+   November 2, 1986 - Cursor settings, DosShell.
+   November 5, 1986 - Make ScreenCleanup give a message too. Abort(msg).
+   June 27, 1988 - OverlayCall.
+   August 22, 1989 - SetupOverlayLayer.
+   September 17, 1989 - CheckCommandLine
+   October 22, 1989 - CheckCommandLineNum **** Still a little klutzy.
+   March 11, 1990 - new Install/RemoveResidentOverlay.
+   August 29, 1990 - new proc OverlayLevel
+   July 9, 1999 - don't export proc Abort.
+	 May 26, 2000 - add CheckCommandLineString, and make CheckCommandLineNum
+		more robust (so only reads a number immediately following the found string.)
+   July 29, 2008 - remove overlay-related procs.
+
+*)
+  PROCEDURE CallDosShell;
+
+  PROCEDURE ScreenSetup;
+  (* Save DOS screen settings and setup for Repertoire *)
+
+  PROCEDURE ScreenCleanup( msg : ARRAY OF CHAR);
+  (* Restore DOS screen settings. Message is put at top of cleared screen. *)
+
+  PROCEDURE CheckCommandLine( string : ARRAY OF CHAR) : BOOLEAN;
+    (* check if string is contained in the (upper-cased) command line. *)
+
+  PROCEDURE CheckCommandLineNum
+            (     string     : ARRAY OF CHAR;
+                  VAR num    : CARDINAL
+            )                : BOOLEAN;
+    (* Check if string is contained in the (upper-cased) command line. *)
+    (* If it is, and if there is a number in the following string, return it. *)
+    (* If there is no number, return 0.  *)
+
+  PROCEDURE CheckCommandLineString
+            (     string     : ARRAY OF CHAR;
+                  VAR nextStr: ARRAY OF CHAR (* returned value *)
+            )                : BOOLEAN;
+    (* Check if string is contained in the (upper-cased) command line.
+    	If it is, and if there is a following string, return it (CAPitalized).
+    	If there is no following string, return "". The following string should
+			be enclosed in single or double quotes if it contains spaces, or if it
+		 	begins with a quote or slash character. *)
+
+END  OsInterface. (* definition module *)
+(* CRC = 52102;108 07 29 15 14 50 *)

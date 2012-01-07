@@ -1,0 +1,44 @@
+DEFINITION MODULE VEditor;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+
+    December 13, 1994 - JDM - eliminate Rec.overwriting, DoCounting,
+      FrameRec, NextFrame, WindowHandle, 
+      EntryBox, ExitBox, CountRow, box colors, prompt colors Wrapping.
+      Add Rec.RedrawOnEntry.
+    December 14, 1994 - remove attributs from Rec.
+    December 15, 1994 - add Rec.DisplayAndReturn.
+    December 18, 1994 - add Entry/ExitPointerColor.
+  January 27, 1995 - add TextCol1
+ *
+ *)
+
+IMPORT GenLists;
+IMPORT MsColors;
+
+TYPE
+  AnEdControlRec = RECORD
+    Col1, Row1, Col2, Row2 : CARDINAL;
+    TextRow1, TextCol1, CursorCol, CursorRow : CARDINAL;
+    ReadOnly, ChangeMade, RedrawOnEntry, DisplayAndReturn  : BOOLEAN;
+    MaxLines, EdLastKey : CARDINAL;
+    EntryForeColor, EntryBackColor, EntryPointerColor,
+    ExitForeColor,  ExitBackColor,  ExitPointerColor
+    : MsColors.AColor;
+  END;
+
+  AnEditor = PROCEDURE( VAR GenLists.GenList, VAR AnEdControlRec );
+
+VAR
+  TheEditor : AnEditor;
+
+  PROCEDURE InitEdRec( VAR Rec: AnEdControlRec );
+
+END VEditor.
+(* CRC = 28798; 95 01 27 10 48 34 *)

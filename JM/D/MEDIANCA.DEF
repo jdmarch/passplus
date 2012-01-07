@@ -1,0 +1,24 @@
+DEFINITION MODULE MedianCard;
+(*
+Copyright (c) Delta Software, 1993-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  January 17, 1995 7:42 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Compute the median of an array of cardinals.
+
+Revision History:
+  January 17, 1995 - New, adapted from MedianReal.
+  
+*)
+PROCEDURE Median( VAR arr : ARRAY OF CARDINAL; nelem : CARDINAL;
+                  VAR result1, result2 : CARDINAL);
+  (* Compute the median values of an array of cardinals.
+    If nelem is odd, then result1 = result2.
+  *)
+
+END MedianCard.
+(* CRC = 65015; 95 01 17 07 42 38 *)
+

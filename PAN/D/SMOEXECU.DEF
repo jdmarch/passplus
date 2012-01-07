@@ -1,0 +1,44 @@
+DEFINITION MODULE SmoExecute;
+(*
+Copyright (c) Delta Software, 1994-1996. All rights reserved.
+System:     PASS PLUS
+Last Edit:  April 22, 1996 8:07 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Smooth procs to execute one or more command lines.
+
+Revision History:
+  December 16, 1994 - new
+  January 17, 1995 - add proc ExecuteRemainder.
+  April 22, 1996 - add proc OpenCommandFile.
+*)
+IMPORT SmooEditor;
+
+PROCEDURE Init
+          ( Buffers          : SmooEditor.BuffersOpaque;
+            NotifyDirty      : PROC
+          );
+  (* call after the Buffers have been initialized, to pass them in for
+    later use by the other procs in this module. For reentrancy, would
+    need to keep this as a param for all procs.
+    Also inform what proc to call when screen has been dirtied by
+    an execution.
+  *)
+
+PROCEDURE ExecuteCurrentLine;
+
+PROCEDURE ExecuteBlock;
+
+PROCEDURE ExecuteRemainder;
+  
+PROCEDURE ExecuteAll() : BOOLEAN;
+  (* Returns FALSE if error was detected. *)
+
+PROCEDURE OpenCommandFile( VAR filename : ARRAY OF CHAR) : BOOLEAN;
+  (* opens a buffer containing the specified file but does not switch to it. *)
+
+END SmoExecute.
+(* CRC = 31025; 96 04 22 20 07 54 *)
+

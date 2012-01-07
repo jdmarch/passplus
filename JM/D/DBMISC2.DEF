@@ -1,0 +1,56 @@
+DEFINITION MODULE DBMisc2;
+(*
+Copyright (c) Delta Software, 1987-1993. All rights reserved.
+System:			Extension to MODBASE
+Last Edit:  November 12, 1993 10:17 PM 
+Author:			Jonathan March
+Language:		Logitech Modula-2/86 Version 2
+
+Description:	
+  Dbase access procs that require indexed files.
+Revision History:
+  November 12, 1993 - extracted from DBMisc.  
+
+*)
+FROM DBMisc IMPORT PDBF;
+FROM DBIndxes IMPORT DBIndex;
+IMPORT FileModes;
+
+TYPE
+  PDBX = DBIndex;
+
+PROCEDURE GetPrevIndexValue
+          (    dbIndex       : PDBX;             (* in - index to database *)
+               searchStr     : ARRAY OF CHAR;    (* in - look for this *)
+           VAR prevKey       : ARRAY OF CHAR     (* out - result *)
+          ) : BOOLEAN;
+  (* Looks up the searchStr using index dbIndex. *)
+  (* dbIndex must be open when the proc. is called. *)
+  (* Returns TRUE with the prevKey set to the previous to searchStr *)
+  (* if searchStr was found; FALSE if searchStr was first rec or not found *)
+
+
+PROCEDURE NewDBIndex
+          ( VAR dbx          : PDBX;             (* out - inx header ptr *)
+                DBFEnviron   : ARRAY OF CHAR;    (* in - path env. var *)
+                fname        : ARRAY OF CHAR;    (* in - filename *)
+                dbp          : PDBF;             (* in - index of this file *)
+                keyField     : CARDINAL;         (* in - primary key. *)
+                access       : FileModes.FileMode (* in - file access mode *)
+          )                  : BOOLEAN;          (* out - success/failure. *)
+  (* Creates (if necessary) and opens an index file for this db file. *)
+
+
+PROCEDURE DisposeDBIndex( VAR dbx : PDBX);       (* in/out - returned NIL *)
+	
+
+PROCEDURE FindCardinalPosition
+          (     inx          : PDBX;             (* in^out - database index *)
+                key          : CARDINAL;         (* in - value to look for *)
+            VAR recno        : LONGINT           (* out - rec pos in DBF *)
+          )                  : BOOLEAN;          (* out - found in index? *)
+  (* the index already has been opened. Search it for a record whose key *)
+  (* is the string value of the cardinal key. *)
+
+END  DBMisc2. (* definition module *)
+(* CRC = 19258; 93 11 12 22 17 38 *)

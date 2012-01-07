@@ -1,0 +1,25 @@
+DEFINITION MODULE MsColors;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 14, 1994 - eliminate text attributes.
+ *)
+
+TYPE
+  AColor = CHAR;
+    (*will change to LONGINT in next release *)
+
+VAR
+  black, blue, green, cyan, red, magenta, brown,
+      lightgrey, darkgrey, lightblue, lightgreen,
+      lightcyan, lightred, lightmagenta, yellow,
+      brightwhite: AColor;
+
+END MsColors.
+(* CRC = 58286; 94 12 14 11 57 16 *)

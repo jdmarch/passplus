@@ -1,0 +1,27 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ModBase*)
+  End of JPI directives*)
+
+DEFINITION MODULE DBRelate;
+(*
+ *  ModBase
+ *  Release 2.1
+ *  By Don Fletcher & John McMonagle
+ *  (c) Copyright 1986, 1987, 1988 PMI
+ *  4536 SE 50th
+ *  Portland, Oregon  97206
+ *  All Rights Reserved
+ *
+ *)
+
+FROM ModBase3 IMPORT DBFile;
+FROM DBIndxes IMPORT DBIndex;
+
+  PROCEDURE ReadRelate( key: ARRAY OF CHAR; VAR ndx:
+      DBIndex; VAR dbf: DBFile): BOOLEAN;
+
+  PROCEDURE PosOfField( VAR alias: DBFile; fieldname:
+      ARRAY OF CHAR): CARDINAL;
+
+END DBRelate.

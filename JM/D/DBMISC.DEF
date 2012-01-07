@@ -1,0 +1,109 @@
+DEFINITION MODULE DBMisc;
+(*
+Copyright (c) Delta Software, 1987-1993. All rights reserved.
+System:			Extension to MODBASE
+Last Edit:  November 12, 1993 10:29 PM 
+Author:			Jonathan March
+Language:		Logitech Modula-2/86 Version 2
+
+Description:	
+
+Revision History: 2/27 - 1st draft
+   March 2, 1987 - add PDBF; pass DBFile param as VAR for efficiency
+                   GetFieldByName.
+  June 4, 1987 - change specs of DBFieldNumber, GetFieldByName, returning
+    success/failure code.
+  June 1, 1988 - add GetRequiredField, Get/PutDBCardinal;
+  June 4, 1988 - NewDBFile, DisposeDBFile. Change old params to PDBF.
+  June 16, 1988 - NewDBIndex, DisposeDBIndex.
+  January 9, 1989 - with ModBase 1.2, DBIndex is now an opaque pointer.
+  Sept. 18, 1989 - mbc.  Add RealNumType, GetDBReal, PutDBReal.
+  October 12, 1989 - mbc.  Change definition of NewDBIndex to include DOS
+                           environment variable for dbase file path.
+  February 4, 1991 - mbc.  Add GetPrevIndexValue.                           
+  April 9, 1991 - add FileMode to restrict access.
+  December 16, 1992 - add proc GetDBLongInt from DicBuild.
+  November 12, 1993 - extract index-related types and procs to new DBMisc2.
+*)
+FROM ModBase3 IMPORT DBFile;
+IMPORT FileModes;
+
+TYPE
+  PDBF = POINTER TO DBFile;
+  RealNumType = ( GoodReal, UnderFlowReal, OverFlowReal, MissingReal, BadReal );
+
+PROCEDURE DBFieldNumber
+          (     dbp          : PDBF;              (* in *)
+                fieldname    : ARRAY OF CHAR;     (* in *)
+            VAR fieldNum     : CARDINAL           (* out *)
+          )                  : BOOLEAN;           (* out - field exists. *)
+  (* look up a field by name, returning the number of the field in the file *)
+
+
+PROCEDURE GetFieldByName
+          (     dbp          : PDBF;              (* in *)
+                fieldname    : ARRAY OF CHAR;     (* in *)
+            VAR result       : ARRAY OF CHAR      (* out *)
+          )                  : BOOLEAN;           (* out - success/failure *)
+  (* reads string contents of field, in current record. *)
+
+
+PROCEDURE GetRequiredField
+          (    dbp           : PDBF;             (* in *)
+               fieldNum      : CARDINAL;         (* in *)
+           VAR result        : ARRAY OF CHAR     (* out *)
+          );
+  (* Get contents of a field which is already known to exist. *)
+
+
+PROCEDURE GetDBCardinal
+          (    dbp           : PDBF;             (* in *)
+               fieldNum      : CARDINAL;         (* in *)
+           VAR result        : CARDINAL          (* out *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+
+PROCEDURE PutDBCardinal
+          (    dbp           : PDBF;             (* in *)
+               fieldNum      : CARDINAL;         (* in *)
+               card          : CARDINAL          (* in *)
+          );
+            
+PROCEDURE GetDBReal
+          (    dbp           : PDBF;             (* in *)
+               fieldNum      : CARDINAL;         (* in *)
+           VAR result        : REAL;            (* out *)
+           VAR realStatus    : RealNumType       (* out - fail reason *)
+           )                 : BOOLEAN;          (* out - success/failure *)
+  (* Convert string in DB field into a real number *)
+
+PROCEDURE GetDBLongInt
+          (    dbp           : PDBF;             (* in *)
+               fieldNum      : CARDINAL;         (* in *)
+           VAR result        : LONGINT           (* out *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+
+PROCEDURE PutDBReal
+          (   dbp            : PDBF;             (* in *)
+              fieldNum       : CARDINAL;         (* in *)
+              decimals       : INTEGER;          (* in - decimal places *)
+              thisReal       : REAL;            (* in - number to convert *)
+          VAR realStatus     : RealNumType       (* out - result of PUT *)
+              );
+(* convert thisReal into a string with given # of decimal places *)
+
+PROCEDURE NewDBFile
+          ( VAR dbp          : PDBF;             (* out - dbase header ptr *)
+                fname        : ARRAY OF CHAR;    (* in - filename *)
+                environVar   : ARRAY OF CHAR;    (* in -environ search path *)
+                access       : FileModes.FileMode (* in - file access mode *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+  (* Finds DBF file in current or load dirs or in environ path. Opens it. *)
+  (* If open is successful, dbp will be returned set, else NIL *)
+  (* Default extension (if none specified) is ".DBF" *)
+
+
+PROCEDURE DisposeDBFile( VAR dbp : PDBF);      (* in/out - returned as NIL *)
+
+
+END  DBMisc. (* definition module *)
+(* CRC = 02530; 93 11 12 22 29 08 *)

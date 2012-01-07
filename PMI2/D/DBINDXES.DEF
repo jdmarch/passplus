@@ -1,0 +1,116 @@
+(*Start of JPI directives
+(*$D DATA*)
+(*$M ModBase*)
+  End of JPI directives*)
+DEFINITION MODULE DBIndxes;
+(*
+ * March 16, 1991 - jdm - add proc FileHandle so user program
+ *  can get info about the file from dos.
+    November 25, 1992 - at least temporarily, eliminate procs
+      AddToUpdateList, UpdateDBIndxes, and UpdateUnique, which are
+      not presently used anywhere. This eliminates automatic updating
+      of indices.
+
+ *  ModBase
+ *  Release 2.1
+ *  By Don Fletcher & John McMonagle
+ *  (c) Copyright 1986, 1987, 1988 PMI
+ *  4536 SE 50th
+ *  Portland, Oregon  97206
+ *  All Rights Reserved
+ *
+ *)
+
+FROM ModBase3 IMPORT DBFile;
+FROM NumTypes IMPORT Real8;
+
+TYPE
+
+  DBIndex;
+  
+   KeyProcedure = PROCEDURE( VAR DBFile, VAR DBIndex ,VAR ARRAY OF
+      CHAR );
+ 
+ PROCEDURE DefaultKeyProcedure(VAR alias:  DBFile; VAR ndx: DBIndex;
+     VAR str:ARRAY OF   CHAR );
+
+  PROCEDURE FindPositionCh(VAR ndx: DBIndex; keystr:
+      ARRAY OF CHAR; VAR found: BOOLEAN);
+
+  PROCEDURE FindPositionN(VAR ndx: DBIndex; keystr:
+      ARRAY OF CHAR; VAR found: BOOLEAN);
+
+  PROCEDURE InitIndex(indexname: ARRAY OF CHAR; VAR
+      ndx: DBIndex;VAR alias:DBFile ;buffersize: CARDINAL; safety:BOOLEAN);
+
+  PROCEDURE InitCompIndex(indexname: ARRAY OF CHAR; VAR
+      ndx: DBIndex;VAR alias:DBFile;Key :KeyProcedure; buffersize: CARDINAL
+      ; safety:BOOLEAN);
+  PROCEDURE OpenIndex( VAR ndx: DBIndex):BOOLEAN;
+  
+  PROCEDURE DisposeIndex(VAR ndx: DBIndex);
+
+  PROCEDURE InsertEntry( VAR ndx: DBIndex; kstr: ARRAY
+      OF CHAR; recno: LONGINT );
+
+  PROCEDURE CloseIndex(VAR ndx: DBIndex);
+
+  PROCEDURE UpdateIndex(VAR ndx: DBIndex);
+  
+  PROCEDURE SetSafetyOn(VAR ndx: DBIndex);
+  
+  PROCEDURE SetSafetyOff(VAR ndx: DBIndex);
+  
+  PROCEDURE SetIndexBuffers(VAR ndx: DBIndex;Buffers:CARDINAL);
+  
+  PROCEDURE NextRecord(VAR ndx: DBIndex; VAR recno:
+      LONGINT): BOOLEAN;
+
+  PROCEDURE PrevRecord(VAR ndx: DBIndex; VAR recno:
+      LONGINT): BOOLEAN;
+
+  PROCEDURE BuildIndex(VAR ndx: DBIndex; VAR alias:
+      DBFile; keyexp: ARRAY OF CHAR);
+
+  PROCEDURE BuildCompIndex( VAR ndx: DBIndex; type: CHAR; VAR alias: DBFile;
+      keyexp:ARRAY OF CHAR;size : CARDINAL);
+
+  PROCEDURE AddRecord( VAR alias: DBFile; VAR ndx:
+      DBIndex);
+      
+  PROCEDURE CurrentKeyCh(VAR ndx: DBIndex;VAR val:ARRAY OF CHAR);
+  
+  PROCEDURE CurrentKeyN(VAR ndx: DBIndex):Real8;
+  
+  PROCEDURE CurrentRec(VAR ndx: DBIndex):LONGINT;  
+    
+  PROCEDURE NumKeyType(VAR ndx: DBIndex):BOOLEAN;    
+
+  PROCEDURE KeyLength(VAR ndx: DBIndex):CARDINAL;    
+
+  PROCEDURE FileHandle(VAR ndx: DBIndex):CARDINAL;    
+
+  PROCEDURE DeleteCurrentEntry(VAR ndx: DBIndex);
+
+  PROCEDURE GoTop(VAR ndx: DBIndex);
+  
+  PROCEDURE GoBottom(VAR ndx: DBIndex);
+  
+(*******
+  PROCEDURE AddToUpdateList( VAR alias: DBFile; VAR ndx:
+      DBIndex);
+  (* add ndx to alias's list of indexes to update *)
+  
+ (* PROCEDURE UpdateDBIndxes(VAR alias:DBFile);
+   assigned to Index check procedure in Modbase3 *)
+
+  PROCEDURE UpdateUnique( VAR alias: DBFile; VAR ndx:
+      DBIndex):BOOLEAN;
+  (* must be called after changes are made and before WriteDBFile 
+  Will indicate TRUE if key is not changed or the new value of the key is
+  not in the index.  It will only be false if the Update will produce
+  a duplicate.*)
+****)
+  
+END DBIndxes.
+(* CRC = 26350; 92 11 25 14 22 32 *)

@@ -1,0 +1,85 @@
+DEFINITION MODULE EMS;
+(*
+ *  EmsStorage
+ *  Release 1.1
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 4, 1993 - jdm: new proc EMSUnLockAll;
+  January 3, 1995 - jdm: new proc PackEMS.
+  February 1, 1995 - add proc IsLockable.
+  February 2, 1995 - Add proc IsGreedy.
+  August 22-September 2, 2007 - correct ancient misnomer, then change units:
+      rename RequiredPages to MaxPagesAllowed, then to MaxKBAllowed.
+    Remove unused ReservedPages.
+    Remove unused EMSInstalled(), ScanEMS, NotifyPack.
+    Remove unimported IsLockable, FreeEMS.
+    New DoNotCopyDataUnLocked,  ResizeHandle.
+    Qualify all imports.
+    Change MaxPagesAllowed to MaxKBAllowed.
+    new MaxCacheBlocks.
+  September 9-10, 2007 - new LargestEMSAvail, rename EMSAvail to totalEMSAvail.
+    new LockMemTemporarily.
+ *)
+
+IMPORT SYSTEM;
+IMPORT VStorage;
+
+VAR
+  MaxKBAllowed : CARDINAL;
+  MaxCacheBlocks : CARDINAL;
+
+  PROCEDURE EMSAlloc( VAR handle: VStorage.MemHandle; size: CARDINAL):
+      BOOLEAN;
+
+  PROCEDURE EMSDealloc( handle: VStorage.MemHandle; thesize: CARDINAL);
+
+  PROCEDURE EMSAvailable( NumBytes: CARDINAL): BOOLEAN;
+
+  PROCEDURE TotalEMSAvail(): LONGINT;
+
+  PROCEDURE LargestEMSAvail() : LONGINT;
+
+  PROCEDURE EMSRead( handle: VStorage.MemHandle; offset: CARDINAL; dest:
+      SYSTEM.ADDRESS; size: CARDINAL);
+
+  PROCEDURE EMSWrite( handle: VStorage.MemHandle; offset: CARDINAL; dest:
+      SYSTEM.ADDRESS; size: CARDINAL);
+
+  PROCEDURE IsGreedy( handle: VStorage.MemHandle) : BOOLEAN;
+    (* Return true if this handle, if locked, would block other EMS access. *)
+
+  PROCEDURE EMSLock( handle: VStorage.MemHandle): SYSTEM.ADDRESS;
+
+  PROCEDURE LockMemTemporarily(handle : VStorage.MemHandle): SYSTEM.ADDRESS;
+    (* memory will remain locked until the next lock request *)
+
+  PROCEDURE EMSUnLock( handle: VStorage.MemHandle);
+
+  PROCEDURE DoNotCopyDataUnLocked;
+    (* call immediately before EMSUnLock if there are no data changes to be saved. *)
+
+  PROCEDURE EMSUnLockAll;
+    (* for use during unusual termination conditions when locking client
+       does not have a chance to clean itself up soon enough or at all.
+    *)
+
+  PROCEDURE UseEMS( whether: BOOLEAN);
+
+  PROCEDURE PackEMS() : BOOLEAN;
+    (* Returns false if cannot pack (usually because a handle is locked) *)
+
+  PROCEDURE ResizeHandle
+            ( VAR handle       : VStorage.MemHandle;         (* in/out *)
+                  oldSize      : CARDINAL;                   (* in *)
+                  newSize      : CARDINAL                    (* in *)
+            )                  : BOOLEAN;                    (* success? *)
+    (* Returns new handle to new, different-sized memory, with appropriate
+      contents copied from old to new memory. Disposes of old memory.
+    *)
+
+END EMS.
+(* CRC = 46255;107 09 10 21 27 32 *)

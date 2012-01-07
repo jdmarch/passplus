@@ -1,0 +1,127 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ModBase*)
+  End of JPI directives*)
+DEFINITION MODULE ModBase3;
+(*  April 9, 1991 - JDM - add fileChanged to header to avoid inappropriate
+ *   updates to dbfile.
+    November 25, 1992 - jdm - new types RecordPointer, DBBufferType.
+      New dbBuffer replaces dbbuffer, and BufferOffset replaces BufferPtr.
+      Change type of currentrec to RecordPointer. Eliminate SavePtr,
+      readingBuffer, and procs SetCurrToDBBuffer & SetCurrToDBCur.
+      The point of all this is to permit data buffer to be in EMS.
+      Also eliminate type IndexCheckProcedure, procvar UpDateIndexes, and
+      record elements IndexList and appending, because we do not use the
+      ability to have indices automatically updated.
+    December 4, 1993 - increase NameLen from 30 to 80.
+  March 2, 1995 - increase MaxField from 128 (dbase 3) to 255 (dbase 4)
+    This also changes (implicitly): MaxHeaderLen, DBFieldArray, and
+    DBFile.fieldlist
+
+
+ *  ModBase
+ *  Release 2.1
+ *  By Don Fletcher & John McMonagle
+ *  (c) Copyright 1986, 1987, 1988 PMI
+ *  4536 SE 50th
+ *  Portland, Oregon  97206
+ *  All Rights Reserved
+ *
+ *)
+
+FROM SYSTEM IMPORT ADDRESS;
+
+CONST
+  MaxRecLength = 4000;
+  MaxField  = 255;
+  MaxHeaderLen = 32*(MaxField+1)+2;
+  NameLen = 80;
+  MemoSize = 512;
+
+
+TYPE
+  DBFieldDescriptor =
+    RECORD
+      name: ARRAY [0..9] OF CHAR;
+      size: CARDINAL;
+      decplaces: CARDINAL;
+      offset: CARDINAL;
+      fldtype: CHAR;
+    END;
+
+   DBFieldArray= ARRAY [1..MaxField] OF DBFieldDescriptor;
+
+   RecordPointer = POINTER TO ARRAY [1..MaxRecLength] OF CHAR;
+   DBBufferType;                 (* opaque type. *)
+
+   DBFile =
+     RECORD
+       fileID,
+       MemoHandle: CARDINAL;
+       open,
+       fileChanged,          (* JDM *)
+       MemoOpen,
+           (* will open only if  accessed *)
+       Safety: BOOLEAN;
+           (* if true keeps disk up to date open sets
+              to true *)
+       hasmemo: BOOLEAN;
+       Init,
+       numberoffields: CARDINAL;
+       lastupdate: ARRAY[0..2] OF CARDINAL;
+       length: CARDINAL; (* of records in BYTES *)
+       fieldlist: POINTER TO DBFieldArray;
+       numofrecords: LONGINT;
+       currentrecnum: LONGINT;
+       headerlength: CARDINAL;
+       dbBuffer : DBBufferType; (* replaces dbbuffer *)
+       BufferOffset : CARDINAL; (* replaces BufferPtr: not for client use!  *)
+       currentrec : RecordPointer;
+       name,
+       MemoName: ARRAY [0..NameLen] OF CHAR;
+       buffersize, (* requested size *)
+       size : CARDINAL; (* size of buffer in bytes ( = MaxRecords*length *)
+       start : LONGINT; (* first record number *)
+       MaxRecords, NumRecords : CARDINAL;
+     END;
+
+
+  PROCEDURE InitDBF(filename: ARRAY OF CHAR; VAR alias:
+      DBFile; BufferSize:CARDINAL; safety:BOOLEAN );
+
+  PROCEDURE OpenDBF
+            (  VAR alias    : DBFile  ):BOOLEAN;
+
+  PROCEDURE CloseDBF(VAR alias: DBFile);
+
+  PROCEDURE UpdateDBFile(VAR alias: DBFile);
+    (* Used when safety is off to update DBFile and
+       Memos to disk *)
+
+  PROCEDURE ReadDBRec(VAR alias: DBFile; recnum: LONGINT) ;
+
+  PROCEDURE SetDBBuffer(VAR alias: DBFile; BufferSize:
+      CARDINAL );
+     (* BufferSize in bytes; will set to multiple of
+        alias.length *)
+
+  PROCEDURE WriteDBRec(VAR alias: DBFile);
+
+  PROCEDURE GetField(VAR alias: DBFile; fieldnumber:
+      CARDINAL; VAR field: ARRAY OF CHAR; VAR ok:
+      BOOLEAN);
+
+  PROCEDURE AppendBlank(VAR alias: DBFile);
+
+  PROCEDURE DeleteRecord(VAR alias: DBFile);
+
+  PROCEDURE UnDeleteRecord(VAR alias: DBFile);
+
+  PROCEDURE Deleted(VAR alias: DBFile): BOOLEAN;
+
+  PROCEDURE SetDBSafetyOn(VAR alias: DBFile);
+
+  PROCEDURE SetDBSafetyOff(VAR alias: DBFile);
+
+END ModBase3.
+(* CRC = 57820; 95 03 02 12 23 08 *)

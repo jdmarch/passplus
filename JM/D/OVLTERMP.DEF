@@ -1,0 +1,67 @@
+DEFINITION MODULE OvlTermProc;
+(*
+Copyright (c) Delta Software, 1990-1996. All rights reserved.
+System:     Pass Digitization
+Last Edit:  May 30, 1996 4:26 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Install, call termination procedures for PassDigi.
+  Used to get around the implementation limit in RTSMain which
+  resulted in having too many term procs.
+
+Revision History:
+  November 2, 1990 - new
+  December 4, 1990 - add AllocateAuto, from DTPAN.
+  March 11, 1991 - add AllocateAutoHandle.
+  March 13-14, 1991 - renamed from PDITermProc to OvlTermProc;
+    Must now be explicitly initialized with static pool and max counts.
+  May 30, 1996 - add proc MemAvail.
+*)
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+IMPORT VStorage;
+
+PROCEDURE Init
+          ( VAR staticPool    : ARRAY OF BYTE;
+                maxTermProcs  : CARDINAL;
+                maxAllocs     : CARDINAL;
+                maxHandles    : CARDINAL
+          );
+  (* Must be called before any other procedures here are called. *)
+  (* staticPool is an area of memory that is available to be *)
+  (* given away in pieces when AllocateAuto is called. Typically, *)
+  (* it will be a static data area in otherwise unused memory area. *)
+
+
+PROCEDURE Install( p : PROC);
+  (* Install a procedure to be run when this overlay is terminated. *)
+
+PROCEDURE MemAvail
+          ( VAR addr         : ADDRESS;          (* out - addr of mem *)
+            VAR size         : CARDINAL          (* in - size available *)
+          );
+  (* what is the address and size of the memory available from the static
+    pool?
+  *)
+
+PROCEDURE AllocateAuto
+          ( VAR addr         : ADDRESS;          (* out - addr of mem *)
+                size         : CARDINAL;         (* in - size requested *)
+                string       : ARRAY OF CHAR     (* in - describes mem *)
+          );
+  (* Allocate DOS memory which will be disposed when PassDigi terminates. *)
+  (* If memory not avail, calls PassError.MemoryShortage with string *)
+  (* as argument for error message; in this case, overlay terminates. *)
+
+PROCEDURE AllocateAutoHandle
+          ( VAR hand         : VStorage.MemHandle;  (* out - alloc'd mem *)
+                size         : CARDINAL;         (* in - size requested *)
+                string       : ARRAY OF CHAR     (* in - describes mem *)
+          );
+  (* Allocate EMS memory which will be disposed when PassDigi terminates. *)
+  (* If memory not avail, calls PassError.MemoryShortage with string *)
+  (* as argument for error message; in this case, overlay terminates. *)
+
+END OvlTermProc. (* definition module *)
+(* CRC = 48720; 96 05 30 16 26 10 *)

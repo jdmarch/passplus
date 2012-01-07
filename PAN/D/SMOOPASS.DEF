@@ -1,0 +1,29 @@
+DEFINITION MODULE SmooPass;
+(*
+Copyright (c) Delta Software, 1990-2008. All rights reserved.
+System:     Smooth and PASS
+Last Edit:  July 23, 2008
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Links PASS with smooth, by saving the name of the smooth command file
+  produced by pass's auto-smooth-setup.
+  (produced in PassSmooth, used in PassOver to send to Smooth via command line)
+
+Revision History:
+  March 12, 1990 - simple draft.
+  March 13, 1990 - add SmooDataPath.
+  August 27-28, 1990 - complete redo, with path now in param list.
+  August 29-30, 1990 - Remove CalledFromPass. ParamListExists renamed SmoothAuto
+  July 23, 2008 - Simplify to just Set/GetAutoCommandFilename.
+*)
+
+PROCEDURE SetAutoCommandFilename( filename : ARRAY OF CHAR);
+  (* Set the name of the auto smooth command file - empty if none. *)
+
+PROCEDURE GetAutoCommandFilename( VAR filename : ARRAY OF CHAR) : BOOLEAN;
+  (* Get the name of the auto smooth command file -  empty and return false if none. *)
+
+END SmooPass. (* definition module *)
+(* CRC = 59437;108 07 23 21 01 34 *)

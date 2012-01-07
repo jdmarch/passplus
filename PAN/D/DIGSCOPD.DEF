@@ -1,0 +1,121 @@
+DEFINITION MODULE DigScopDraw;
+(*
+Copyright (c) Delta Software, 1990-2000. All rights reserved.
+System:     PASS PLUS
+Last Edit:  March 19, 2000 3:12PM
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Actually draw some data on the screen. Submodule of DigScope.
+
+Revision History:
+  November 12, 1993 - new, extracted from DigScope.
+  December 4, 1993 - New proc NotifyNewGrossGrid.
+  October 12, 1994 - new proc NotifyNewSubjSeq.
+  November 19, 1994 - new procs NotifyAlarmSet, NotifyAlarmNoisy,
+    NotifyAlarmSleep, BeginBriefNoise, TurnNoiseOff.
+  December 18, 1994 - remove SetContrastColor (now done via PassColor.DEF).
+  December 31, 1994 - OscDisplayChunk now specifies range of channels
+    to display (was either all, or current only).
+  January 1, 1995 - remove both params of InitBeforeFirstDataChunk.
+    Instead, new proc ClearAllPanelData.
+  May 8, 1996 - eliminate BlankTimeLabel (not used now).
+  May 2, 1999 - modify OscDisplayChunk to say whether the first point on
+   each page is within the panel limits (for detection of display overlaps,
+   see PDDMain bug fix).
+  March 17-19, 2000 - remove NotifyFilterChanged.
+*)
+IMPORT SYSTEM;
+IMPORT DigScop0, ScopMontage, PassTypes;
+
+CONST
+  TimeLabelSize  = 33;        (* 12345'59" (tc12345.99,pg12345.99) *)
+                              (* 123456789012345678901234567890123 *)
+
+TYPE
+  MontChanArrPtr = POINTER TO ScopMontage.MontageChanArray;
+
+PROCEDURE Init
+          ( timeLabStart : CARDINAL;
+            horizLabY    : CARDINAL;
+            normalFore   : CHAR;
+            timTikMin    : CARDINAL;
+            timTikMax    : CARDINAL
+          );
+
+PROCEDURE NotifyAlarmSet( yn : BOOLEAN);
+  (* DigScope calls this when alarm is turned on or off. *)
+
+PROCEDURE NotifyAlarmNoisy( yn : BOOLEAN);
+  (* DigScope calls this when alarm noise is turned on or off. *)
+
+PROCEDURE NotifyAlarmSleep;
+  (* DigScope calls this when alarm noise is put on sleep (silent pause). *)
+
+PROCEDURE BeginBriefNoise;
+  (* Typically used to signal acceptance of a toggle command. *)
+
+PROCEDURE TurnNoiseOff;
+  (* Turn noise physically off, though it may be restarted right away. *)
+
+PROCEDURE NotifyNewGrossGrid( grossGridSec : CARDINAL);
+  (* DigScope calls this when gross gridline interval is set.
+     Must be called during initialization.
+     Screen should be redrawn after this call.
+  *)
+
+PROCEDURE NotifyNewWidth( panelWidth, nChunksPerPanel : CARDINAL);
+  (* DigScope calls this when width is set. *)
+
+PROCEDURE NotifyNewSubjSeq( subjSeqNum : CARDINAL);
+  (* DigScope should call this when the current (active) subject sequence
+     number changes. If subjSeqNum is 0, then there is no active ssn.
+  *)
+
+PROCEDURE InitBeforeFirstDataChunk;
+  (* Sets (or resets) screen variables when the graph starts (restarts) *)
+  (* To be called before beginning to display data in one or all channels. *)
+  (* This is called when the data for all or one channel is completely *)
+  (* erased, not when the new data will be replacing the old. *)
+
+PROCEDURE ClearAllPanelData( curMontInfoPtr : DigScop0.MontageInfoPtr);
+  (* Clear the data in all panels but not any axes or labels. *)
+
+PROCEDURE NextChunkNumber( nextChunkNum : PassTypes.ChunkNumber);
+  (* Usually called before starting or restarting a screenful of info. *)
+  (* Identifies the starting point of that screen, for use in labelling. *)
+  (* If the screen was strictly in sequence, should not be necessary. *)
+
+
+PROCEDURE ClearChunksAhead
+          (     curMontInfoPtr : DigScop0.MontageInfoPtr;  (* in *)
+            VAR xPixBaseStart, xPixBaseStop : CARDINAL     (* out *)
+          );
+  (* Clears out a section of the screen ahead of new data in order to *)
+  (* separate the old from the new. *)
+  (* Is designed to be called just before OscDisplayChunk(..,TRUE). *)
+
+
+PROCEDURE OscDisplayChunk
+          ( bufPtr           : SYSTEM.ADDRESS;
+            curMontInfoPtr   : DigScop0.MontageInfoPtr;
+            curMontChansPtr  : MontChanArrPtr;
+            firstChan,
+            lastChan         : ScopMontage.MontChanRange; (* disp which chans? *)
+            VAR outOfBounds  : BOOLEAN
+          );
+  (* Displays a section of data in the current montage.
+    Any channels not in the montage are ignored.
+    Call repeatedly AFTER OscDrawAndLabelAxes.
+    If only redrawing some channels, first call OscClearCurrentChan.
+    Sets outOfBounds if first point on page displays in another chan's panel.
+  *)
+
+PROCEDURE DrawVerticalBar;
+  (* draw a vertical line between the prvevious and the next chunk of data. *)
+  (* Limitation: if you try to draw a bar before the first chunk of a *)
+  (* screen, the coordinate will be undefined. *)
+
+END DigScopDraw. (* definition module *)
+(* CRC = 28537;100 03 19 16 12 52 *)

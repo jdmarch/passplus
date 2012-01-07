@@ -1,0 +1,122 @@
+DEFINITION MODULE DTDMABuffers;
+(*
+Copyright (c) Delta Software, 1988-1995. All rights reserved.
+System:     PASS Digitization.
+Last Edit:  February 18, 1995 9:44 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Defines DMA buffers, into which raw digitization takes place,
+  and Split buffers, into which channels are divided.
+
+Revision History:
+  May 9-10, 1988 - first draft (extracted from DTF.MOD)
+  May 12, 1988 - make BufferCount be LONGINT, not CARDINAL.
+  August 25, 1989 - add SetupOptionalSplitBuffers.
+  November 14, 1989 - export CloseSplitBufs, CloseDMABuffers.
+  November 16, 1989 - add SeqOfLastSplit.
+  November 21, 1989 - add comments.
+  August 25, 1990 - add simulation parameter to SetupDMABuffers.
+  February 6, 1991 - don't export AllDMABuffersSplit(); instead bring
+    SplitAndOutput() and NSplitBuffersWritten here from DTDigIO.
+    Slightly slower, but much better module partitioning.
+  April 21, 1991 - change DTDMABuf.DMAHasFreeTime to DTDigIO.TimeAvailable.
+  August 18, 1994 - new ResetDMABuffers.
+  November 28-29, 1994 - to support Backlog error handler, add BacklogHandler
+    param to proc SetupDMABuffers, remove proc GetDMABacklogCount,
+    remove var DMAFinished.
+  January 4, 1995 - add proc StartRecording & vars Recording, DigitizingDone.
+    Rename NBuffersDigitized to NBuffersRecorded. Add nBufsToRecord param
+    to proc SetupDMABuffers.
+    Don't export NSplitBuffersWritten.
+  January 14, 1995 - add type SetOfChannels, and procs NotifyWhichChansAreOff
+    and ReportWhichChansAreOff.
+  February 16-18, 1995 - add FileErrHandlerType, and use it as param to
+    proc SetupDMABuffers.
+
+*)
+IMPORT StringIO;
+IMPORT FIFOBuffers, DMA, PassTypes;
+
+TYPE 
+  BufferCount = LONGINT;
+  BacklogHandlerType = PROCEDURE( BufferCount);
+  FileErrHandlerType = PROCEDURE( PassTypes.NativeChanRange, 
+                                  PassTypes.ChunkNumber,
+                                  StringIO.ErrorMessage);
+  SetOfChannels = SET OF PassTypes.NativeChanRange;
+
+CONST 
+  BufferCount0 = VAL(BufferCount,0);
+
+
+VAR
+  SplitBufs            : FIFOBuffers.BufList;
+  NBuffersRecorded     : BufferCount;            (* treat as Read Only. *)
+  SeqOfLastSplit       : FIFOBuffers.BufSeqNum;  (* treat as Read Only. *)
+  Recording            : BOOLEAN;                (* treat as Read Only. *)
+  DigitizingDone       : BOOLEAN;                (* treat as Read Only. *)
+
+
+PROCEDURE SetupDMABuffers( nBufs, nWords : CARDINAL; (* # and size of bufs *)
+                           DMA1, DMA2    : DMA.Channel; (* DMA chan #s used *)
+                           backlogHandler: BacklogHandlerType;
+                           fileErrHandler: FileErrHandlerType;
+                           nBufsToRecord : BufferCount;
+                           simulated     : BOOLEAN      (* simulated AD *)
+                    );
+  (* Allocate the DMA buffers; assign the first 2 to the DMA channels. *)
+
+PROCEDURE StartRecording;
+  (* Says that henceforth, digitized data should not only be split,
+    but should be written to disk. Also resets buffer counts to zero.
+    Henceforth, checks digi buf count against nBufsToRecord, and will
+    set DigitizingDone when the count is reached.
+  *)
+
+PROCEDURE ResetDMABuffers;
+  (* Assign the next two DMA buffers to the DMA channels. Used when
+    digitization has been restarted in mid-run.
+  *)
+
+
+PROCEDURE HandleFullBuffer( bufB : BOOLEAN) : BOOLEAN;
+  (* called from the DT2821 Interrupt Service Routine when each DMA *)
+  (* buffer has been filled. Main task is to set up the next DMA channel. *)
+
+
+PROCEDURE SetupSplitBuffers( fewest, most : CARDINAL);
+  (* Allocate the Split Buffers (next stage after DMA buffers.) *)
+  (* Fails if can't get "fewest", won't try any more after "most" *)
+
+
+PROCEDURE SetupOptionalSplitBuffers( mostTotal : CARDINAL);
+  (* Allocate as many additional split buffers as possible, up to *)
+  (* specified total number, but no error if can't find any. *)
+
+
+PROCEDURE SplitAndOutput;
+  (* Split all DMA buffers, and (if Recording) try to output a buffer.
+    Note, usually leaves partially full output buffers.
+  *)
+
+
+PROCEDURE CloseDMABuffers;
+  (* Deallocate DMA buffers. Normally done automatically. *)
+
+
+PROCEDURE CloseSplitBufs;
+  (* Deallocate the Split Buffers. Normally done automatically. *)
+
+
+PROCEDURE NotifyWhichChansAreOff( offSwitches : SetOfChannels);
+  (* Instructs this module which channels should be turned off temporarily.
+    All the rest are on.
+  *)
+
+PROCEDURE ReportWhichChansAreOff( VAR offSwitches : SetOfChannels);
+  (* Tell the caller which dig chans have digitization turned off temporarily *)
+
+END DTDMABuffers. (* definition module *)
+(* CRC = 58549; 95 02 18 09 44 08 *)

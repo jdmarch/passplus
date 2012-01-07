@@ -1,0 +1,51 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE VStorage;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM SYSTEM IMPORT ADDRESS;
+
+TYPE
+  MemHandle;
+  AvailProc = PROCEDURE(): LONGINT;
+  AvailTestProc = PROCEDURE( CARDINAL ): BOOLEAN;
+  AllocProc = PROCEDURE( VAR MemHandle, CARDINAL) :
+      BOOLEAN;
+  DeallocProc = PROCEDURE( MemHandle, CARDINAL);
+  LockProc = PROCEDURE( MemHandle): ADDRESS;
+  UnLockProc = PROCEDURE( MemHandle);
+  AccessProc = PROCEDURE( MemHandle, CARDINAL, ADDRESS,
+      CARDINAL);
+
+VAR
+  AvailMem : AvailProc;
+  IsAvailable : AvailTestProc;
+  AllocMem : AllocProc;
+  DeallocMem : DeallocProc;
+  LockMem : LockProc;
+  UnLockMem : UnLockProc;
+  ReadMem, WriteMem: AccessProc;
+  InEms: PROCEDURE( MemHandle ): BOOLEAN;
+  UsingEms: PROCEDURE(): BOOLEAN;
+  DosAlloc, DosDealloc : PROCEDURE( VAR ADDRESS,
+      CARDINAL );
+  DosAvail : PROCEDURE( CARDINAL ): BOOLEAN;
+
+  PROCEDURE NilHandle( VAR TheHandle: MemHandle );
+
+  PROCEDURE SameHandle( handle1, handle2: MemHandle ):
+      BOOLEAN;
+
+END VStorage.

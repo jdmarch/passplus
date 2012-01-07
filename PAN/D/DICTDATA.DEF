@@ -1,0 +1,133 @@
+DEFINITION MODULE DictData;
+(*
+Copyright (c) Delta Software, 1988-1993. All rights reserved.
+System:     Data dictionary subsystem
+Last Edit:  November 12, 1993 10:54 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Get and put data to/from the files accessed by the Data Dictionary.
+
+Revision History:
+  September 10, 1990 - extracted from DbaseDictionary procs:
+      FindFIeldsInDict, DBFDataToList,DBFListToData,
+      GetSubfileFieldHeadAndData, GetDBFP, GetDBFieldNum, GetFieldPosBySeq.
+    New procs: ConvertAndValidateReal/Card.
+    Add fieldNums param to FindFieldsInDict.
+  September 18, 1990 - change comment.
+  February 19, 1991 - Add param to FindFieldsInDict.
+  November 12, 1993 - PDBX now from DBMisc2 not DBMisc.
+*)
+FROM DbaseDictionary IMPORT DataDictionary, FileSeqNum, FieldSeqNum,
+  FileHeader, FieldHeader;
+IMPORT GenLists;
+IMPORT DBMisc, DBMisc2;
+
+
+PROCEDURE GetDBFP
+          (     dict         : DataDictionary;   (* in *)
+                fileSeq      : FileSeqNum;       (* in - which file? *)
+            VAR db           : DBMisc.PDBF;      (* out - dbase file. *)
+            VAR ndx          : DBMisc2.PDBX      (* out - dbase index. *)
+          );
+  (* Given a file sequence number in the dictionary, *)
+  (* return the dbase header pointer to be used in file ops, *)
+  (* and the index file header pointer. *)
+	
+
+PROCEDURE GetFieldPosBySeq
+          ( VAR fileHead     : FileHeader;       (* in - search here. *)
+                fieldSeq     : CARDINAL;         (* in - field seq in file *)
+            VAR pos          : CARDINAL          (* out *)
+          );
+  (* Given a file and a field seq num, return that field's pos in file. *)
+
+
+PROCEDURE GetDBFieldNum
+          (     dict         : DataDictionary;   (* in *)
+                fileSeq      : FileSeqNum;       (* in - which file? *)
+                fieldSeq     : FieldSeqNum       (* in - which field? *)
+          )                  : CARDINAL;         (* out *)
+  (* Return the dbase field number of the specified field. *)
+  (* (same result as GetFieldPosBySeq, but different input) *)
+
+
+PROCEDURE FindFieldsInDict
+          (     dict         : DataDictionary;   (* in - search here *)
+                fileSeq      : FileSeqNum;       (* in - which file? *)
+                fieldNames   : ARRAY OF CHAR; (* space-delimited fieldnames *)
+                fieldsToUse  : BITSET;           (* in - use these fields *)
+            VAR fieldSeqs    : ARRAY OF FieldSeqNum; (* out *)
+            VAR fieldNums    : ARRAY OF CARDINAL     (* out *)
+          )                  : BOOLEAN;          (* out - success. *)
+  (* Look this file up in the data dictionary. The field names parameter *)
+  (* should contain names of all fields, separated by spaces. *)   
+  (* Only fields whose index (0+) is set in "fieldsToUse", are processed. *)
+  (* Check that the specified  fields are all present in the dictionary *)
+  (* for this file, and return their sequence numbers, and their field *)
+  (* numbers in the actual dbase file. *)
+  (* The number of fieldnames in "checkFields" must be *)
+  (* the same as the number of elements in fieldNums. *)
+
+
+PROCEDURE DBFDataToList
+	        ( VAR fileHead     : FileHeader;       (* in - file w/data *)
+            VAR list         : GenLists.GenList  (* in^out - destination *)
+          );
+  (* put all cataloged fields from current record of this file, into a list *)
+  (* of strings. If list is not defined, it will be initialized. If it *)
+  (* already has data, it will be replaced by the new data. *)
+
+
+PROCEDURE DBFListToData
+          (     list         : GenLists.GenList; (* in - source *)
+	          VAR fileHead     : FileHeader        (* in - file gets data *)
+          );
+  (* Assuming that the list holds one element for each cataloged field *)
+  (* in this database, as a string element, put these data into the current *)
+  (* record for this file. Does not actually write the record to the file. *)
+
+
+PROCEDURE GetSubfileFieldHeadAndData
+          (     dict         : DataDictionary;   (* in *)
+                fileSeq      : FileSeqNum;       (* in - which file? *)
+                fieldSeq     : FieldSeqNum;      (* in - which field? *)
+            VAR fieldHead    : FieldHeader;      (* out - header for field *)
+            VAR string       : ARRAY OF CHAR     (* out - field contents *)
+          );
+  (* Gets a field from the record currently in the subfile's buffer. *)
+  (* Also gets its header. *)
+
+
+PROCEDURE ConvertAndValidateReal
+          ( VAR stringIn     : ARRAY OF CHAR;    (* in - data for field *)
+            VAR fieldHead    : FieldHeader;      (* in - field def info. *)
+                fieldLocMsg  : ARRAY OF CHAR;    (* in - help user find it. *)
+            VAR result       : REAL             (* out - field contents.   *)
+          )                  : BOOLEAN;          (* out - field in range.   *)
+  (* Given a string which came from a field defined in a DataDictionary,
+    converts the string to a real, and checks that it is in range.
+    Displays error message, and returns false if can't convert or not in range.
+    fieldLocMsg should be "in chan xx.", or "in group record.", etc.
+    so that together with the long field name, the user can locate the field
+    from the error message.
+  *)
+
+
+PROCEDURE ConvertAndValidateCard
+          ( VAR stringIn     : ARRAY OF CHAR;    (* in - data for field *)
+            VAR fieldHead    : FieldHeader;      (* in - field def info. *)
+                fieldLocMsg  : ARRAY OF CHAR;    (* in - help user find it. *)
+            VAR result       : CARDINAL          (* out - field contents.   *)
+          )                  : BOOLEAN;          (* out - field in range.   *)
+  (* Given a string which came from a field defined in a DataDictionary,
+    converts the string to a cardinal, and checks that it is in range.
+    Displays error message, and returns false if can't convert or not in range.
+    fieldLocMsg should be "in chan xx", or "in group record", etc.
+    so that together with the long field name, the user can locate the field
+    from the error message.
+  *)
+
+END DictData. (* definition module *)
+(* CRC = 59584; 93 11 12 22 54 38 *)

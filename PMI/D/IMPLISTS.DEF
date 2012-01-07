@@ -1,0 +1,8 @@
+DEFINITION MODULE ImpLists;
+
+FROM GenLists IMPORT GenList;
+
+  PROCEDURE ExtractImportList( VAR TextList, Imports: GenList;
+      VAR  StartOfImpList, EndOfImpList: CARDINAL );
+
+END ImpLists.

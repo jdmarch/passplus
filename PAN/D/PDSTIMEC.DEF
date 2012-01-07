@@ -1,0 +1,22 @@
+DEFINITION MODULE PDSTimeCode;
+(*
+System:     PASS
+Last Edit:  March 12, 1991 3:21 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Validate time code parameters during PassDigSetup.
+
+Revision History:
+  March 12, 1991 - new
+*)
+FROM NumTypes IMPORT Real8;
+
+PROCEDURE Validate( zeroLevel, oneLevel, noneLevel : Real8) : BOOLEAN;
+  (* validate all the data in DTimeCode, already filled in, and  *)
+  (* validate, convert, and put the above parameters in DTimeCode too. *)
+
+END PDSTimeCode. (* definition module *)
+
+(* CRC = 01233; 91 03 12 15 21 20 *)

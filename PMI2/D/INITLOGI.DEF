@@ -1,0 +1,22 @@
+DEFINITION MODULE InitLogitech;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+
+  December 9, 1992 - jdm - add LongMessage, for memory statistics notification.
+ *
+ *)
+  TYPE LongMessageProcType = PROCEDURE( ARRAY OF CHAR, LONGINT);
+  VAR
+    LongMessage : LongMessageProcType;
+
+  PROCEDURE AssignProcs();
+
+
+END InitLogitech.
+(* CRC = 26810; 92 12 09 07 13 38 *)

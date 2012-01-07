@@ -1,0 +1,27 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ModBase*)
+  End of JPI directives*)
+
+DEFINITION MODULE MemoFunctions;
+(*
+ *  ModBase
+ *  Release 2.1
+ *  By Don Fletcher & John McMonagle
+ *  (c) Copyright 1986, 1987, 1988 PMI
+ *  4536 SE 50th
+ *  Portland, Oregon  97206
+ *  All Rights Reserved
+ *
+ *)
+
+FROM ModBase3 IMPORT DBFile;
+
+  PROCEDURE GetMemoField(VAR alias: DBFile; fieldnum:
+      CARDINAL; VAR memo: ARRAY OF CHAR);
+
+  PROCEDURE ReplaceM(VAR alias: DBFile; fieldnum:
+      CARDINAL; VAR  memo: ARRAY OF CHAR);
+
+END MemoFunctions.
+(* CRC = 23450; 89 06 30 21 03 44 *)

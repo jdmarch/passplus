@@ -1,0 +1,28 @@
+DEFINITION MODULE SavePMD;
+(*
+System:     General purpose
+Last Edit:  February 15, 1991 8:09 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  If a program fails with a run-time error and writes a .PMD,
+  the PMD may at times be lost, because the termination procs
+  cause additional runtime errors, so that new PMD's are written
+  which replace the first, most useful one.
+
+  This module attempts to save that PMD file before it is lost.
+
+Revision History:
+  February 15, 1991 - new
+*)
+PROCEDURE Install;
+  (* This should be called after all termination procs have been *)
+  (* installed. It installs one more termination proc, whose job *)
+  (* is to rename the PMD for the current overlay, to *.PMS. *)
+  (* Since term procs are run in LIFO order, that term proc will *)
+  (* be run before any of the others. *)
+
+END SavePMD. (* definition module *)
+(* CRC = 60242; 91 02 15 08 09 36 *)
+

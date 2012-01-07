@@ -1,0 +1,40 @@
+(*
+Title   : Parameter.DEF
+LastEdit: April 21, 1988 8:22 AM 
+          5/28/86
+          6/28/86 - added YESNO
+          November 6, 1987 - added Real.
+          April 21, 1988 - added CardBetween, RealBetween;
+Author  : JD March
+System  : General-Purpose Library
+*)
+
+DEFINITION MODULE Parameter;
+
+(* Prompt user for Input file name and open it. *)
+PROCEDURE InputFile(Prompt, DefaultExtension : ARRAY OF CHAR);
+  
+(* Prompt user for Output file name and open it. *)
+PROCEDURE OutputFile(Prompt, DefaultExtension : ARRAY OF CHAR);
+
+(* Takes prompt message, returns Cardinal from user *)
+PROCEDURE  Cardinal(Prompt : ARRAY OF CHAR; VAR Result : CARDINAL);
+
+(* Takes prompt message, check range of Cardinal from user *)
+PROCEDURE  CardBetween(Prompt : ARRAY OF CHAR; VAR Result : CARDINAL;
+                       min, max : CARDINAL);
+  
+(* Takes prompt message, returns Real from user *)
+PROCEDURE  Real(Prompt : ARRAY OF CHAR; VAR Result : REAL);
+
+(* Takes prompt message, check range of Cardinal from user *)
+PROCEDURE  RealBetween(Prompt : ARRAY OF CHAR; VAR Result : REAL;
+                       min, max : REAL);
+  
+(* Takes prompt message, returns String from user *)
+PROCEDURE  String(Prompt : ARRAY OF CHAR;  VAR Result : ARRAY OF CHAR);
+
+(* Takes prompt message, returns Boolean from user *)
+PROCEDURE  YesNo(Prompt : ARRAY OF CHAR;  VAR Result : BOOLEAN);
+
+END  Parameter (* definition module *).

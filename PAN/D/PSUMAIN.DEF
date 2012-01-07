@@ -1,0 +1,24 @@
+DEFINITION MODULE PSUMain;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     PASS PLUS
+Last Edit:  April 24, 1994 10:19 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Permits user to create, edit, or select a summary specification.
+  May be for visual scoring, cycle total, auto smooth, or other
+  type of summary.
+  
+Revision History:
+  April 24, 1994 - new.
+*)
+PROCEDURE SpecSetup( overlaid : BOOLEAN);
+  (* Specification setup. If NOT overlaid, don't install suboverlays 
+    (this implies that the caller must be linked into them.) 
+  *)
+
+END PSUMain.
+(* CRC = 34280; 94 04 24 22 19 50 *)
+

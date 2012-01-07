@@ -1,0 +1,92 @@
+DEFINITION MODULE Numbers2;
+(*
+Copyright (c) Delta Software, 1987-1997. All rights reserved.
+System:     General library.
+Last Edit:  September 3, 1997 11:12 AM 
+Author:			Jonathan March
+Language:		Logitech Modula-2
+
+Description:
+  Numeric processing routines
+Revision History:
+   March 7, 1987 - MulDiv
+   April 3, 1987 - ApproximateRatio, Cycle.
+   June 3, 1987 - CardPlusInt.
+   August 31, 1987 - LongDivCard.
+   March 16, 1988 - FloatLongInt, WriteSLE, WriteReal. Remove Exports.
+   June 15-17, 1988 - added LCM, GCD
+   Sept. 18, 1989 - mbc.  Added PowerOfTen.
+   October 5, 1989 - var TenPowers not exported. Use Real8, not REAL.
+   January 13, 1993 - add RealToStr. Back to REAL, not Real8.
+    September 1, 1997 - add MaxReal, MaxLong, LongToCard, IsNumeric.
+*)
+
+PROCEDURE MulDiv( m1, m2, d : CARDINAL) : CARDINAL;
+  (* returns m1*m2/d, rounded. Returns 65535 if overflow, including *)
+  (* zero divisor. *)
+
+PROCEDURE ApproximateRatio( x : REAL; VAR top, bot : CARDINAL);
+  (* compute top, bot, such that top/bot = ABS(x), approximately. *)
+  (* Note - if x > MAXCARD, bot will be zero. *)
+  (* This is useful for computing m2 and d for use in MulDiv. *)
+
+PROCEDURE Cycle( VAR counter : CARDINAL;
+                 increment : INTEGER;
+                 size : CARDINAL);
+ (* counter (range 1 to size) is incremented cyclicly by +/- increment *)
+ (* Note: ABS(increment) must be <= size. *)
+
+PROCEDURE CardPlusInt( card : CARDINAL; int : INTEGER) : CARDINAL;
+  (* return cardinal plus integer. If overflow, return 0 or MAXCARD. *)
+
+PROCEDURE LongDivCard( long : LONGINT; card : CARDINAL) : CARDINAL;
+  (* returns long integer (assumed positive) divided by cardinal. *)
+
+PROCEDURE FloatLongInt( n : LONGINT) : REAL;
+
+PROCEDURE GCDivisor(m,n : CARDINAL) : CARDINAL;
+  (* Greatest Common Divisor. Returns 0 if both are 0. *)
+
+PROCEDURE LCMultiple( m, n : CARDINAL) : LONGINT;
+	(* Least Common Multiple. Returns 0 if either input is 0. *)
+
+PROCEDURE LCMultipleCard( m, n : CARDINAL) : CARDINAL;
+	(* Least Common Multiple. Returns 0 if either is 0, or if LCM is too big. *)
+
+PROCEDURE PowerOfTen
+          (     x            : INTEGER           (* in - 10 ** x *)
+          )                  : REAL;
+(* Computes 10 to the 'x'. *)
+
+
+PROCEDURE RealToStr( x : REAL; dec, wid : CARDINAL; regular : BOOLEAN;
+                    VAR strout : ARRAY OF CHAR);
+  (* Convert real number to string. Does NOT check params or string size:
+     If the wid > 20 or dec+2 > wid, or strout does not have wid elements,
+     then the program will abort. Will drop decimal digits if needed to fit
+     within requested width (but does not round last digit). If integer
+     value does not fit, fills field with asterisks.
+     (If negative, minus sign immediately precedes most significant digit.)
+
+     Normally, regular is TRUE. However, user can save a little time by
+     prescaling x (multiplying it by 10^dec), and setting regular FALSE.
+     This can be useful if user is doing other scaling anyway.
+
+     Note: an anomaly of the 287 causes fractional parts up to .55 (although
+     mostly just up to .52) to be rounded down to 0. Thus there is a slight
+     bias downward on the last signficant digit. A fair compensation might
+     be to append the fractional digits 02 to all numbers (e.g. 123.45 becomes
+     123.4502). I doubt if this anomaly is present on the 387.
+  *)
+
+PROCEDURE MaxReal( x1, x2 : REAL) : REAL;
+
+PROCEDURE MaxLong( L1, L2 : LONGINT ) : LONGINT;
+
+PROCEDURE LongToCard( L : LONGINT ) : CARDINAL;
+  (* if out of range, return 0 or Max Cardinal. *)
+
+PROCEDURE IsNumeric( VAR str : ARRAY OF CHAR) : BOOLEAN;
+
+END  Numbers2. (* definition module *)
+(* CRC = 62756; 97 09 03 11 12 36 *)

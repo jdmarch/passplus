@@ -1,0 +1,101 @@
+DEFINITION MODULE PassError;
+(*
+Copyright (c) Delta Software, 1989-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  February 16, 1995 10:51 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Error Handling routines.
+
+Revision History:
+  May 31, 1988 - first draft
+  June 2, 1988 - add MessageBoxes.
+  August 25, 1989 - add MemoryShortage
+  January 23, 1990 - mbc.  AddFrameMsg, RemoveFrameMsg, AskYesNo.
+  September 10, 1990 - add MessageBox4, FatalError4.
+  April 8, 1991 - remove filename param from AddFrameMsg,
+    Compass param from AskYesNo.
+  May 2, 1991 - add ShowDosError, PleaseWait, StopWaitingPlease from
+    Messages. In PleaseWait, make save screen optional.
+  December 12, 1992 - add DisplayCountMsg, DisplayCount, Beep.
+  December 27, 1992 - remove Add/RemoveFrameMsg.  Add RegisterGraphicsOff.
+    Simplify PleaseWait, now it's PleaseWait1 and 2.
+  April 2, 1993 - move KeyNumSets EmptySet and YorNorESC to interface.
+  August 31, 1993 - remove vestigial import of ScrnTypes. Was causing much
+    of the screen system to be linked into small pgms that use PassError!
+  November 11, 1993 - add proc Corruption for use in stopping piracy.
+  February 16, 1995 - add proc LogNextMessage.
+*)
+IMPORT StringIO, KbdInput;
+VAR
+  EmptySet  : KbdInput.KeyNumSet;             (* for some calls to MsgBox. *)
+  YorNorESC : KbdInput.KeyNumSet;             (* allows ESC=no from AskYesNo *)
+  
+
+(* Note: all the error message routines below except AskYesNo will append *)
+(* a period and a HitAnyKey message to the user's messages. *)
+
+PROCEDURE FatalError1( s : ARRAY OF CHAR);
+
+PROCEDURE FatalError2( s1, s2 : ARRAY OF CHAR);
+  
+PROCEDURE FatalError3( s1, s2, s3 : ARRAY OF CHAR);
+
+PROCEDURE FatalError4( s1, s2, s3, s4 : ARRAY OF CHAR);
+
+PROCEDURE LogNextMessage;
+  (* If a log file is open, copy the next message to it. *)
+
+PROCEDURE MessageBox1( s : ARRAY OF CHAR);
+
+PROCEDURE MessageBox2( s1, s2 : ARRAY OF CHAR);
+  
+PROCEDURE MessageBox3( s1, s2, s3 : ARRAY OF CHAR);
+
+PROCEDURE MessageBox4( s1, s2, s3, s4 : ARRAY OF CHAR);
+
+PROCEDURE MemoryShortage( s : ARRAY OF CHAR; fatal : BOOLEAN);
+  (* Gives message. May return if not fatal, depending on user response. *)
+
+PROCEDURE AskYesNo( Str1, Str2 : ARRAY OF CHAR) : BOOLEAN;
+(* Display concatenation of Str1 and Str2 in a message box, *)
+(* require a response of Y or N, and return result. *)
+
+
+PROCEDURE ShowDosError( Str1, Str2 : ARRAY OF CHAR;
+                        MsgCode : StringIO.ErrorMessage);
+  (* Display, in a message box, the concatenation of  *)
+  (* 2 parameter strings, and the message string for this ErrorMessage *)
+
+PROCEDURE PleaseWait1( s1 : ARRAY OF CHAR);
+
+PROCEDURE PleaseWait2( s1, s2 : ARRAY OF CHAR);
+  (* Displays a box containing s1 and s2, followed by ". Please wait..." *)
+  (* Does not save screen nor wait for keystroke. *)
+
+PROCEDURE DisplayCountMsg( s1, s2, s3 : ARRAY OF CHAR);
+  (* Short message will be followed by calls to DisplayCount. *)
+
+PROCEDURE DisplayCount( num : CARDINAL);
+  (* called repeatedly, shows this number following the preceding msg. *)
+  (* When all done, you must call StopWaitingPlease to restore and dispose. *)
+
+PROCEDURE StopWaitingPlease();
+  (* Restore the part of the screen that was saved for DisplayCountMsg. *)
+
+PROCEDURE Beep;
+  (* wake up user. *)
+
+PROCEDURE RegisterGraphicsOff( graphOffProc : PROC);
+  (* Register a proc to be called before any text is sent to screen, *)
+  (* to turn graphics off if needed. This should work in either text or *)
+  (* graphics mode, and will be removed when current overlay terminates. *)
+  (* Default is no action. *)
+
+PROCEDURE Corruption;
+  (* Stop the program in its tracks. Only called when piracy is detected. *)
+
+END PassError. (* definition module *)
+(* CRC = 30761; 95 02 16 10 51 44 *)

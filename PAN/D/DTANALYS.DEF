@@ -1,0 +1,56 @@
+DEFINITION MODULE DTAnalysis;
+(*
+Copyright (c) Delta Software, 1988-1995. All rights reserved.
+System:     PASS Digitization
+Last Edit:  February 18, 1995 8:25 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Does the analysis of the digitized data, real time or as soon
+  thereafter as possible.
+
+Revision History:
+  May 16, 1988 - first draft
+  May 19, 1988 - add InitAnalysis, PercentAnalyzed;
+  May 25, 1988 - replace PercentAnal with AnalStatus.
+  June 28, 1988 - change InitAnalysis params.
+  October 31, 1989 - remove InitAnalysis param.
+  November 21, 1989 - add AnalHasCaughtUp; CheckAnalysis becomes AnalyzeSome.
+  December 2, 1989 - add TotChanBufsAnalyzed.
+  February 16, 1995 - add proc RegisterAnalErrorProc.
+  February 18, 1995 - add proc ReportIfChanAnalActive.
+*)
+IMPORT StringIO, PassTypes;
+TYPE
+  FileErrHandlerType = 
+    PROCEDURE( PassTypes.NativeChanRange, PassTypes.ChunkNumber,
+               StringIO.ErrorMessage);
+
+VAR
+  (* Initialized true; set false whenever new split buffer is available; *)
+  (* set true whenever all data for all channels have been analyzed. *)
+  AnalHasCaughtUp     : BOOLEAN;
+  TotChanBufsAnalyzed : LONGINT; (* counts each buffer for each channel. *)
+
+
+PROCEDURE InitAnalysis;
+  (*  Initializes the analysis information. *)
+
+PROCEDURE RegisterAnalErrorProc( errProc : FileErrHandlerType);
+  (* tell DTAnalysis what proc should handle output errors during analysis. *)
+
+PROCEDURE AnalyzeSome;
+  (* Does another chunk of analysis (as time permits). *)
+  (* Should only be called when AnalHasCaughtUp is false. *)
+
+PROCEDURE AnalStatus( VAR numAllAnal, percentAnal : CARDINAL);
+  (* Report # of channels that are fully analyzed, and  *)
+  (* what percent of all analyzeable digitized data *)
+  (* has actually been analyzed. *)
+
+PROCEDURE ReportIfChanAnalActive( chan : PassTypes.NativeChanRange) : BOOLEAN;
+  (* Report whether analysis is (still) active on this channel. *)
+
+END DTAnalysis. (* definition module *)
+(* CRC = 01191; 95 02 18 20 25 12 *)

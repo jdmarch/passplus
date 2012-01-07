@@ -1,0 +1,32 @@
+DEFINITION MODULE XMSFrame;
+(*
+Copyright (c) Delta Software, 2007. All rights reserved.
+System:     PASS PLUS
+Last Edit:  September 7, 2007
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Page frame for accessing data stored in XMS.
+
+Revision History:
+  August 22, 2007 - new
+  September 7, 2007 - new proc AddressOfFrame.
+*)
+IMPORT SYSTEM;
+(* compiler won't permit a full 64K so break it in half
+ and be sure that linker makes them contiguous!
+ To do this,
+ IMPORT XMSFrame,XMSFram2;
+ and
+ XMSFrame.AssertFramesContiguous(SYSTEM.ADR(XMSFrame.Frame), SYSTEM.ADR(XMSFram2.Frame2));
+ *)
+VAR Frame : ARRAY [1..8000H] OF SYSTEM.BYTE;
+
+PROCEDURE AssertFramesContiguous(frame1, frame2 : SYSTEM.ADDRESS);
+
+PROCEDURE AddressOfFrame(frame1 : SYSTEM.ADDRESS) : SYSTEM.ADDRESS;
+  (* with segment adjusted so offset is zero *)
+
+END XMSFrame.
+(* CRC = 10157;107 09 07 15 46 18 *)

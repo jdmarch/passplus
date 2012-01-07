@@ -1,0 +1,37 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M FileSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE Scrn2Ndx;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+FROM NdxTypes IMPORT NdxFileType;
+FROM ScrnTypes IMPORT DisplayFrame;
+
+  PROCEDURE PutScrRec( VAR NdxFile: NdxFileType; VAR
+      TheFrame: DisplayFrame; VAR RecName: ARRAY OF
+      CHAR; KeyField: ARRAY OF CHAR): BOOLEAN;
+
+  PROCEDURE FillScr( VAR NdxFile: NdxFileType; VAR
+      TheFrame: DisplayFrame; VAR RecName: ARRAY OF
+      CHAR; KeyField: ARRAY OF CHAR): BOOLEAN;
+
+  PROCEDURE PutScrFast( VAR NdxFile: NdxFileType; VAR
+      TheFrame: DisplayFrame; VAR RecName: ARRAY OF
+      CHAR; KeyField: ARRAY OF CHAR): BOOLEAN;
+
+  PROCEDURE FillScrFast( VAR NdxFile: NdxFileType; VAR
+      ScrFrame: DisplayFrame; VAR RecName: ARRAY OF
+      CHAR; KeyField: ARRAY OF CHAR): BOOLEAN;
+
+END Scrn2Ndx.
+

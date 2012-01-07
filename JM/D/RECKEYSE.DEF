@@ -1,0 +1,53 @@
+DEFINITION MODULE RecKeySets;
+(*
+System:     Modbase extension
+Last Edit:  January 23, 1990 8:10 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Maintain an ordered set of record keys.
+
+Revision History:
+  June 17, 1988 - extract from DbaseDict
+  January 17, 1990 - mbc.  RecKeyInitialized.
+*)
+TYPE
+  RecKeySet;
+  KeySeqRange = [1..99];
+
+PROCEDURE NewRecKeySet
+          ( VAR key          : RecKeySet;                  (* out *)
+                numOfKeys    : CARDINAL                    (* in *)
+          );
+  (* set up a record key, but do not put the key values in yet. *)
+
+
+PROCEDURE RecKeyInitialized( VAR key : RecKeySet ) : BOOLEAN;
+  (* returns TRUE if the key set has been initialized *)
+
+
+PROCEDURE DisposeRecKeySet( VAR key : RecKeySet);
+	(* dispose of the storage associated with the record key. *)
+
+
+PROCEDURE AddToRecKeySet
+          (     key          : RecKeySet;          (* in^out *)
+                keySeq       : KeySeqRange;      (* in *)
+                keyVal       : ARRAY OF CHAR     (* in *)
+          );
+  (* continue constructing the specified key by adding the specified key *)
+  (* value at the specified position. Must be called in order of keySeq. *)
+
+
+PROCEDURE GetFromRecKeySet
+          (     key          : RecKeySet;          (* in *)
+                keySeq       : KeySeqRange;      (* in *)
+            VAR keyVal       : ARRAY OF CHAR     (* out *)
+          );
+	(* get the key value which is in the specified position. *)
+
+
+END RecKeySets. (* definition module *)
+
+(* CRC = 53435; 90 01 23 20 09 44 *)

@@ -1,0 +1,192 @@
+DEFINITION MODULE DigScop0;
+(*
+Copyright (c) Delta Software, 1990-2004. All rights reserved.
+System:     Pass Plus
+Last Edit:  January 26, 2004
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Interface module between PassDigi and DigScop1.  Purpose is to allow
+  overlaying of DigScop1 for montage initialization.
+
+Revision History:
+  Created from DigScope, November 16, 1990.
+  November 11, 1992 - ChannelRange etc from PassTypes not DTChannels now.
+  April 2, 1993 - convert from Hercules to VGAGraphics.
+  April 9, 1993 - new type MontageInfoPtr. New constants XPanelsMax,
+    YPanelsMin, YPanelsMax, YPanelsSize; make Ymax mean full screen range,
+    to avoid confusion when redefined it as smaller.
+  April 11, 1993 -  Eliminate unnecessary vars from ChanRec. Move
+    LongCoordType to DigScope.MOD. Make XPixelsPerPointMULT just be LONGINT.
+    new MI.pixPerChunkMULT. Move LabelInfoType and related variables to
+    DigScop1.MOD where they belong. Use new ScopMontage.MontChanRange etc.
+    Remove plotSubject,plotSignal, plotCalibrate.
+  April 12-13, 1993 - add CH.gridSpacing, ChanRecPtr, const NoCursor, NoLabel.
+  April 15-16, 1993 - add FlagsWidth, CH.x/yFlagsLabel, CH.filtered.
+    Simplify and make consistent: remove CH.yVertBarStart/Bottom/Size,
+    yPanelSize, yClipMin/Max. Add hiFilter, yBaseAdjust.
+    Change CH.uVPerDispOrig to uVPerDisp. (orig should be in .MC).
+    Change maxScaleFactor to maxPercentGain.
+    Add CH.percentScale (short-term solution.)
+  April 18-19, 1993 - remove const NoCursor (now DigScope.NoChannel).
+    Add type TickLabel, & CH.yPixPerTickMULT, CH.tickLabel.
+    Add CH.gridColor.
+  July 23, 1993 - permit variable number of label/button lines at bottom or
+    top of screen. Make YPanelsMin, YPanelsMax, and YPanelsSize variables,
+    not constants.
+  October 12, 1994 - add CH.subjSeqNum
+  November 18-19, 1994 - for alarms, add CH.alarmOn, CH.alarmLim,
+    MI.noiseThresholdPercent, and constants AlarmShift, AlarmMult.
+  January 1, 1995 - eliminate MI.xPixelsInSection, MI.leftmostData.
+  August 7, 1997 - add GrayData switch; normally true, false if inactive
+    subjects are not to be displayed as gray
+	September 19-20, 1998 - add CH.yBaseAdjust0 (especially for DC centering).
+		Import YMULT from ScopMontage now rather than defining it here.
+  March 12-18, 2000 - add bandpass filter variables to chanRec.
+    Change FlagsWidth from 3 to 2.
+	January 25, 2004 - replace VGAGraphics.HorizBytes by
+ 		VGAGraphics.ScreenWidthChars, as part of conversion from SVGA to XGA.
+
+*)
+IMPORT VGAGraphics, ScopMontage;
+
+CONST
+  CharHeight = VGAGraphics.CharHeight;
+  CharWidth  = VGAGraphics.CharWidth;
+  ScreenWidthChars = VGAGraphics.ScreenWidthChars;
+  Xmax = VGAGraphics.Xmax;
+  Ymax = VGAGraphics.Ymax;    (* space for bottom line *)
+
+  XPanelsMax = Xmax - 4;          (* leave a thin border at the right. *)
+
+  LabelBufferSize = 1;      (* min space between labels DIV 2 *)
+  SignalLabelsDem = TRUE;   (* signal labels "demanded" or not *)
+  YMULT = ScopMontage.YMULT; (* shift Y-values left by this for accuracy *)
+  NoLabel  = 0;              (* in y pixel coord for label. *)
+  FlagsWidth = 2;             (* n characters in flags label field. *)
+
+  (* Used to scale white noise detector. Assuming maximum # samples per
+    chunk is 2^11, and max abs(sample dif) is 2^12, then to scale the
+    sum of differences back to cardinal, we need to shift by
+      11+12-16=7 places.
+  *)
+  AlarmShift = 7;
+  AlarmMult  = CARDINAL(BITSET{AlarmShift});  (* = 2^AlarmShift = 128 *)
+
+TYPE
+  Ycoord = VGAGraphics.Ycoord;
+  Xcoord = VGAGraphics.Xcoord;
+  TickLabel = ARRAY [0..3] OF CHAR;
+
+  MontChanFlagEnum =
+     (mcfLoFilter, mcfHiFilter, (* are these filters enabled now? *)
+     mcfFilterChanged, (* has the filter param been changed? *)
+     mcfTruncation, (* should the signal be clipped when out of display panel? *)
+     mcfAlarmEnabled); (* should this channel be checked for alarm? *)
+  MontChanFlagSet  = SET OF MontChanFlagEnum;
+
+  DigScopeInitProcType =
+    PROCEDURE ( ScopMontage.MontageRange ) : BOOLEAN;
+
+  ChanRec =                         (* most channel info in montagePtr *)
+    RECORD
+      CH :                                        (* to use inside WITH *)
+        RECORD
+          xPixelsPerPointMULT: LONGINT; (* pixelsPerPoint x 64K *)
+          subjSeqNum     : CARDINAL; (* subject sequence number of this chan *)
+
+          (* y-axis related values are channel-specific *)
+          yPanelStart    : Ycoord; (* Top of main graph panel = vert bar *)
+          yPanelBottom   : Ycoord; (* Bottom of main graph panel = vert bar *)
+          yBaseLine      : Ycoord; (* Y coord of base line = center of panel *)
+
+          (* coordinates of components of channel label *)
+          ySubjLabel     : Ycoord; (* subject label coord, or NoLabel *)
+          ySignalLabel   : Ycoord; (* signal label coord, or NoLabel *)
+          yCalibLabel    : Ycoord; (* calibration label coord, or NoLabel *)
+          yFlagsLabel    : Ycoord; (* where flag labels plotted *)
+          xSubjLabel     : Xcoord; (* Where subject label plotted *)
+          xSignalLabel   : Xcoord; (* Where signal label plotted *)
+          xCalibLabel    : Xcoord; (* Where calibration label plotted *)
+          xFlagsLabel    : Xcoord; (* where flag labels plotted *)
+
+          (* vertical scale-related pseuodo-constants: *)
+          (**** Eventually, these and hexPercentScale may be eliminated, *)
+          (***  and just use uVPerDisp and yScaleFactor. *)
+          yScaleFactorOrig : INTEGER;  (* starting scale factor *)
+          maxPercentGain : CARDINAL;   (* largest % change from original *)
+
+          (* vertical scale-related variables: *)
+          yScaleFactor   : INTEGER;  (* current y data scaling *)
+          uVPerDisp      : CARDINAL; (* peak to peak, user units. *)
+          hexPercentScale: CARDINAL; (* current scale as hex% of original. *)
+          yPixPerTickMULT: CARDINAL; (* pixel interval between ticks * 32 *)
+          tickLabel      : TickLabel;(* user units: interval between ticks *)
+          alarmLim       : CARDINAL; (* white noise detection threshold. *)
+
+          (* current settings of interactive controls *)
+          gridSpacing    : CARDINAL; (* 0 = none *)
+          gridColor      : CARDINAL;
+					yBaseAdjust0   : INTEGER;  (* scaled but unshifted value of yBaseAdjust *)
+          yBaseAdjust    : INTEGER;  (* adjusts yBaseline for samples *)
+
+          (* filter-related: *)
+          loFilter1000   : CARDINAL; (* lo filter * 1000 *)
+          hiFilter10     : CARDINAL; (* hi filter * 10 *)
+          loFiltMul      : INTEGER;  (* filter constants *)
+          hiFiltMul      : CARDINAL;
+
+          montChanFlags  : MontChanFlagSet;
+        END; (* record  *)
+    END; (* record  *)
+
+  ChanRecPtr = POINTER TO ChanRec;
+
+  MontageInfo =
+    RECORD
+      MI :                                    (* to use inside WITH *)
+        RECORD
+          montagePtr        : ScopMontage.OscMontPtr;  (* global montage *)
+          chanSpecs         : ARRAY ScopMontage.MontChanRange OF ChanRecPtr;
+          (* local computed montage variables follow *)
+          pixPerChunkMULT   : LONGINT;   (* pixels per chunk scaled up *)
+          xLineStart        : Xcoord;    (* X value; start vert line *)
+          xGraphStart       : Xcoord;    (* X value of graph origin *)
+          xGraphSize        : Xcoord;    (* Width of the graph *)
+          lastCol           : CARDINAL;  (* last column number in graph *)
+          chunkWidthInBytes : CARDINAL;  (* size of data buffer chunks *)
+          blankWidthInBytes : CARDINAL;  (* sliding blank section size *)
+          interPanelGap     : Ycoord;    (* Pixels between panels *)
+          activeChan        : CARDINAL;  (* where cursor is, or =NoChannel *)
+          firstTickCol      : CARDINAL;  (* where ticks start *)
+          needsHorizRescale : BOOLEAN;   (* TRUE if montage needs x-scaling *)
+          noiseThresholdPercent : CARDINAL; (* used to set CH.alarmLim *)
+        END; (* record  *)
+    END; (* record  *)
+  MontageInfoPtr = POINTER TO MontageInfo;
+
+VAR
+  (* pseudo-constants; initialized by call to DigScope.SpecifyPanelBorders *)
+  YPanelsMin  : Ycoord;
+  YPanelsMax  : Ycoord;
+  YPanelsSize : CARDINAL;
+
+  (* main structure *)
+  allMont             : ARRAY ScopMontage.MontChanRange OF MontageInfoPtr;
+  maxPanelSeconds     : CARDINAL;        (* maximum allowable panel width. *)
+  DigScopeInitProcVar : DigScopeInitProcType;
+
+  (* Global vars *)
+  GrayData : BOOLEAN; (* normally true, false if inactive subjects are not
+                         to be displayed as gray *)
+
+PROCEDURE SetFlagTo
+          ( VAR montChanFlags : MontChanFlagSet;
+                which         : MontChanFlagEnum;
+                how           : BOOLEAN
+          );
+  (* set the specified flag on or off  *)
+
+END DigScop0. (* definition module *)
+(* CRC = 22820;104 01 26 19 12 16 *)

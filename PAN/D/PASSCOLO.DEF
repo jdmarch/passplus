@@ -1,0 +1,80 @@
+DEFINITION MODULE PassColor;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     PASS PLUS
+Last Edit:  December 18, 1994 8:08 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Defines colors used in PASS PLUS.
+  (excluding smooth color cycle).
+
+Revision History:
+  December 17, 1994 - new
+*)
+IMPORT Colors;
+FROM Colors IMPORT 
+  Black, Blue, Green, Cyan, Red, Magenta, Brown, LightGrey,
+  DarkGrey, LightBlack, LightBlue, LightGreen, LightCyan,
+  LightRed, LightMagenta, Yellow, BrightWhite;
+
+CONST
+  (* The following relate to text colors: *)
+
+  MainMenuBg                 = BrightWhite;
+  LowerMenuBg                = Yellow;
+  MenuFg                     = Black;
+  MenuEmphasis               = Cyan;
+
+  InputLineBg                = Red;
+  InputLineFg                = Yellow;
+  InputLineCursor            = LightCyan;
+
+  DigStatus                  = Black;
+  DigStatusError             = LightRed;
+
+  REMScore                   = LightRed;
+  NREMScore                  = LightBlue;
+
+  EditBg                     = BrightWhite;
+  EditText                   = Black;
+  EditBox                    = Black;
+  EditCursor                 = LightRed;
+  EditActiveLine             = LightRed;
+  EditInactiveLine           = LightGrey;
+
+
+  (* The following relate to non-text graphics: *)
+
+  GraphBg                    = BrightWhite;
+
+  MinGrid                    = LightGreen;
+  MaxGrid                    = Yellow;
+  DefaultGrid                = LightCyan;
+
+  ActiveChanCursor           = LightRed;
+  InactiveChan               = LightGrey;
+  AlarmChan                  = LightRed;
+
+  MultiChunkTimeTick         = LightRed;
+
+  MeasureBoxContrast         = Cyan;
+
+  (* The following relate to the test pattern *)
+
+  TestBg                     = BrightWhite;
+  TestBox                    = Green;
+  TestDiags                  = LightRed;
+  TestText                   = Black;
+
+
+PROCEDURE NormalGraphFg() : Colors.AColor;
+  (* Return the default foreground color of graphs *)
+
+PROCEDURE GridContrast( firstColor : Colors.AColor) : Colors.AColor;
+  (* given the color of a gridline, return a contrasting grid color *)
+
+END PassColor.
+(* CRC = 05877; 94 12 18 08 08 16 *)
+

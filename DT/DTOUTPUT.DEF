@@ -1,0 +1,42 @@
+DEFINITION MODULE DTOutput;
+(*
+System:     Digitization
+Last Edit:  May 11, 1988 12:12 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Compress digitized data and write it to output device.
+
+  These routines process a complete input buffer at one time;
+  therefore they must be assumed to process partial output buffers
+  on one call; there is an internal mechanism for saving the output
+  state between calls.
+
+  As presently defined, any output buffers which are partially full
+  at the end of the run are lost; this is fine for very long runs;
+  however for short runs, losing final data may not be acceptable *******
+
+Revision History:
+  May 4, 1988 - first draft - dummy
+  May 10-11, 1988 - start to make it real.
+*)
+FROM DTDMABuffers IMPORT BufferCount;
+FROM PassTypes IMPORT SAMPLE;
+
+
+PROCEDURE InitOutput
+          ( filename         : ARRAY OF CHAR;
+            bufsize          : CARDINAL;
+            startingValue    : SAMPLE
+          )                  : BOOLEAN;
+  (* Opens output file, and initializes one output buffer per channel. *)
+
+
+PROCEDURE TryToOutput() : BOOLEAN;
+  (* If any SplitBuffers have not yet been compressed and output, do it. *)
+  (* Note, usually leaves partially full output buffers. *)
+  (* Returns TRUE if a buffer was processed. *)
+
+END DTOutput. (* definition module *)
+

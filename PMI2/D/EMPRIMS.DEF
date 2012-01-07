@@ -1,0 +1,115 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M Emstorag*)
+  End of JPI directives*)
+
+DEFINITION MODULE EMPrims;
+(*
+ *  EmsStorage
+ *  Release 1.1
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+  December 3, 1992 - jdm - comment out procs not used in Pass Plus.
+ *)
+
+FROM SYSTEM IMPORT ADDRESS, BYTE;
+
+TYPE
+  PrimHandle = CARDINAL;
+
+  PrimHandleRecord = RECORD
+    handle: PrimHandle;
+    pages: CARDINAL;
+  END;
+
+  PrimError =
+    ( EMNoError,        (* 0 *)
+      EMDriverErr,      (* 80H *)
+      EMHWErr,          (* 81H *)
+      EMErr82,          (* 82H is undefined *)
+      EMNoSuchHandle,   (* 83H *)
+      EMBadFunctCode,   (* 84H *)
+      EMNoHandleAvail,  (* 85H *)
+      EMPageStillSaved, (* 86H *)
+      EMNotEnoughPages, (* 87H *)
+      EMLackFreePages,  (* 88H *)
+      EMZeroPageReqest, (* 89H *)
+      EMPageOutOfRange, (* 8AH *)
+      EMPhysPageOutOfR, (* 8BH *)
+      EMNoRoomToSave,   (* 8CH *)
+      EMAlreadySaved,   (* 8DH *)
+      EMHandlNotSaved,  (* 8EH *)
+      EMSubFuncParam,   (* 8FH *)
+      EMErrUndefined,
+      EMNotInstalled);
+
+  EMErrorFunc = PROCEDURE( PrimError );
+
+VAR
+
+  EMRespond : EMErrorFunc;
+
+
+  PROCEDURE Status(): PrimError;
+
+  PROCEDURE PageFrameAddress(): ADDRESS;
+
+  PROCEDURE GetPageCounts( VAR TotalEmsPages, FreeEmsPages:
+      CARDINAL);
+
+  PROCEDURE AllocatePages( VAR NewHandle: PrimHandle ;
+      PagesWanted: CARDINAL );
+
+  PROCEDURE MapHandlePage( TheHandle: PrimHandle; LogicalPage,
+      PhysicalPage: CARDINAL );
+
+  PROCEDURE DeallocatePages( TheHandle: PrimHandle );
+
+(***
+  PROCEDURE GetEmmVersion( VAR MajorPart, MinorPart: CARDINAL );
+***)
+
+(***
+  PROCEDURE SavePageMap( TheHandle: PrimHandle );
+***)
+
+(***
+  PROCEDURE RestorePageMap( TheHandle: PrimHandle );
+***)
+
+(***
+  PROCEDURE ActiveHandleCount(): CARDINAL;
+***)
+
+(***
+  PROCEDURE PagesAllocated( TheHandle: PrimHandle ): CARDINAL;
+***)
+
+(***
+  PROCEDURE GetAllHandles( VAR ActiveCount: CARDINAL; VAR
+      HandleArray: ARRAY OF PrimHandleRecord );
+***)
+
+(***
+  PROCEDURE GetEMRegisters( VAR RegArray: ARRAY OF BYTE );
+***)
+
+(***
+  PROCEDURE SetEMRegisters( VAR RegArray: ARRAY OF BYTE );
+***)
+
+(***
+  PROCEDURE GetAndSetEMRegs( VAR GetArray, SetArray: ARRAY OF
+      BYTE );
+***)
+
+(***
+  PROCEDURE SizeOfEMRegs(): CARDINAL;
+***)
+
+END EMPrims.
+(* CRC = 58577; 92 12 03 11 17 38 *)

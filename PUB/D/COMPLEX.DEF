@@ -1,0 +1,37 @@
+DEFINITION MODULE Complex; 
+  (* from BIX modula.2/listings #13 from rschnapp *)
+  (* This approach is similar to ALGOL or FORTRAN *) 
+  EXPORT QUALIFIED Complex, AssembleComplex, ComplexAdd, 
+    ComplexSubtract, ComplexMultiply, ScalarMultiply, ComplexDivide; 
+  TYPE 
+    Complex =  
+      RECORD 
+        Re, Im : REAL; 
+      END; 
+  PROCEDURE AssembleComplex(x, y : REAL; VAR c : Complex); 
+  (* create a complex number from two real numbers *) 
+  PROCEDURE ComplexAdd(u, v : Complex; VAR c : Complex); 
+  (* add two complex numbers *) 
+  PROCEDURE ComplexSubtract(u, v : Complex; VAR c : Complex); 
+  (* subtract one complex number from another *) 
+  PROCEDURE ComplexMultiply(u, v : Complex; VAR c : Complex); 
+  (* multiply two complex numbers *) 
+  PROCEDURE ScalarMultiply(u : REAL; w : Complex; VAR c : Complex); 
+  (* multiply a complex number by a real scalar: 
+           (u + iv)*r = u*r + iv*r *) 
+  PROCEDURE ComplexDivide(u, v : Complex; VAR c : Complex); 
+  (* COLLECTED ALGORITHMS FROM CACM 
+     (Communications of the Association of Computing Machinery) 
+     Algorithm 116 
+     Complex Division 
+     Robert L. Smith 
+     Stanford University, Stanford Calif. 
+     ComplexDivide(w,z) yields the complex quotient of w divided by 
+     z.  The method used here tends to avoid arithmetic overflow or 
+     underflow.  Such spills could otherwise occur when squaring the 
+     component parts of the denominator if the usual methods are used. 
+     ***************************************************************** 
+     For additional information see: 
+         Stewart, G. W.  A Note on Complex Division. 
+END Complex.
+

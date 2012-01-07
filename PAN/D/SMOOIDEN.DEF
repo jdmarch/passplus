@@ -1,0 +1,155 @@
+DEFINITION MODULE SmooIdent;
+(*
+Copyright (c) Delta Software, 1987-1996. All rights reserved.
+System:     Smooth - time series smoother
+Last Edit:  May 2, 1996 3:21 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 2
+
+Description:	
+  Define the identifier list for use in Smooth.
+
+Revision History:
+   March 9-11, 1987 - first draft.
+   March 20, 1987 - GraphHeadCode.
+   April 2, 1987 - IDCodes.
+   May 7, 1987 - NewSmoothIdent.
+   May 8-9, 1987 - NameProc, flags, SmoothFind, SmoothFindNext,
+                 SmoothIdentErase
+   May 14, 1987 - remove dataPtr  (* out *) parameter from NewSmoothIdent.
+   May 15, 1987 - NewSmoothIdent.name now open array for greater compatiblty.
+   May 22, 1987 - confine TypeCodes to 1 byte range to conform to IdentLists.
+  March 15, 1990 - Isolate callers from IdentList: add SmooTypeCode,
+    SmoothKeywordInit, SmoothLookupType, and opacify SmoothIdentList.
+    Add PutLabel and GetLabel. 
+  July 19, 1990 - mbc.  Add ParamIDCode to support user parameters.
+  April 14, 1996 - remove ParamIDCode. Add proc ValidNameChar.
+    Add nameOfClass param to NewSmoothIdent.
+  April 19-21, 1996 - SmoothLookupType now also returns "erased" and "strong" 
+    flags. Add SmoothIdentForgetType, ForgetAllUserIdents, SetStrong.
+  May 2, 1996 - add constant MaxIdentLength.
+
+*)
+IMPORT SYSTEM;
+IMPORT IdentLists;
+
+CONST
+  VarIDCode =  101;
+  FileIDCode=  102;
+  TransIDCode= 103;
+  GraphIDCode= 104;
+  MaxIdentLength = 20;
+
+TYPE
+  IdentType = ARRAY [0..MaxIdentLength] OF CHAR;
+  NameProc = PROCEDURE( ARRAY OF CHAR); (* takes identifier name as arg. *)
+  AddrProc = PROCEDURE( SYSTEM.ADDRESS); (* takes ptr to data area *)
+  SmooTypeCode = IdentLists.IdentTypeCode;
+
+PROCEDURE SmoothKeywordInit
+          (     name         : ARRAY OF CHAR;    (* in *)
+                typecode     : SmooTypeCode      (* in *)
+          );
+  (* Creates a new Smooth keyword of specified type, with no *)
+  (* associated data. This is used for setting up standard keywords, *)
+  (* so no erase checking is done. Not for use in setting up user idents. *)
+
+
+PROCEDURE NewSmoothIdent( name : ARRAY OF CHAR;             (* in *)
+                          code : SmooTypeCode;              (* in *)
+                          nameOfClass : ARRAY OF CHAR;      (* in *)
+                          newData  : ARRAY OF SYSTEM.BYTE;  (* in *)
+                          eraseProc : NameProc)             (* in *)
+                        : BOOLEAN;               (* out - success/failure *)
+  (* The design of the smooth identifier list is that an identifier can *)
+  (* be re-defined only if the redefinition will not change its type. *)
+  (* If it is already defined, and is of the correct type, then  *)
+  (* eraseProc will be called to do any necessary disposal on the  *)
+  (* previous definition. If it is not defined, it is defined and the *)
+  (* data is moved into place. If it is defined as a different type, *)
+  (* or if the name is invalid, then the operation fails. *)
+
+
+PROCEDURE SmoothIdentErase();
+  (* Mark the identifier just accessed, as erased; this means that it  *)
+  (* cannot be accessed, and has no associated data, but it cannot be *)
+  (* re-defined as an identifier of any type other than its original type. *)
+
+
+PROCEDURE SetStrong( VAR name : ARRAY OF CHAR);
+  (* Mark this identifier as "strong". This mark will be retained until
+    the identifier is erased or forgotten. It will be returned by 
+    SmoothLookupType.
+  *)
+
+PROCEDURE SmoothIdentForgetType
+          ( code : SmooTypeCode;                 (* in *)
+            size : CARDINAL;                     (* in *)
+            eraseProc : AddrProc                 (* in *)
+          );
+  (* Completely erase each ident of the specified type (whose data areas
+    must be of the specified size). Before erasing it, calls eraseProc
+    with it, to give caller a chance to clean up. 
+  *)
+
+
+PROCEDURE SmoothLookupType( name : ARRAY OF CHAR;
+                            VAR erased : BOOLEAN;
+                            VAR strong : BOOLEAN
+                          ) : SmooTypeCode;
+  (* Given an identifier, return its typecode, and whether it's "erased"
+    or "strong" (should not be both). Type 0 returned if not found. 
+  *)
+
+  
+PROCEDURE SmoothFind( name : ARRAY OF CHAR;                 (* in *)
+                      code : SmooTypeCode;                  (* in *)
+                      size : CARDINAL;                      (* in *)
+                      VAR dataPtr : SYSTEM.ADDRESS)         (* out *)
+                    : BOOLEAN;          (* out - success/failure *)
+  (* Looks up identifier by name. Returns true only if the name is of an *)
+  (* existing identifier of the specified type, which has not been erased. *)
+  (* Result, in dataPtr, points to data area for that identifier. *)
+  (* The size of the data area must be = size. *)
+  
+
+PROCEDURE SmoothFindNext( VAR fromStart : BOOLEAN;              (* in/out *)
+                          code : SmooTypeCode;                  (* in *)
+                          size : CARDINAL;                      (* in *)
+                          VAR dataPtr : SYSTEM.ADDRESS)         (* out *)
+                        : BOOLEAN;          (* out - success/failure *)
+  (* Looks up identifier by name. Returns true only if the name is of an *)
+  (* existing identifier of the specified type, which has not been erased. *)
+  (* Result, in dataPtr, points to data area for that identifier. *)
+  (* The size of the data area must be = size. *)
+  (* If FromStart, starts search for next identifier at start *)
+  (* of list; else resumes search after last one found. Always sets *)
+  (* FromStart to FALSE. *)
+  
+
+PROCEDURE PutLabel
+          (     name         : ARRAY OF CHAR;    (* in *)
+                label        : ARRAY OF CHAR     (* in *)
+          )                  : BOOLEAN;          (* out - success? *)
+  (*
+    Associates the label with "name", which may be an identifier or 
+    may be some other string, such as VARNAME(FILEID)  
+    A blank label is the  same as no label (erases existing label if any).
+   *)
+
+PROCEDURE GetLabel
+          (     name         : ARRAY OF CHAR;    (* in *)
+            VAR label        : ARRAY OF CHAR     (* out *)
+          )                  : BOOLEAN;          (* label exists. *)
+  (* Returns the label associated with the identifier. Returns false if *)
+  (* the identifier or label does not exist or the label is blank. *)
+
+
+PROCEDURE ForgetAllUserIdents;
+  
+
+PROCEDURE ValidNameChar( c : CHAR) : BOOLEAN;
+  (* Is this a character which is valid in an identifier name? *)
+
+END  SmooIdent. (* definition module *)
+(* CRC = 03967; 96 05 02 15 21 56 *)

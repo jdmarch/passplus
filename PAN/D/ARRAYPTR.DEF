@@ -1,0 +1,30 @@
+DEFINITION MODULE ArrayPtrs;
+(*
+System:     Pass
+Last Edit:  August 22, 1991 10:08 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Defines general array structures and pointers.
+
+Revision History:
+  July 16, 1990 - mbc.  Created (extracted from smooarrays.)
+  August 22, 1991 - increase subscript ranges from 9000 to almost max.
+*)
+
+TYPE
+  CardArrayPtr =   POINTER TO ARRAY [1..32000] OF CARDINAL;
+  IntArrayPtr  =   POINTER TO ARRAY [1..32000] OF INTEGER;
+  CharArrayPtr =   POINTER TO ARRAY [1..64000] OF CHAR;
+  ArrayDataPtr =
+    RECORD
+      CASE : CARDINAL OF
+          1 : pchars : CharArrayPtr;
+        | 2 : pcards : CardArrayPtr;
+        | 3 : pints  : IntArrayPtr;
+      END ; (* case CARDINAL *)
+    END ; (* record  *)
+
+END ArrayPtrs. (* definition module *)
+(* CRC = 23754; 91 08 22 10 08 44 *)

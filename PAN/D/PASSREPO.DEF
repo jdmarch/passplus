@@ -1,0 +1,29 @@
+DEFINITION MODULE PassReport;
+(*
+Copyright (c) Delta Software, 1995-1995. All rights reserved.
+System:     PASS PLUS
+Last Edit:  January 28, 1995 9:45 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Report utilities, for use from any PASS component.
+
+  For all procs, if handle is zero, writes header using TextOut.
+
+Revision History:
+  January 27-28, 1995 - new: procs WriteDateTimeAndTitle, WriteReg, and
+    FullHeading.
+*)
+PROCEDURE WriteDateTimeAndTitle( handle : CARDINAL; title : ARRAY OF CHAR);
+  (* Write date, time, and title header.  *)
+  
+PROCEDURE WriteReg( handle : CARDINAL);
+  (* Write PASS version and user registration header. *)
+
+PROCEDURE FullHeading( handle : CARDINAL; title : ARRAY OF CHAR);
+  (* Writes a full header (includes date, time, title, registration. *)
+
+END PassReport.
+(* CRC = 35001; 95 01 28 09 45 22 *)
+

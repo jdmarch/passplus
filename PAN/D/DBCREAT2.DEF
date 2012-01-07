@@ -1,0 +1,69 @@
+DEFINITION MODULE DBCreat2;
+(*
+Copyright (c) Delta Software, 1992-1996. All rights reserved.
+System:     General library.
+Last Edit:  March 19, 1996 8:58 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Create DBF file.
+
+Revision History:
+  January 27, 1992 - new
+  April 3, 1994 - add type FieldListPointer and proc GetFieldListPointer.
+    Change CreateFile to include memory allocation and safety off.
+  March 19, 1996 - Make list param be VAR in procs AddField, AddFields 
+    (b/c may be disposed).
+*)
+IMPORT DBMisc, ModBase3;
+
+TYPE
+  FieldListPointer = POINTER TO ModBase3.DBFieldArray;
+  FieldList;
+
+PROCEDURE InitFieldList( VAR list : FieldList; maxFields : CARDINAL) : BOOLEAN;
+  (* Must be followed by repeated calls to AddField, then CreateFile. *)
+  (* Returns FALSE if maxFields is out of range. *)
+
+PROCEDURE AddField
+          ( VAR list         : FieldList;        (* in^out/out *)
+            fieldName        : ARRAY OF CHAR;    (* 1-10 chars. *)
+            fieldType        : CHAR;             (* Char,Num,Logic,Date,Memo *)
+            fieldLength      : CARDINAL;
+            fieldDec         : CARDINAL
+          ) : BOOLEAN;                           (* success/failure *)
+
+PROCEDURE AddFields( VAR list : FieldList; fieldString : ARRAY OF CHAR
+                   ) : BOOLEAN;
+  (* Shorthand way of specifying multiple fields. *)
+  (* String is of format: "NAMX N4, NAMY C2, NAMZ L1, NAMW N6 3" *)
+  (* Can be used in conjunction with AddField. *)
+
+
+PROCEDURE CreateFile
+          (     fileName     : ARRAY OF CHAR;
+                list         : FieldList;
+            VAR db           : DBMisc.PDBF       (* out *)
+          )                  : BOOLEAN;          (* success/failure *)
+  (* Allocates memory for db^ (dispose using DBMisc.DisposeDBFile)
+    leaves dbase file open for use, with Safety Off. 
+  *)
+
+PROCEDURE RemoveFieldList( VAR list : FieldList);
+  (* will be called automatically if AddField or CreateFile fail. *)
+  (* User will normally call this after a successful CreateFile. *)
+
+
+PROCEDURE GetFieldListPointer
+          (     list         : FieldList;        (* in *)
+            VAR ptr          : FieldListPointer; (* out - ModBase field list *)
+            VAR nUsed        : CARDINAL;         (* out - used in field list *)
+            VAR nAvail       : CARDINAL          (* out-unused in field list *)
+          );
+  (* for the field list which has been created, return a Modbase-style
+     field list and its field count and num fields still available.
+  *)
+
+END DBCreat2. (* definition module *)
+(* CRC = 20105; 96 03 19 20 58 22 *)

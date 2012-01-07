@@ -1,0 +1,50 @@
+DEFINITION MODULE Hash;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *
+ *  Repertoire's Hash module was written and
+ *  contributed by Jonathan March, of San Francisco.
+
+    March 2, 1995 - jdm - add proc ComputeAdr.
+ *
+ *)
+
+FROM SYSTEM IMPORT BYTE, ADDRESS;
+
+TYPE HashTable;
+
+  PROCEDURE Define( VAR table : HashTable;
+      numberBins : CARDINAL; dataBytes : CARDINAL );
+
+  PROCEDURE Dispose( VAR table : HashTable);
+
+  PROCEDURE Insert( table : HashTable; key : ARRAY OF
+      BYTE; data : ARRAY OF BYTE );
+
+  PROCEDURE Delete( table : HashTable);
+
+  PROCEDURE KeyFind( table : HashTable; key : ARRAY OF
+      BYTE ): BOOLEAN;
+
+  PROCEDURE GetData( table : HashTable; VAR data :
+      ARRAY OF BYTE );
+
+  PROCEDURE ChangeData( table : HashTable; data : ARRAY
+      OF BYTE );
+
+  PROCEDURE Size( table : HashTable) : CARDINAL;
+
+  PROCEDURE Compute( key : ARRAY OF BYTE; 
+                     VAR hash1, hash2, hash3 : CARDINAL );
+
+  PROCEDURE ComputeAdr( adr : ADDRESS; size : CARDINAL;
+                        VAR hash1, hash2, hash3 : CARDINAL );
+
+END Hash.
+(* CRC = 23385; 95 03 03 00 10 08 *)

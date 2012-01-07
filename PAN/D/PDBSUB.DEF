@@ -1,0 +1,34 @@
+DEFINITION MODULE PDBSub;
+(*
+System:     Pass Plus
+Last Edit:  May 9, 1994 8:42 PM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Defines the various subdictionaries that are available in the
+  Pass data dictionary.
+
+Revision History:
+  December 24, 1992 - new. Replaces unmaintainable duplicated constants in
+    PassDigSetup and PassDicBuild.
+  December 28, 1992 - separate enum values for each foreign mode.
+  April 29, 1994 - Add enums: SummaryGroup, FornSummaryGroup, VisualParms, 
+    CycTotParms, AutoSmoothParms.
+  May 9, 1994 - eliminate (Forn)SummaryGroup and (Forn)Disp, which
+    are now equivalent to (Forn)Anal.
+*)
+
+TYPE
+  SubDict = (Digi, Anal, FornAnal, 
+             VisualParms, CycTotParms, AutoSmoothParms,
+             (* the following line may soon be obsolete: *)
+             Smoo, FornSmoo
+            );
+  CodeString = ARRAY [0..10] OF CHAR;
+
+PROCEDURE GetCodes( which : SubDict; VAR codes : CodeString);
+  (* For any subdictionary type, return string of codes which defines it. *)
+  
+END PDBSub. (* definition module *)
+(* CRC = 36494; 94 05 09 20 42 50 *)

@@ -1,0 +1,10 @@
+DEFINITION MODULE MaxFiles;
+(* copyright 1988 John McMonagle *)
+(* Sometimes you may need more files open than dos allows. particuraly
+ while debugging. MaxFiles will allow you to have up to 256 files open
+ (up to the limit of files in config.sys). As MaxFiles does a few things
+ the a "well behaved" program should not do, its results can not be garenteed.
+ Its probably best to just use it only during debugging if you can.
+ In particularly with Logitechs runtime debugger you will no longer get
+ those can't find file messages. *)
+END MaxFiles.

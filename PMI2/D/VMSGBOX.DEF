@@ -1,0 +1,31 @@
+DEFINITION MODULE VMsgBox;
+(*
+Copyright (c) Delta Software, 1994. All rights reserved.
+System:     Repertoire extension
+Last Edit:  December 14, 1994 11:29 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description: 
+  Virtual Message box routine
+
+Revision History:
+  December 13-14, 1994 - new; extracted from WindowPrims, with simpler
+    params (no compass location). Also no screen attribute global var.
+*)
+IMPORT KbdInput, MsColors;
+
+VAR
+  MsgForeColor, MsgBackColor : MsColors.AColor;
+  
+
+PROCEDURE MsgBox(TheStr : ARRAY OF CHAR; LegalKeys: KbdInput.KeyNumSet;
+                 VAR KeyPressed : CARDINAL);
+  (* Normally calls VWindows.Save, displays box, waits for a key, then
+    Restores. However, if LegalKeys is empty, then don't save screen, 
+    wait for a key to be struck, or restore the screen.
+  *)
+
+END VMsgBox.
+(* CRC = 22440; 94 12 14 11 29 38 *)
+

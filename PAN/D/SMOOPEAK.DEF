@@ -1,0 +1,94 @@
+DEFINITION MODULE SmooPeaks;
+(*
+Copyright (c) Delta Software, 1988-1995. All rights reserved.
+System:     Smooth
+Last Edit:  January 22, 1995 11:05 AM 
+Author:     Jonathan March
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Defines, locates, measures, and reports peaks and troughs in
+  a (smoothed) wave. The peak information is associated with a given
+  data array.
+
+Revision History:
+  October 25-26, 1988 - first draft
+  November 12-14, 1988 - continuing.
+  December 1, 1988 - remove TYPE PeakOrTrough.
+  December 3, 1988 - change LocatePeaks to include varID param.
+    add width/digs params to Summarize.
+  December 20, 1988 - add GetPeakInfoForVariable.
+  March 22, 1989 - add timeCodeVar parameter to Summarize.
+  January 21-22, 1995 - change LocatePeaks to have just traceInfo param.
+    Qualify imports; eliminate type Real8.
+*)
+IMPORT SmooArrays, SmooVariables, SmooGraphs;
+
+PROCEDURE SetPeakSize
+          ( VAR varname      : ARRAY OF CHAR;    (* in *)
+                minimumPeak  : REAL             (* in *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+    (* This identifies the specified variable as one in which gross *)
+    (* peak detection will be performed before display of smoothed graph. *)
+    (* All peaks and troughs will be detected whose vertical distance from *)
+    (* preceding trough or peak is at least nnn user units. *)
+
+PROCEDURE GetPeakInfoForVariable
+          (     vari         : SmooVariables.Variable;         (* in *)
+            VAR peakSz       : REAL             (* out - if peak is defined *)
+          )                  : BOOLEAN;          (* out - peak is defined. *)
+  (* Lookup requested peak size for this variable. *)
+
+PROCEDURE CancelPeakDetection
+          ( VAR varname      : ARRAY OF CHAR     (* in *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+  (* Undoes the effect of SetPeakSize for this variable. *)
+
+
+PROCEDURE LocatePeaks( VAR traceInfo : SmooGraphs.TraceInfo);
+  (* Finds the peaks in the "result" array of the input trace, and summarize
+    their locations and sizes in a peak list, which is retained internally.
+    Param traceInfo is read only.
+    Note: the tolerance level for peak detection will previously have
+    been defined, and will be determinable via the variable name.
+    **** Assumes (correctly??) that arrays only change by being erased.
+  *)
+
+PROCEDURE SummarizePeaks
+          ( VAR graphname    : ARRAY OF CHAR;    (* in *)
+            VAR filename     : ARRAY OF CHAR;    (* in *)
+            VAR timeCodeVar  : ARRAY OF CHAR;    (* in *)
+                width, digs  : CARDINAL;         (* in - digits per number *)
+                withLabels   : BOOLEAN           (* in *)
+          )                  : BOOLEAN;          (* out - success/failure *)
+    (* Measures all peaks and troughs for all variables in the *)
+    (* specified graph for which peak detection has been defined. *)
+    (* The results are appended to the file, with descriptive *)
+    (* labels/headers if requested. (Note **** Labels actually always done) *)
+    (* timeCodeVar is either empty, or is the name of a variable whose *)
+    (* value will identify each peak and trough in addition to its location *)
+    (* in the data array. *)
+
+
+PROCEDURE PrepareToRetrievePeaks
+          (     data         : SmooArrays.DataArray         (* in *)
+          )                  : BOOLEAN;          (* success/failure. *)
+  (* indicates which data array will be referred to by RetrieveNextPeak. *)
+
+
+PROCEDURE GetIndexOfNextPeak
+          ( VAR index        : CARDINAL;         (* out *)
+            VAR isTruePeak   : BOOLEAN           (* out *)
+          )                  : BOOLEAN;          (* success/failure. *)
+  (* Retrieve the location, in the data array, of the next peak or trough. *)
+  (* The data array is the one referred to by Prepare to RetrievePeaks. *)
+  (* "isTruePeak" says whether this peak is a Peak, or actually a Trough. *)
+
+
+PROCEDURE ErasePeakList( data : SmooArrays.DataArray);      (* in *)
+  (* Any peak list associated with this data array will be disposed of. *)
+  
+
+END SmooPeaks. (* definition module *)
+
+(* CRC = 57774; 95 01 22 11 05 38 *)

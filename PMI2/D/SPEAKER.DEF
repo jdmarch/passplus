@@ -1,0 +1,35 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M RepLvl1*)
+  End of JPI directives*)
+
+DEFINITION MODULE Speaker;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+  TYPE
+    SoundTypes = (Beep, Warble);
+    SoundLevels = (Low, Normal, High, RealHigh);
+    SoundTimes = (Short, Medium, Long);
+
+  PROCEDURE Delay(pause : CARDINAL);
+
+  PROCEDURE StartNoise(infreq : CARDINAL);
+
+  PROCEDURE StopNoise();
+
+  PROCEDURE TimedNoise(thefreq, thetime : CARDINAL);
+
+  PROCEDURE Noise(kind : SoundTypes; pitch :
+      SoundLevels; duration : SoundTimes);
+
+END Speaker.
+(* CRC = 34278; 89 06 28 21 35 48 *)

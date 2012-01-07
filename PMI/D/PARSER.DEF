@@ -1,0 +1,37 @@
+(*Start of JPI directives :
+(*$D DATA*)
+(*$M ListSys*)
+  End of JPI directives*)
+
+DEFINITION MODULE Parser;
+(*
+ *  REPERTOIRE
+ *  Release 1.5
+ *  By Charles Bradford and Cole Brecheen
+ *  (c) Copyright 1985, 1986, 1987, 1988 PMI
+ *  Portland, Oregon
+ *  All rights reserved
+ *  (503) 777-8844
+ *
+ *)
+
+FROM GenLists IMPORT GenList;
+
+CONST
+  EOF = 32C;
+  EOL = 15C;
+
+VAR
+  TheLine: ARRAY [0..191] OF CHAR;
+  LastIndex: CARDINAL;
+  delimiters: ARRAY [0..79] OF CHAR;
+  StartComment, EndComment: ARRAY [0..1] OF CHAR;
+
+  PROCEDURE GetNextWord( InList: GenList; VAR
+      CurrentLine, CurrentIndex: CARDINAL; VAR
+      NextWord: ARRAY OF CHAR; VAR Terminator: CHAR);
+
+  PROCEDURE SkipComments(VAR InList: GenList; VAR
+      index, line: CARDINAL);
+
+END Parser.

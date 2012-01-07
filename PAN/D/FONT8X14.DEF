@@ -1,0 +1,20 @@
+DEFINITION MODULE Font8x14;
+(*
+Copyright (c) Delta Software, 1999. All rights reserved.
+System:     General
+Last Edit:  July 22, 1999 6:03AM
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Dummy for 8 x 14 font for 800 x 600 graphics
+
+Revision History:
+  July 22, 1999  - new
+*)
+VAR
+  FontMatrix : ARRAY [0..0DFFH] OF CHAR;
+
+
+END Font8x14.
+(* CRC = 35682; 99 07 22 07 13 26 *)

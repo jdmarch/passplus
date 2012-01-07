@@ -1,0 +1,19 @@
+DEFINITION MODULE ForIBin2;
+(*
+Copyright (c) Delta Software, 2002. All rights reserved.
+System:     PASS PLUS
+Last Edit:  August 25, 2002 8:11PM
+Author:     Jonathan March
+Language:   Logitech Modula-2
+
+Description:
+  Foreign Input - generic binary file (1 file per channel)
+
+Revision History:
+  August 25, 2002 - new
+*)
+
+
+END ForIBin2. (* definition module *)
+(* CRC = 33731;102 08 25 20 12 02 *)
+

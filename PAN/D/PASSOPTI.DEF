@@ -1,0 +1,66 @@
+DEFINITION MODULE PassOptions;
+(*
+System:     PASS
+Last Edit:  April 5, 1993 3:21 PM 
+Author:     Mike Carter
+Language:   Logitech Modula-2/86 Version 3
+
+Description: 
+  Define, save, and restore (from mailbox) program options:
+  Authorization level, printer type, foreign file use.
+  
+Revision History:
+  February 23, 1990 - mbc.  Created.
+  March 6, 1990 - mbc.  Change authorizeLevelType; define constants for the
+    initial authorization level values.
+  March 30, 1990 - mbc.  Supervisor -> Maintenance.
+  May 29, 1990 - mbc.  Remove authorization constants to DBConstant.
+  May 31, 1990 - mbc.  Add SetAuthLevelNormal.
+  June 1, 1990 - Keep authorization constants here, not in DBConstant.
+  December 15, 1990 - mbc.  Export OptionsToMailbox, OptionsFromMailbox.
+    Remove SetDefaultPrinter.
+  January 29, 1991 - mbc.  Add DigsEntryType, digsEntry.
+  February 8, 1991 - change names in DigsEntryType.
+  April 2, 1991 - mbc.  Add SetupGenV to DigsEntryType.
+  April 4, 1991 - extract digsEntry to new PDSMode (& rename it.)
+    Move options into new OPT record for ease of save/restore these
+    and future options.
+  December 21, 1992 - add ForeignFileType.
+  January 5-7, 1993 - define constant NotForeign
+  April 5, 1993 - add display to options record.
+*)
+CONST
+  Browse = 0;       (* define the different authorization levels *)
+  Normal = 2;
+  Maintenance = 4;
+  Danger = 8;
+
+  NotForeign = "";          (* use when not in foreign file mode. *)
+
+TYPE
+  AuthorizeLevelType = [ 0 .. 9 ];
+  ForeignFileType = ARRAY [0..4] OF CHAR;
+
+(*$A-*)
+VAR
+  OPT :
+    RECORD
+      userAuthorizeLevel : AuthorizeLevelType; (* User's Authorization Level *)
+      printer : CARDINAL;                      (* graphics printer *) 
+      display : CARDINAL;                      (* display type *)  
+      foreignFile : ForeignFileType;           (* normally = NotForeign *)
+    END; (* record  *)
+(*$A=*)
+
+PROCEDURE OptionsToMailBox;
+  (* Saves all options now in memory, to the mailbox. *)
+
+PROCEDURE OptionsFromMailBox;
+  (* Reads all options from the mailbox into memory. *)
+
+PROCEDURE SetAuthLevelNormal;
+  (* (Re)sets the userAuthorizeLevel to normal (or the level set by *)
+  (* a command line switch if any.) *)
+
+END PassOptions. (* definition module *)
+(* CRC = 23546; 93 04 05 15 21 26 *)
